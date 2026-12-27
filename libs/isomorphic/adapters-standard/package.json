@@ -1,0 +1,24 @@
+{
+  "name": "@starter/adapters-standard",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The real Clock, IdGenerator and Hasher, built on web-standard APIs that every runtime has.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@starter/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@starter/contracts": "workspace:*"
+  },
+  "nx": {
+    "tags": [
+      "layer:adapter",
+      "scope:shared"
+    ]
+  }
+}

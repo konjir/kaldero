@@ -23,7 +23,8 @@
   "nx": {
     "tags": [
       "layer:tools",
-      "runtime:node"
+      "runtime:server",
+      "scope:shared"
     ]
   }
 }

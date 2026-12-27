@@ -15,7 +15,7 @@ export interface PortOptions {
 export default function port(tree: Tree, options: PortOptions): void {
   const name = namesOf(options.name, 'port name');
   writeTemplates(tree, join(import.meta.dirname, 'files'), { ...name, scope: scopeOf(tree) });
-  editFile(tree, 'packages/core/src/index.ts', (source) => source.addStatement(`export type { ${name.pascal} } from './ports/${name.kebab}.ts';`));
-  editFile(tree, 'packages/contracts/src/index.ts', (source) => source.addStatement(`export { ${name.camel}Contract } from './${name.kebab}.ts';`));
-  editFile(tree, 'packages/adapters-memory/src/index.ts', (source) => source.addStatement(`export { memory${name.pascal} } from './${name.kebab}.ts';`));
+  editFile(tree, 'libs/isomorphic/core/src/index.ts', (source) => source.addStatement(`export type { ${name.pascal} } from './ports/${name.kebab}.ts';`));
+  editFile(tree, 'libs/isomorphic/contracts/src/index.ts', (source) => source.addStatement(`export { ${name.camel}Contract } from './${name.kebab}.ts';`));
+  editFile(tree, 'libs/isomorphic/adapters-memory/src/index.ts', (source) => source.addStatement(`export { memory${name.pascal} } from './${name.kebab}.ts';`));
 }

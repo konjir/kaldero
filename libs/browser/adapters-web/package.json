@@ -1,0 +1,31 @@
+{
+  "name": "@starter/adapters-web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Adapters for the browser: SQLite WebAssembly in a worker, persisted to OPFS, and an OPFS blob store.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@sqlite.org/sqlite-wasm": "3.55.0-build1",
+    "@starter/core": "workspace:*",
+    "@starter/storage-sqlite": "workspace:*",
+    "@starter/sync": "workspace:*"
+  },
+  "nx": {
+    "tags": [
+      "layer:adapter",
+      "scope:shared"
+    ]
+  },
+  "devDependencies": {
+    "@starter/contracts": "workspace:*",
+    "@vitest/browser-playwright": "5.1.2",
+    "playwright": "1.66.1",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}

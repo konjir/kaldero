@@ -1,0 +1,21 @@
+{
+  "name": "@starter/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Port interfaces, and the use cases every app has. What each app's own core is built on.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@starter/sync": "workspace:*"
+  },
+  "nx": {
+    "tags": [
+      "layer:core",
+      "scope:shared"
+    ]
+  }
+}

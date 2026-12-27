@@ -25,13 +25,22 @@ export const createNodes: CreateNodes = [
         const manifest = join(workspaceRoot, root, 'package.json');
         if (root === '.' || !existsSync(manifest)) return {};
         const targets = targetsFor(basename(file), root, workspaceRoot, readManifest(manifest));
-        return targets ? { projects: { [root]: { targets } } } : {};
+        return targets ? { projects: { [root]: { targets, tags: runtimeTags(root) } } } : {};
       },
       files,
       options,
       context,
     ),
 ];
+
+/**
+ * A project's runtime is the folder it is in: `libs/browser/ui` is `runtime:browser`. The lint
+ * rules and the compiler settings come from that folder too, so the three cannot disagree.
+ */
+function runtimeTags(root: string): string[] {
+  const [top, runtime, project, ...deeper] = root.split('/');
+  return (top === 'apps' || top === 'libs') && runtime !== undefined && project !== undefined && deeper.length === 0 ? [`runtime:${runtime}`] : [];
+}
 
 type Targets = Record<string, TargetConfiguration>;
 interface Manifest {

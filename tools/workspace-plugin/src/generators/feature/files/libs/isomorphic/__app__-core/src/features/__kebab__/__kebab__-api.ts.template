@@ -1,0 +1,31 @@
+import { PortError, type ListQuery, type Page } from '<%= scope %>/core';
+import { put, remove } from '<%= scope %>/sync';
+import type { AppPorts } from '../../app/ports.ts';
+import { <%= camel %>Definition, <%= camel %>Input, type <%= pascal %>, type <%= pascal %>Input } from './<%= kebab %>.ts';
+
+/**
+ * The use cases for <%= plural.words %>. They read through the repository and write through the sync
+ * engine, which logs every change so that it reaches the person's other devices.
+ */
+export function <%= plural.camel %>Api({ sessions }: Pick<AppPorts, 'sessions'>) {
+  const repository = () => sessions.current().repository(<%= camel %>Definition);
+  return {
+    list: (query?: ListQuery<<%= pascal %>>): Promise<Page<<%= pascal %>>> => repository().list(query),
+
+    get: (id: string): Promise<<%= pascal %> | null> => repository().get(id),
+
+    // Async, so that input it refuses is a rejected promise like any other failure.
+    async create(input: <%= pascal %>Input): Promise<<%= pascal %>> {
+      const { space } = sessions.current();
+      return put(space, <%= camel %>Definition, { ...<%= camel %>Input.parse(input), id: space.ids.next() });
+    },
+
+    /** Only the fields that differ are logged, so an edit made to another field on another device is kept. */
+    async update(id: string, input: <%= pascal %>Input): Promise<<%= pascal %>> {
+      if ((await repository().get(id)) === null) throw new PortError('invalid', 'That <%= words %> is no longer there.');
+      return put(sessions.current().space, <%= camel %>Definition, { ...<%= camel %>Input.parse(input), id });
+    },
+
+    remove: (id: string): Promise<void> => remove(sessions.current().space, <%= camel %>Definition, id),
+  };
+}

@@ -1,6 +1,6 @@
 # Adding a shell
 
-A shell is an app that hosts the UI and wires adapters to ports. Two are included: `apps/web` and `apps/desktop-electron`. Neither of the two below is built. These are notes for whoever adds one, checked against each project's own documentation in December 2026. Check them again before you start: both projects move fast.
+A shell is one way an app is shipped: a project that hosts the UI and wires adapters to ports. An app has one for each place it runs. Two are included: `apps/browser/starter` and `apps/electron/starter`. Neither of the two below is built. These are notes for whoever adds one, checked against each project's own documentation in December 2026. Check them again before you start: both projects move fast.
 
 ## What every shell does
 
@@ -8,11 +8,11 @@ A shell is an app that hosts the UI and wires adapters to ports. Two are include
 bunx nx g @starter/workspace-plugin:shell --name=mobile --runtime=browser
 ```
 
-This makes `apps/<name>` with a composition root that lists every port the core needs as not yet wired, and refuses to start until each has an adapter. From there:
+This makes `apps/<runtime>/<app>-<name>`, here `apps/browser/starter-mobile`, as the project `<app>-<name>-<runtime>`. Its composition root lists every port the app's core needs as not yet wired, and refuses to start until each has an adapter. `--runtime` is `browser` or `server` (a Node process), and `--app` says whose shell it is when the workspace has more than one app. A kind of shell that is neither, as Electron is, gets a folder of its own under `apps/` with its own compiler and lint settings. From there:
 
-1. **Choose where the logic runs.** In the page, as `apps/web` does, or in a host process, as `apps/desktop-electron` does. In the page, the client calls the handler directly. In a host process, write a transport: one function that carries `(method, args)` across and brings a reply back. `createClient` and `createHandler` in `client-api` are the two ends.
+1. **Choose where the logic runs.** In the page, as `apps/browser/starter` does, or in a host process, as `apps/electron/starter` does. In the page, the client calls the handler directly. In a host process, write a transport: one function that carries `(method, args)` across and brings a reply back. `createClient` and `createHandler` in `client-api` are the two ends.
 2. **Supply an adapter for each port.** Reuse `adapters-web`, `adapters-node` and `adapters-standard` where the runtime allows. Where it doesn't, generate one (`adapter` generator); the port's contract suite says when it is right.
-3. **Host the UI.** `packages/ui` is a static build with relative URLs, so it can be served from any origin or scheme. `uiPreset` in `@starter/ui/vite` is the Vite configuration both existing shells use.
+3. **Host the UI.** `libs/browser/ui` is a static build with relative URLs, so it can be served from any origin or scheme. `uiPreset` in `@starter/ui/vite` is the Vite configuration both existing shells use.
 4. **Add a test** that creates a record, restarts the shell, and finds it again.
 
 Storage is the part that differs most between shells, and it is all behind two ports: `SqlDriver` and `BlobStore`.
@@ -21,7 +21,7 @@ Storage is the part that differs most between shells, and it is all behind two p
 
 A desktop shell that uses the system's web view and a Bun main process, in place of Electron's bundled Chromium and Node. Version 2.0.8 at the time of writing.
 
-- **Bun is pinned.** Each release ships one Bun version (1.4.4 in 2.0.8) and an app can't choose another: the per-project setting was removed. That version, not the one this repository develops with, runs the main process. The pure packages don't care; anything you add for the main process must work on the pinned version, and changes only when you move to another release.
+- **Bun is pinned.** Each release ships one Bun version (1.4.4 in 2.0.8) and an app can't choose another: the per-project setting was removed. That version, not the one this repository develops with, runs the main process. The isomorphic packages don't care; anything you add for the main process must work on the pinned version, and changes only when you move to another release.
 - **Platforms.** macOS 14 or later, Apple silicon and Intel. Windows 11 x64, with ARM64 in beta. Ubuntu 24.04 or later; other distributions with GTK 3 and WebKitGTK 4.1 are community-supported.
 - **The web view is the system's by default:** WKWebView on macOS, WebView2 on Windows, WebKitGTK on Linux. So the UI meets three engines, where Electron gives it one. Test in each. The web shell's browser tests already cover WebKit and Chromium.
 - **Chromium can be bundled** (CEF), per platform: `bundleCEF: true` and `defaultRenderer: "cef"` under `build.mac`, `build.win` or `build.linux`. It makes the app considerably larger, which gives up much of the reason to choose this shell. Linux still needs GTK and WebKitGTK installed when it is on.

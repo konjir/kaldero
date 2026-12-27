@@ -1,0 +1,7 @@
+{
+  // Browser apps: the isomorphic set plus the DOM.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"]
+  }
+}

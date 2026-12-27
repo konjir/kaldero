@@ -15,35 +15,17 @@
         "typescript": "7.1.2",
       },
     },
-    "apps/desktop-electron": {
-      "name": "@starter/desktop-electron",
-      "version": "0.0.0",
-      "devDependencies": {
-        "@playwright/test": "1.66.1",
-        "@starter/adapters-node": "workspace:*",
-        "@starter/adapters-standard": "workspace:*",
-        "@starter/client-api": "workspace:*",
-        "@starter/core": "workspace:*",
-        "@starter/storage-sqlite": "workspace:*",
-        "@starter/ui": "workspace:*",
-        "@sveltejs/ts-content-mapper": "0.2.2",
-        "@types/node": "24.19.5",
-        "electron": "45.8.2",
-        "electron-builder": "26.18.0",
-        "electron-vite": "6.0.0",
-        "svelte": "5.63.0",
-        "svelte-check": "4.8.2",
-        "vite": "8.4.6",
-      },
-    },
-    "apps/web": {
-      "name": "@starter/web",
+    "apps/browser/starter": {
+      "name": "@starter/starter-browser",
       "version": "0.0.0",
       "dependencies": {
         "@starter/adapters-standard": "workspace:*",
         "@starter/adapters-web": "workspace:*",
-        "@starter/client-api": "workspace:*",
         "@starter/core": "workspace:*",
+        "@starter/starter-client-api": "workspace:*",
+        "@starter/starter-core": "workspace:*",
+        "@starter/starter-storage": "workspace:*",
+        "@starter/starter-ui": "workspace:*",
         "@starter/storage-sqlite": "workspace:*",
         "@starter/ui": "workspace:*",
         "svelte": "5.63.0",
@@ -57,44 +39,31 @@
         "vite-plugin-pwa": "2.0.0",
       },
     },
-    "packages/adapters-memory": {
-      "name": "@starter/adapters-memory",
+    "apps/electron/starter": {
+      "name": "@starter/starter-electron",
       "version": "0.0.0",
-      "dependencies": {
-        "@sqlite.org/sqlite-wasm": "3.55.0-build1",
-        "@starter/core": "workspace:*",
-        "@starter/storage-sqlite": "workspace:*",
-        "@starter/sync": "workspace:*",
-      },
       "devDependencies": {
-        "@starter/contracts": "workspace:*",
-      },
-    },
-    "packages/adapters-node": {
-      "name": "@starter/adapters-node",
-      "version": "0.0.0",
-      "dependencies": {
+        "@playwright/test": "1.66.1",
+        "@starter/adapters-node": "workspace:*",
+        "@starter/adapters-standard": "workspace:*",
         "@starter/core": "workspace:*",
+        "@starter/starter-client-api": "workspace:*",
+        "@starter/starter-core": "workspace:*",
+        "@starter/starter-storage": "workspace:*",
+        "@starter/starter-ui": "workspace:*",
         "@starter/storage-sqlite": "workspace:*",
-        "@starter/sync": "workspace:*",
-      },
-      "devDependencies": {
-        "@starter/contracts": "workspace:*",
+        "@starter/ui": "workspace:*",
+        "@sveltejs/ts-content-mapper": "0.2.2",
+        "@types/node": "24.19.5",
+        "electron": "45.8.2",
+        "electron-builder": "26.18.0",
+        "electron-vite": "6.0.0",
+        "svelte": "5.63.0",
+        "svelte-check": "4.8.2",
         "vite": "8.4.6",
-        "vitest": "5.1.2",
       },
     },
-    "packages/adapters-standard": {
-      "name": "@starter/adapters-standard",
-      "version": "0.0.0",
-      "dependencies": {
-        "@starter/core": "workspace:*",
-      },
-      "devDependencies": {
-        "@starter/contracts": "workspace:*",
-      },
-    },
-    "packages/adapters-web": {
+    "libs/browser/adapters-web": {
       "name": "@starter/adapters-web",
       "version": "0.0.0",
       "dependencies": {
@@ -111,53 +80,27 @@
         "vitest": "5.1.2",
       },
     },
-    "packages/client-api": {
-      "name": "@starter/client-api",
+    "libs/browser/starter-ui": {
+      "name": "@starter/starter-ui",
       "version": "0.0.0",
       "dependencies": {
-        "@starter/core": "workspace:*",
-        "zod": "4.6.7",
+        "@lucide/svelte": "1.96.0",
+        "@starter/starter-client-api": "workspace:*",
+        "@starter/starter-core": "workspace:*",
+        "@starter/ui": "workspace:*",
+        "svelte": "5.63.0",
       },
-    },
-    "packages/contracts": {
-      "name": "@starter/contracts",
-      "version": "0.0.0",
-      "dependencies": {
-        "@starter/core": "workspace:*",
-        "@starter/storage-sqlite": "workspace:*",
-        "@starter/sync": "workspace:*",
-      },
-    },
-    "packages/core": {
-      "name": "@starter/core",
-      "version": "0.0.0",
-      "dependencies": {
-        "@starter/sync": "workspace:*",
-        "zod": "4.6.7",
-      },
-    },
-    "packages/storage-sqlite": {
-      "name": "@starter/storage-sqlite",
-      "version": "0.0.0",
-      "dependencies": {
-        "@starter/core": "workspace:*",
-        "@starter/sync": "workspace:*",
-      },
-    },
-    "packages/sync": {
-      "name": "@starter/sync",
-      "version": "0.0.0",
       "devDependencies": {
-        "fast-check": "5.0.1",
+        "@sveltejs/ts-content-mapper": "0.2.2",
+        "svelte-check": "4.8.2",
       },
     },
-    "packages/ui": {
+    "libs/browser/ui": {
       "name": "@starter/ui",
       "version": "0.0.0",
       "dependencies": {
         "@fontsource-variable/inter": "6.0.0",
         "@lucide/svelte": "1.96.0",
-        "@starter/client-api": "workspace:*",
         "@starter/core": "workspace:*",
         "cn": "0.5.2",
         "shadcn-svelte": "1.8.2",
@@ -173,6 +116,120 @@
         "svelte-check": "4.8.2",
         "tailwindcss": "4.3.5",
         "vite": "8.4.6",
+      },
+    },
+    "libs/isomorphic/adapters-memory": {
+      "name": "@starter/adapters-memory",
+      "version": "0.0.0",
+      "dependencies": {
+        "@sqlite.org/sqlite-wasm": "3.55.0-build1",
+        "@starter/core": "workspace:*",
+        "@starter/storage-sqlite": "workspace:*",
+        "@starter/sync": "workspace:*",
+      },
+      "devDependencies": {
+        "@starter/contracts": "workspace:*",
+      },
+    },
+    "libs/isomorphic/adapters-standard": {
+      "name": "@starter/adapters-standard",
+      "version": "0.0.0",
+      "dependencies": {
+        "@starter/core": "workspace:*",
+      },
+      "devDependencies": {
+        "@starter/contracts": "workspace:*",
+      },
+    },
+    "libs/isomorphic/client-api": {
+      "name": "@starter/client-api",
+      "version": "0.0.0",
+      "dependencies": {
+        "@starter/core": "workspace:*",
+        "zod": "4.6.7",
+      },
+    },
+    "libs/isomorphic/contracts": {
+      "name": "@starter/contracts",
+      "version": "0.0.0",
+      "dependencies": {
+        "@starter/core": "workspace:*",
+        "@starter/storage-sqlite": "workspace:*",
+        "@starter/sync": "workspace:*",
+      },
+    },
+    "libs/isomorphic/core": {
+      "name": "@starter/core",
+      "version": "0.0.0",
+      "dependencies": {
+        "@starter/sync": "workspace:*",
+      },
+    },
+    "libs/isomorphic/starter-client-api": {
+      "name": "@starter/starter-client-api",
+      "version": "0.0.0",
+      "dependencies": {
+        "@starter/client-api": "workspace:*",
+        "@starter/starter-core": "workspace:*",
+        "zod": "4.6.7",
+      },
+    },
+    "libs/isomorphic/starter-core": {
+      "name": "@starter/starter-core",
+      "version": "0.0.0",
+      "dependencies": {
+        "@starter/core": "workspace:*",
+        "@starter/sync": "workspace:*",
+        "zod": "4.6.7",
+      },
+    },
+    "libs/isomorphic/starter-memory": {
+      "name": "@starter/starter-memory",
+      "version": "0.0.0",
+      "dependencies": {
+        "@starter/adapters-memory": "workspace:*",
+        "@starter/core": "workspace:*",
+        "@starter/starter-core": "workspace:*",
+        "@starter/starter-storage": "workspace:*",
+        "@starter/storage-sqlite": "workspace:*",
+        "@starter/sync": "workspace:*",
+      },
+    },
+    "libs/isomorphic/starter-storage": {
+      "name": "@starter/starter-storage",
+      "version": "0.0.0",
+      "dependencies": {
+        "@starter/starter-core": "workspace:*",
+        "@starter/storage-sqlite": "workspace:*",
+      },
+    },
+    "libs/isomorphic/storage-sqlite": {
+      "name": "@starter/storage-sqlite",
+      "version": "0.0.0",
+      "dependencies": {
+        "@starter/core": "workspace:*",
+        "@starter/sync": "workspace:*",
+      },
+    },
+    "libs/isomorphic/sync": {
+      "name": "@starter/sync",
+      "version": "0.0.0",
+      "devDependencies": {
+        "fast-check": "5.0.1",
+      },
+    },
+    "libs/server/adapters-node": {
+      "name": "@starter/adapters-node",
+      "version": "0.0.0",
+      "dependencies": {
+        "@starter/core": "workspace:*",
+        "@starter/storage-sqlite": "workspace:*",
+        "@starter/sync": "workspace:*",
+      },
+      "devDependencies": {
+        "@starter/contracts": "workspace:*",
+        "vite": "8.4.6",
+        "vitest": "5.1.2",
       },
     },
     "tools/workspace-plugin": {
@@ -665,29 +722,39 @@
 
     "@sqlite.org/sqlite-wasm": ["@sqlite.org/sqlite-wasm@3.55.0-build1", "", {}, "sha512-2ajHNbyUy2uYQRSRJzHOV/AofeV2Cf0EuXg/3oCvlvJa7QXurx2BEn5YiDsCpnUcilXbtc178Tf5um1ZpYZ5BA=="],
 
-    "@starter/adapters-memory": ["@starter/adapters-memory@workspace:packages/adapters-memory"],
+    "@starter/adapters-memory": ["@starter/adapters-memory@workspace:libs/isomorphic/adapters-memory"],
 
-    "@starter/adapters-node": ["@starter/adapters-node@workspace:packages/adapters-node"],
+    "@starter/adapters-node": ["@starter/adapters-node@workspace:libs/server/adapters-node"],
 
-    "@starter/adapters-standard": ["@starter/adapters-standard@workspace:packages/adapters-standard"],
+    "@starter/adapters-standard": ["@starter/adapters-standard@workspace:libs/isomorphic/adapters-standard"],
 
-    "@starter/adapters-web": ["@starter/adapters-web@workspace:packages/adapters-web"],
+    "@starter/adapters-web": ["@starter/adapters-web@workspace:libs/browser/adapters-web"],
 
-    "@starter/client-api": ["@starter/client-api@workspace:packages/client-api"],
+    "@starter/client-api": ["@starter/client-api@workspace:libs/isomorphic/client-api"],
 
-    "@starter/contracts": ["@starter/contracts@workspace:packages/contracts"],
+    "@starter/contracts": ["@starter/contracts@workspace:libs/isomorphic/contracts"],
 
-    "@starter/core": ["@starter/core@workspace:packages/core"],
+    "@starter/core": ["@starter/core@workspace:libs/isomorphic/core"],
 
-    "@starter/desktop-electron": ["@starter/desktop-electron@workspace:apps/desktop-electron"],
+    "@starter/starter-browser": ["@starter/starter-browser@workspace:apps/browser/starter"],
 
-    "@starter/storage-sqlite": ["@starter/storage-sqlite@workspace:packages/storage-sqlite"],
+    "@starter/starter-client-api": ["@starter/starter-client-api@workspace:libs/isomorphic/starter-client-api"],
 
-    "@starter/sync": ["@starter/sync@workspace:packages/sync"],
+    "@starter/starter-core": ["@starter/starter-core@workspace:libs/isomorphic/starter-core"],
 
-    "@starter/ui": ["@starter/ui@workspace:packages/ui"],
+    "@starter/starter-electron": ["@starter/starter-electron@workspace:apps/electron/starter"],
 
-    "@starter/web": ["@starter/web@workspace:apps/web"],
+    "@starter/starter-memory": ["@starter/starter-memory@workspace:libs/isomorphic/starter-memory"],
+
+    "@starter/starter-storage": ["@starter/starter-storage@workspace:libs/isomorphic/starter-storage"],
+
+    "@starter/starter-ui": ["@starter/starter-ui@workspace:libs/browser/starter-ui"],
+
+    "@starter/storage-sqlite": ["@starter/storage-sqlite@workspace:libs/isomorphic/storage-sqlite"],
+
+    "@starter/sync": ["@starter/sync@workspace:libs/isomorphic/sync"],
+
+    "@starter/ui": ["@starter/ui@workspace:libs/browser/ui"],
 
     "@starter/workspace-plugin": ["@starter/workspace-plugin@workspace:tools/workspace-plugin"],
 

@@ -13,8 +13,15 @@
       "type": "string",
       "description": "What the change is: lower-case words joined by hyphens, such as \"add-priority\".",
       "x-prompt": "What is the change called? (lower-case words joined by hyphens)"
+    },
+    "app": {
+      "type": "string",
+      "description": "The app it is for, by its folder name. Only needed when the workspace has more than one app."
     }
   },
-  "required": ["entity", "name"],
+  "required": [
+    "entity",
+    "name"
+  ],
   "additionalProperties": false
 }

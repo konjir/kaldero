@@ -1,0 +1,24 @@
+{
+  "name": "@starter/starter-core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The app's records and use cases.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./app-info": "./src/app/info.ts",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@starter/core": "workspace:*",
+    "@starter/sync": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "nx": {
+    "tags": [
+      "layer:core",
+      "scope:starter"
+    ]
+  }
+}

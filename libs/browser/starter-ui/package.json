@@ -1,0 +1,30 @@
+{
+  "name": "@starter/starter-ui",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The app's screens.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./app.css": "./src/lib/app.css",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@lucide/svelte": "1.96.0",
+    "@starter/starter-client-api": "workspace:*",
+    "@starter/starter-core": "workspace:*",
+    "@starter/ui": "workspace:*",
+    "svelte": "5.63.0"
+  },
+  "devDependencies": {
+    "@sveltejs/ts-content-mapper": "0.2.2",
+    "svelte-check": "4.8.2"
+  },
+  "nx": {
+    "tags": [
+      "layer:ui",
+      "scope:starter"
+    ]
+  }
+}

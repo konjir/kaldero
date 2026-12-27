@@ -10,14 +10,14 @@
     "bun": ">=1.5.0"
   },
   "workspaces": [
-    "apps/*",
-    "packages/*",
+    "apps/*/*",
+    "libs/*/*",
     "tools/*"
   ],
   "scripts": {
-    "dev": "nx dev @starter/web",
-    "dev:desktop": "nx dev @starter/desktop-electron",
-    "package:desktop": "nx package @starter/desktop-electron",
+    "dev": "nx dev @starter/starter-browser",
+    "dev:desktop": "nx dev @starter/starter-electron",
+    "package:desktop": "nx package @starter/starter-electron",
     "check": "nx affected -t lint typecheck test build",
     "check:all": "nx run-many -t lint typecheck test build",
     "verify-template": "node tools/workspace-plugin/scripts/verify-template.ts"

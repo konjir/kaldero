@@ -7,24 +7,63 @@ Everything below follows from four decisions:
 1. **Logic doesn't know where it runs.** The domain is plain TypeScript that asks for what it needs through ports. Each platform supplies adapters.
 2. **The change log is the truth.** Every edit is a change record. The tables that screens read are a view computed from the log, and can be rebuilt from it at any time.
 3. **The UI is one static web build.** The same pages run in a browser tab and in a desktop window. Only the way a call reaches the logic differs.
-4. **Lint enforces the shape.** Each project is tagged with its layer and its runtime, and an import that crosses a line fails the check.
+4. **Lint enforces the shape.** Each project has a layer, which is a tag, and a runtime, which is the folder it is in. An import that crosses either line fails the check.
 
 ## Layers
 
 Dependencies point down this list and never up.
 
-| Layer | Project | What it holds | Why it is separate |
-| --- | --- | --- | --- |
-| sync | `packages/sync` | Replication, merging and the composed operations (`sync`, `backup`, `restore`…) | It knows no entity and no provider, so it can be tested exhaustively once and trusted by every app. |
-| core | `packages/core` | Entities, use cases, port interfaces | The part worth keeping when everything around it changes. No I/O, so it runs anywhere and tests in milliseconds. |
-| contracts | `packages/contracts` | One behavior suite per port | The definition of "works". An adapter is correct when it passes its suite, on its real runtime. |
-| storage | `packages/storage-sqlite` | Migrations, change log, view tables, written against the `SqlDriver` port | One implementation of storage for every SQLite there is, in place of one per platform. |
-| adapter | `packages/adapters-*` | Ports implemented for one runtime | The only code that touches a platform API. Adapters never import each other. |
-| client-api | `packages/client-api` | The methods the UI may call, the check on each call's arguments, and a client and handler with no transport in them | The boundary that calls cross. In a desktop app it is a process boundary, so nothing passes unchecked. |
-| ui | `packages/ui` | Shell, screens, components, theme | It reaches data only through `client-api`, which is what lets one build serve every shell. |
-| app | `apps/*` | Composition roots | The single place per shell where adapters are chosen. To swap one, change one file. |
+| Layer | What it holds | Why it is separate |
+| --- | --- | --- |
+| sync | Replication, merging and the composed operations (`sync`, `backup`, `restore`…) | It knows no entity and no provider, so it can be tested exhaustively once and trusted by every app. |
+| core | Port interfaces, entities and use cases | The part worth keeping when everything around it changes. No I/O, so it runs anywhere and tests in milliseconds. |
+| contracts | One behavior suite per port | The definition of "works". An adapter is correct when it passes its suite, on its real runtime. |
+| storage | Migrations, change log and view tables, written against the `SqlDriver` port | One implementation of storage for every SQLite there is, in place of one per platform. |
+| adapter | Ports implemented for one runtime | The only code that touches a platform API. Adapters never import each other. |
+| client-api | The methods the UI may call, the check on each call's arguments, and a client and handler with no transport in them | The boundary that calls cross. In a desktop app it is a process boundary, so nothing passes unchecked. |
+| ui | Shell, screens, components, theme | It reaches data only through the client API, which is what lets one build serve every shell. |
+| app | Composition roots | The single place per shell where adapters are chosen. To swap one, change one file. |
 
-Each project also has a runtime tag: `pure` (web-standard APIs only), `browser`, `node` or `electron`. `core`, `sync`, `contracts`, `client-api` and `storage-sqlite` are pure. Two things hold that line: lint refuses imports of Node, Bun, Electron and browser-only modules there, and the shared `tsconfig.base.json` has no DOM or Node types, so `document` or `process` in a pure package fails typecheck.
+## Shared code and the app's own
+
+Most of a layer is the same for any app, and a part of it is this app's. The two are separate projects, so that the shared ones can never come to depend on one app, and a second app can be added beside the first.
+
+| Layer | Shared | The app's own |
+| --- | --- | --- |
+| sync | `libs/isomorphic/sync` | |
+| core | `libs/isomorphic/core`: the ports, and the storage use cases every app has | `libs/isomorphic/starter-core`: its entities and use cases, and its name |
+| contracts | `libs/isomorphic/contracts` | |
+| storage | `libs/isomorphic/storage-sqlite`: the migration runner, the change log, queries | `libs/isomorphic/starter-storage`: its tables and migrations |
+| adapter | `libs/*/adapters-*` | |
+| client-api | `libs/isomorphic/client-api`: the client, the handler and the checks every API shares | `libs/isomorphic/starter-client-api`: its methods and the check on each |
+| ui | `libs/browser/ui`: the shell, theme, components and the settings screen | `libs/browser/starter-ui`: its screens |
+| app | | `apps/browser/starter`, `apps/electron/starter`, and `libs/isomorphic/starter-memory`: the app on in-memory adapters, where its features are tested |
+
+Each project is tagged `scope:shared` or with the app's own scope, and lint refuses an import from a shared project into an app's. The shared projects learn about the app only through what its composition roots pass in: its schema to `openSessions`, its methods to the client and the handler, its routes to the shell.
+
+**A second app** is five more libraries named after it, its shells under `apps/`, and one more line in the scope rule in `.oxlintrc.json` that lets its scope import itself and `scope:shared`. No generator makes one yet. The `feature`, `migration` and `shell` generators take `--app` to say which app they work on.
+
+## Runtimes
+
+A project's runtime is the folder it is in. The folder holds the compiler settings and the lint rules for everything in it, so a library states where it runs once, by where it is.
+
+| Folder | May use | Holds |
+| --- | --- | --- |
+| `libs/isomorphic` | Web-standard APIs only | `sync`, `core`, `contracts`, `storage-sqlite`, `client-api`, the adapters that need no platform (`adapters-memory`, `adapters-standard`), and the app's `starter-core`, `starter-storage`, `starter-client-api` and `starter-memory` |
+| `libs/browser` | The DOM as well | `ui`, `adapters-web`, and the app's `starter-ui` |
+| `libs/server` | Node's own modules as well | `adapters-node` |
+| `apps/browser` | What browser libraries may use | Web apps |
+| `apps/electron` | Browser code in `src/renderer`; Node and Electron in `src/main` and `src/preload` | Desktop apps |
+
+`server` means code that needs Node's APIs. In this app that is Electron's main process; there is no network server.
+
+Three things hold each line, and all three come from the folder:
+
+- **The compiler.** `tsconfig.base.json` has no DOM and no Node types, and `libs/isomorphic` adds none, so `document` or `process` there fails typecheck. `libs/browser/tsconfig.json` adds the DOM; `libs/server/tsconfig.json` adds Node.
+- **Lint.** Each folder's `.oxlintrc.json` refuses the imports and globals that runtime doesn't have.
+- **The runtime tag.** The workspace plugin gives each project the tag `runtime:<folder>`, which the boundary rule uses to refuse Electron and Svelte imports where they don't belong.
+
+Why runtime, and not feature or team, decides the folder: it is the one property of a library that changes what the tools must do with it. Which layer a library is in changes only what it may import, so that is a tag.
 
 ## Ports and their adapters
 
@@ -38,7 +77,7 @@ Each project also has a runtime tag: `pure` (web-standard APIs only), `browser`,
 | `StorageInfo` | Will the platform keep the data, and how much room is there | web, node, memory |
 | `Clock`, `IdGenerator`, `Hasher` | Time, IDs, SHA-256 | `adapters-standard` for every runtime; controllable fakes in memory |
 
-`AppPorts` in `packages/core/src/app/ports.ts` lists what the core needs from a shell. A shell supplies each one in its `compose.ts`.
+`AppPorts` in `libs/isomorphic/starter-core/src/app/ports.ts` lists what the app's core needs from a shell. A shell supplies each one in its `compose.ts`.
 
 The memory adapters are not second-class. They pass the same contracts as the real ones, so the core's tests and every feature's tests run against them without a browser or a disk.
 
@@ -87,7 +126,7 @@ These are useful to some apps and not all, so they are named here and not built.
 | Electron fuses | Before distributing: turn off the ones you don't use (running as Node, debug flags). |
 | SQLite in a utility process | When queries get slow enough to stall the main process. The `SqlDriver` port is the seam: only the adapter moves. |
 | Opening links in the system browser | When a screen has external links. All navigation is refused today; allow specific URLs with `shell.openExternal`. |
-| Device permissions (camera, notifications…) | When a feature needs one. All are denied today, in `apps/desktop-electron/src/main/security.ts`. |
+| Device permissions (camera, notifications…) | When a feature needs one. All are denied today, in `apps/electron/starter/src/main/security.ts`. |
 | Live refresh across tabs | A screen reloads after its own changes. A change made in another tab appears when the screen next loads. Broadcast a message and bump `data.version` if you need more. |
 | Theme without a flash | The saved theme is applied by script after load, because the policy forbids inline scripts. A person whose choice differs from their system setting may see one frame of the other theme. |
 | Cloud remotes, snapshots, sharing | See `docs/sync.md`. |

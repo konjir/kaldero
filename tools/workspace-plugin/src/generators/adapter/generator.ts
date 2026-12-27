@@ -10,13 +10,13 @@ export interface AdapterOptions {
   runtime?: Runtime;
 }
 
-type Runtime = 'pure' | 'browser' | 'node';
+type Runtime = 'isomorphic' | 'browser' | 'server';
 interface Manifest {
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
 }
 
-const MEMORY = 'packages/adapters-memory/src';
+const MEMORY = 'libs/isomorphic/adapters-memory/src';
 
 /** The ports this can make an adapter for: those with a contract suite and an in-memory adapter that stands on its own. */
 function portsWithAStart(tree: Tree): string[] {
@@ -24,7 +24,7 @@ function portsWithAStart(tree: Tree): string[] {
     .children(MEMORY)
     .filter((file) => file.endsWith('.ts'))
     .map((file) => file.slice(0, -'.ts'.length))
-    .filter((port) => tree.exists(`packages/core/src/ports/${port}.ts`) && tree.exists(`packages/contracts/src/${port}.ts`))
+    .filter((port) => tree.exists(`libs/isomorphic/core/src/ports/${port}.ts`) && tree.exists(`libs/isomorphic/contracts/src/${port}.ts`))
     .filter((port) => readSource(`${MEMORY}/${port}.ts`, tree.read(`${MEMORY}/${port}.ts`, 'utf8') ?? '', (source) => source.importedModules()).every((module) => !module.startsWith('.')));
 }
 
@@ -40,24 +40,30 @@ function versionsFrom(tree: Tree, project: string, packages: readonly string[]):
   );
 }
 
-/** What differs between the places an adapter can run. */
+/**
+ * What differs between the places an adapter can run. The lint rules and the compiler settings
+ * are not here: the package gets them from its runtime folder.
+ */
 const RUNTIMES = {
-  pure: { lint: 'pure', lib: undefined, types: undefined, testTypes: ['bun'], runner: 'bun:test', tools: (): Record<string, string> => ({}) },
-  browser: {
-    lint: 'browser',
-    lib: ['ES2023', 'DOM', 'DOM.Iterable'],
-    types: undefined,
-    testTypes: ['node'],
-    runner: 'vitest',
-    tools: (tree: Tree) => versionsFrom(tree, 'packages/adapters-web', ['@vitest/browser-playwright', 'playwright', 'vite', 'vitest']),
-  },
-  node: { lint: 'node', lib: ['ES2023'], types: ['node'], testTypes: ['node'], runner: 'vitest', tools: (tree: Tree) => versionsFrom(tree, 'packages/adapters-node', ['vite', 'vitest']) },
+  // Tested with Bun.
+  isomorphic: { testTypes: ['bun'], tools: (): Record<string, string> => ({}) },
+  // Tested with Vitest, in real browsers.
+  browser: { testTypes: ['node'], tools: (tree: Tree) => versionsFrom(tree, 'libs/browser/adapters-web', ['@vitest/browser-playwright', 'playwright', 'vite', 'vitest']) },
+  // Tested with Vitest, on Node. The folder's settings already give the tests Node's types.
+  server: { testTypes: undefined, tools: (tree: Tree) => versionsFrom(tree, 'libs/server/adapters-node', ['vite', 'vitest']) },
 };
 
-/** A new adapters package: tagged, linted and tested for where it runs. */
+/** The adapters package of this name, in whichever runtime folder it is. */
+function existingPackage(tree: Tree, name: string): string | undefined {
+  return Object.keys(RUNTIMES)
+    .map((runtime) => `libs/${runtime}/adapters-${name}`)
+    .find((project) => tree.exists(`${project}/package.json`));
+}
+
+/** A new adapters package, in the folder of the runtime it is for. */
 function createPackage(tree: Tree, project: string, scope: string, name: string, runtime: Runtime): void {
-  const { lint, lib, types, testTypes, tools } = RUNTIMES[runtime];
-  const bundled = runtime !== 'pure';
+  const { testTypes, tools } = RUNTIMES[runtime];
+  const bundled = runtime !== 'isomorphic';
   writeJson(tree, `${project}/package.json`, {
     name: `${scope}/adapters-${name}`,
     version: '0.0.0',
@@ -68,13 +74,12 @@ function createPackage(tree: Tree, project: string, scope: string, name: string,
     exports: { '.': './src/index.ts', './package.json': './package.json' },
     dependencies: {},
     devDependencies: tools(tree),
-    nx: { tags: ['layer:adapter', `runtime:${runtime}`] },
+    nx: { tags: ['layer:adapter', 'scope:shared'] },
   });
-  writeJson(tree, `${project}/.oxlintrc.json`, { extends: ['../../.oxlintrc.json', `../../tools/lint/${lint}.json`] });
-  writeJson(tree, `${project}/tsconfig.json`, { extends: '../../tsconfig.base.json', ...(lib === undefined ? {} : { compilerOptions: { lib, ...(types === undefined ? {} : { types }) } }), include: ['src'] });
+  writeJson(tree, `${project}/tsconfig.json`, { extends: '../tsconfig.json', include: ['src'] });
   writeJson(tree, `${project}/test/tsconfig.json`, {
-    extends: '../../../tsconfig.base.json',
-    compilerOptions: { ...(lib === undefined ? {} : { lib }), types: testTypes },
+    extends: '../../tsconfig.json',
+    ...(testTypes === undefined ? {} : { compilerOptions: { types: testTypes } }),
     include: bundled ? ['.', '../vitest.config.ts'] : ['.'],
   });
   tree.write(`${project}/src/index.ts`, `// Adapters built on ${name}.\n`);
@@ -101,14 +106,16 @@ export default function adapter(tree: Tree, options: AdapterOptions): (() => voi
   const copy = editSource(memoryFile, memory, (source) => source.rename(`memory${port.pascal}`, factory));
   if (copy === memory) throw new Error(`${memoryFile} has no "memory${port.pascal}" to start from.`);
 
-  const project = `packages/adapters-${name.kebab}`;
+  const runtime = options.runtime ?? 'isomorphic';
+  const existing = existingPackage(tree, name.kebab);
+  const project = existing ?? `libs/${runtime}/adapters-${name.kebab}`;
   const sourceFile = `${project}/src/${port.kebab}.ts`;
   const testFile = `${project}/test/${port.kebab}.test.ts`;
   mustBeNew(tree, sourceFile);
   mustBeNew(tree, testFile);
 
-  const isNew = !tree.exists(`${project}/package.json`);
-  if (isNew) createPackage(tree, project, scope, name.kebab, options.runtime ?? 'pure');
+  const isNew = existing === undefined;
+  if (isNew) createPackage(tree, project, scope, name.kebab, runtime);
   const manifest = readJson<Manifest>(tree, `${project}/package.json`);
   const runner = Object.hasOwn(manifest.devDependencies ?? {}, 'vitest') ? 'vitest' : 'bun:test';
 

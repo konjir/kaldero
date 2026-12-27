@@ -1,0 +1,21 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "$ui": [
+        "../ui/src/lib"
+      ],
+      "$ui/*": [
+        "../ui/src/lib/*"
+      ]
+    }
+  },
+  "contentMappers": [
+    {
+      "package": "@sveltejs/ts-content-mapper"
+    }
+  ],
+  "include": [
+    "src"
+  ]
+}

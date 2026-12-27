@@ -13,15 +13,15 @@ A record's fields live in three places that must change together: the entity's s
    bunx nx g @starter/workspace-plugin:migration --entity=note --name=add-color
    ```
 
-   This raises the entity's `schemaVersion`, and adds a migration, an upcaster from the old version and a test. Run `bun run check`: it passes as generated, and changes nothing yet.
+   In a workspace with more than one app, add `--app=<app>`. This raises the entity's `schemaVersion`, and adds a migration, an upcaster from the old version and a test. Run `bun run check`: it passes as generated, and changes nothing yet.
 
-2. Change the entity's schema: `packages/core/src/features/<entity>/<entity>.ts`. Give a new field a default in the schema (`z.string().default('')`), so that records written before it still parse.
+2. Change the entity's schema: `libs/isomorphic/starter-core/src/features/<entity>/<entity>.ts`. Give a new field a default in the schema (`z.string().default('')`), so that records written before it still parse.
 
-3. Write the upcaster: `packages/core/src/features/<entity>/upcast-<from>-to-<to>.ts`. It turns the fields of one old change into the new shape. It sees only the fields that change set, so rename or reshape what is there and add nothing that is absent. It must be pure.
+3. Write the upcaster: `libs/isomorphic/starter-core/src/features/<entity>/upcast-<from>-to-<to>.ts`. It turns the fields of one old change into the new shape. It sees only the fields that change set, so rename or reshape what is there and add nothing that is absent. It must be pure.
 
-4. Change the table: `packages/storage-sqlite/src/app/tables/<entity>.ts`, and write the SQL for it in the new migration's `up`. The view is rebuilt from the change log after a schema version changes, so the migration only has to get the table's shape right, not move data.
+4. Change the table: `libs/isomorphic/starter-storage/src/tables/<entity>.ts`, and write the SQL for it in the new migration's `up`. The view is rebuilt from the change log after a schema version changes, so the migration only has to get the table's shape right, not move data.
 
-5. Extend the generated test, `packages/adapters-memory/test/features/<entity>-schema-v<to>.test.ts`, with what the old change should become. Then update the API, its argument checks and the screen for the new field.
+5. Extend the generated test, `libs/isomorphic/starter-memory/test/features/<entity>-schema-v<to>.test.ts`, with what the old change should become. Then update the API, its argument checks and the screen for the new field.
 
 6. Run `bun run check`.
 

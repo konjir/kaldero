@@ -22,7 +22,7 @@ bun run check:all        # the same, for everything
 bun run package:desktop  # an unsigned desktop package for this OS
 ```
 
-Browser tests need `bunx playwright install` once, run in `apps/web`.
+Browser tests need `bunx playwright install` once, run in `apps/browser/<%= app %>`.
 
 New code starts from a generator. Each one's output passes `check` before you edit it:
 
@@ -30,20 +30,23 @@ New code starts from a generator. Each one's output passes `check` before you ed
 bunx nx g <%= scope %>/workspace-plugin:feature --name=note --fields=title:string,pinned:boolean
 bunx nx g <%= scope %>/workspace-plugin:migration --entity=note --name=add-color
 bunx nx g <%= scope %>/workspace-plugin:port --name=key-store
-bunx nx g <%= scope %>/workspace-plugin:adapter --port=key-store --name=keychain --runtime=node
+bunx nx g <%= scope %>/workspace-plugin:adapter --port=key-store --name=keychain --runtime=server
 bunx nx g <%= scope %>/workspace-plugin:shell --name=kiosk
 ```
+
+`docs/generators.md` says what each one makes and changes, and lists its options.
 
 ## Read next
 
 - `AGENTS.md`: the rules of the codebase, for people and for coding agents
 - `docs/architecture.md`: the layers and the reasons for them, and what was left out on purpose
 - `docs/sync.md`: how devices sync, and what is not built yet
+- `docs/generators.md`: each generator, its options, and what it makes and changes
 - `docs/adding-a-shell.md`: notes on other shells
 
 ## Before you ship
 
-- The app's name, ID and description are in `packages/core/src/app/info.ts`. The ID names the data folder on people's machines: never change it after a release.
+- The app's name, ID and description are in `libs/isomorphic/<%= app %>-core/src/app/info.ts`. The ID names the data folder on people's machines: never change it after a release.
 - The desktop package is unsigned. See "Left out on purpose" in `docs/architecture.md`.
 - `LICENSE` is the template's MIT license. Change it, and the `license` fields in the `package.json` files, if your app's differs.
 

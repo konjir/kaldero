@@ -1,12 +1,13 @@
 import type { Tree } from '@nx/devkit';
 import { join } from 'node:path';
 import { namesOf } from '../../names.ts';
-import { editFile, mustBeNew, readFromFile, scopeOf, writeTemplates } from '../../workspace.ts';
+import { appOf, editFile, mustBeNew, readFromFile, scopeOf, writeTemplates } from '../../workspace.ts';
 
 export interface FeatureOptions {
   name: string;
   plural?: string;
   fields?: string;
+  app?: string;
 }
 
 /** How a field of each type is declared, stored, shown and tested. */
@@ -33,28 +34,30 @@ function fieldsOf(spec: string): { name: string; type: FieldType; column: string
   return fields;
 }
 
-const SCHEMA = 'packages/storage-sqlite/src/app/schema.ts';
-const API = 'packages/core/src/app/api.ts';
-
 export default function feature(tree: Tree, options: FeatureOptions): void {
   const name = namesOf(options.name, 'entity name');
   const plural = namesOf(options.plural ?? `${name.kebab}s`, 'plural');
   const scope = scopeOf(tree);
+  const app = appOf(tree, options.app);
+  // Everything a feature touches is in the app's own libraries: one per layer.
+  const coreLib = `libs/isomorphic/${app}-core/src`;
+  const SCHEMA = `libs/isomorphic/${app}-storage/src/schema.ts`;
+  const API = `${coreLib}/app/api.ts`;
   const fields = fieldsOf(options.fields ?? 'title:string').map((field) => ({ ...field, ...TYPES[field.type] }));
 
   const taken = readFromFile(tree, API, (source) => source.propertyNames(source.returnedObject('createApi')));
   if (taken.includes(plural.camel)) throw new Error(`The API already has a group called "${plural.camel}". Nothing was changed.`);
-  mustBeNew(tree, `packages/core/src/features/${name.kebab}/${name.kebab}.ts`);
+  mustBeNew(tree, `${coreLib}/features/${name.kebab}/${name.kebab}.ts`);
 
   // The table's migration is the next one in the database's history.
   const version = readFromFile(tree, SCHEMA, (source) => source.size(source.array('migrations'))) + 1;
   const migration = { version, file: `${String(version).padStart(4, '0')}-create-${name.kebab}`, constant: `create${name.pascal}Table` };
 
-  writeTemplates(tree, join(import.meta.dirname, 'files'), { ...name, plural, pluralPascal: plural.pascal, scope, fields, migration, migrationFile: migration.file });
+  writeTemplates(tree, join(import.meta.dirname, 'files'), { ...name, plural, pluralPascal: plural.pascal, scope, app, fields, migration, migrationFile: migration.file });
 
   const core = `./features/${name.kebab}`;
-  editFile(tree, 'packages/core/src/index.ts', (source) => source.addStatement(`export { ${name.camel}Definition, ${name.camel}Input, type ${name.pascal}, type ${name.pascal}Input } from '${core}/${name.kebab}.ts';`));
-  editFile(tree, 'packages/core/src/app/definitions.ts', (source) => {
+  editFile(tree, `${coreLib}/index.ts`, (source) => source.addStatement(`export { ${name.camel}Definition, ${name.camel}Input, type ${name.pascal}, type ${name.pascal}Input } from '${core}/${name.kebab}.ts';`));
+  editFile(tree, `${coreLib}/app/definitions.ts`, (source) => {
     source.addImport(`import { ${name.camel}Definition } from '.${core}/${name.kebab}.ts';`);
     source.add(source.array('definitions'), `${name.camel}Definition`);
   });
@@ -68,8 +71,10 @@ export default function feature(tree: Tree, options: FeatureOptions): void {
     source.add(source.array('migrations'), migration.constant);
     source.add(source.array('tables'), `${name.camel}Table`);
   });
-  editFile(tree, 'packages/client-api/src/methods.ts', (source) => {
-    source.addImport(`import { ${name.camel}Input, type ${name.pascal} } from '${scope}/core';`);
+  editFile(tree, `libs/isomorphic/${app}-client-api/src/methods.ts`, (source) => {
+    source.addImport(`import { listArguments } from '${scope}/client-api';`);
+    source.addImport(`import { ${name.camel}Input, type ${name.pascal} } from '${scope}/${app}-core';`);
+    source.addImport("import { z } from 'zod';");
     const methods = source.object('methods');
     source.add(methods, `'${plural.camel}.list': listArguments<${name.pascal}>()`);
     source.add(methods, `'${plural.camel}.get': z.tuple([z.string()])`);
@@ -77,7 +82,7 @@ export default function feature(tree: Tree, options: FeatureOptions): void {
     source.add(methods, `'${plural.camel}.update': z.tuple([z.string(), ${name.camel}Input])`);
     source.add(methods, `'${plural.camel}.remove': z.tuple([z.string()])`);
   });
-  editFile(tree, 'packages/ui/src/lib/routes.ts', (source) => {
+  editFile(tree, `libs/browser/${app}-ui/src/lib/routes.ts`, (source) => {
     source.addImport("import ListIcon from '@lucide/svelte/icons/list';");
     source.addImport(`import ${plural.pascal} from './screens/${plural.pascal}.svelte';`);
     // Before the last route, so that the settings stay at the end of the navigation.

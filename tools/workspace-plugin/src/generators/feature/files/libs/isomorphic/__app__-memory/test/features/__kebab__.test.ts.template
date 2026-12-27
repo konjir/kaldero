@@ -1,0 +1,45 @@
+import { <%= camel %>Definition } from '<%= scope %>/<%= app %>-core';
+import { assertUpcasters } from '<%= scope %>/sync';
+import { describe, expect, it } from 'bun:test';
+import { startMemoryApp } from '../../src/index.ts';
+
+const first = { <%- fields.map((field) => `${field.name}: ${field.first}`).join(', ') %> };
+const second = { <%- fields.map((field) => `${field.name}: ${field.second}`).join(', ') %> };
+
+describe('<%= plural.words %>', () => {
+  it('creates a record, reads it back, changes it and removes it', async () => {
+    const { api } = await startMemoryApp();
+    const created = await api.<%= plural.camel %>.create(first);
+    expect(created).toEqual({ ...first, id: created.id });
+    expect(await api.<%= plural.camel %>.get(created.id)).toEqual(created);
+    expect((await api.<%= plural.camel %>.list()).items).toEqual([created]);
+
+    const changed = await api.<%= plural.camel %>.update(created.id, second);
+    expect(changed).toEqual({ ...second, id: created.id });
+    expect((await api.<%= plural.camel %>.list()).items).toEqual([changed]);
+
+    await api.<%= plural.camel %>.remove(created.id);
+    expect(await api.<%= plural.camel %>.get(created.id)).toBe(null);
+    expect((await api.<%= plural.camel %>.list()).items).toEqual([]);
+  });
+
+  it('still has its records when the app starts again', async () => {
+    const before = await startMemoryApp();
+    const created = await before.api.<%= plural.camel %>.create(first);
+    await before.sessions.close();
+
+    const after = await startMemoryApp(before.databases);
+    expect((await after.api.<%= plural.camel %>.list()).items).toEqual([created]);
+  });
+
+  it('refuses what is not a <%= words %>, and a change to one that is gone', async () => {
+    const { api } = await startMemoryApp();
+    await expect(api.<%= plural.camel %>.create({} as never)).rejects.toThrow();
+    await expect(api.<%= plural.camel %>.update('gone', first)).rejects.toThrow('no longer there');
+    expect((await api.<%= plural.camel %>.list()).items).toEqual([]);
+  });
+
+  it('has an upcaster for every older schema version', () => {
+    expect(() => assertUpcasters(<%= camel %>Definition)).not.toThrow();
+  });
+});

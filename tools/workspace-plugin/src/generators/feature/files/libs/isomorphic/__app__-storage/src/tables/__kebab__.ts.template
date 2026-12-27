@@ -1,0 +1,15 @@
+import type { <%= pascal %> } from '<%= scope %>/<%= app %>-core';
+import type { TableDefinition } from '<%= scope %>/storage-sqlite';
+
+/**
+ * How <%= plural.words %> are laid out in their table. The sync engine writes the table through this,
+ * and the repository reads it through this.
+ */
+export const <%= camel %>Table: TableDefinition<<%= pascal %>> = {
+  entity: '<%= kebab %>',
+  table: '<%= snake %>',
+  key: 'id',
+  columns: { id: 'id'<% for (const field of fields) { %>, <%= field.name %>: '<%= field.column %>'<% } %> },
+  toRow: (record) => ({ id: record.id<% for (const field of fields) { %>, <%= field.column %>: <%- field.toRow(field.name) %><% } %> }),
+  fromRow: (row) => ({ id: String(row['id'])<% for (const field of fields) { %>, <%= field.name %>: <%- field.fromRow(`row['${field.column}']`) %><% } %> }),
+};

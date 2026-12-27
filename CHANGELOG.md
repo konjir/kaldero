@@ -10,10 +10,11 @@ Entries marked **Data** change stored data or the sync format, and say what an e
 
 The first version.
 
-- **Workspace.** Nx monorepo on Bun, strict TypeScript run as written, Oxlint with layer and runtime boundaries. `nx.json`, `tsconfig.base.json`, `.oxlintrc.json`, `tools/lint`.
-- **Core.** Ports, a contract suite per port, and memory adapters that pass them. `packages/core`, `packages/contracts`, `packages/adapters-memory`, `packages/adapters-standard`.
-- **Storage.** Migrations, change log and view tables over a `SqlDriver` port; SQLite WebAssembly on OPFS for browsers, `node:sqlite` for Node and Electron; blob stores. `packages/storage-sqlite`, `packages/adapters-web`, `packages/adapters-node`.
-- **Sync.** Replicate, fold and the composed operations, with six variation points and an encryption codec. Remote format 1. `packages/sync`.
-- **Shells.** A static web app that works offline, and an Electron app with the same UI. `packages/ui`, `packages/client-api`, `apps/web`, `apps/desktop-electron`.
-- **Generators.** `port`, `adapter`, `feature`, `migration`, `shell`. `tools/workspace-plugin`.
+- **Workspace.** Nx monorepo on Bun, strict TypeScript run as written, Oxlint with layer and runtime boundaries. Projects are grouped by runtime: `apps/browser`, `apps/electron`, `libs/isomorphic`, `libs/browser`, `libs/server`, each with its own compiler settings, lint rules and agent instructions. `nx.json`, `tsconfig.base.json`, `.oxlintrc.json`, `tools/lint`, and the `tsconfig.json`, `.oxlintrc.json` and `AGENTS.md` in each runtime folder.
+- **Core.** Ports, a contract suite per port, and memory adapters that pass them. `libs/isomorphic/core`, `libs/isomorphic/contracts`, `libs/isomorphic/adapters-memory`, `libs/isomorphic/adapters-standard`.
+- **The app's own libraries.** One per layer, named after the app, so that everything else is shared: `libs/isomorphic/starter-core`, `libs/isomorphic/starter-storage`, `libs/isomorphic/starter-client-api`, `libs/isomorphic/starter-memory`, `libs/browser/starter-ui`.
+- **Storage.** Migrations, change log and view tables over a `SqlDriver` port; SQLite WebAssembly on OPFS for browsers, `node:sqlite` for Node and Electron; blob stores. `libs/isomorphic/storage-sqlite`, `libs/browser/adapters-web`, `libs/server/adapters-node`.
+- **Sync.** Replicate, fold and the composed operations, with six variation points and an encryption codec. Remote format 1. `libs/isomorphic/sync`.
+- **Shells.** A static web app that works offline, and an Electron app with the same UI. `libs/browser/ui`, `libs/isomorphic/client-api`, `apps/browser/starter`, `apps/electron/starter`.
+- **Generators.** `port`, `adapter`, `feature`, `migration`, `shell`. `tools/workspace-plugin`. `docs/generators.md` lists each one's options, and what it makes and changes.
 - **Agent files.** `AGENTS.md`, `CLAUDE.md`, `.claude/skills`.

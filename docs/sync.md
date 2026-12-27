@@ -1,6 +1,6 @@
 # Sync
 
-Devices sync by reading and writing plain files in a place they can all reach: a folder, a cloud drive, an export file. There is no server and nothing to deploy. The engine is `packages/sync`. It contains no entity names and no provider names; an app describes its entities and hands over its adapters.
+Devices sync by reading and writing plain files in a place they can all reach: a folder, a cloud drive, an export file. There is no server and nothing to deploy. The engine is `libs/isomorphic/sync`. It contains no entity names and no provider names; an app describes its entities and hands over its adapters.
 
 ## What is synced
 
@@ -70,7 +70,7 @@ These hold for every app, and the engine's tests check them with simulated devic
 
 ## What an app passes in
 
-A `Space`: the device's storage for one space, its entity definitions, its blob store, and a hasher, a clock and an ID generator. `openSessions` in `storage-sqlite` builds it from a shell's adapters, so most apps never construct one by hand.
+A `Space`: the device's storage for one space, its entity definitions, its blob store, and a hasher, a clock and an ID generator. `openSessions` in `storage-sqlite` builds it from a shell's adapters and the app's schema (`schema` in `starter-storage`), so most apps never construct one by hand.
 
 An entity definition is all the engine learns about an entity. The `feature` generator writes one:
 

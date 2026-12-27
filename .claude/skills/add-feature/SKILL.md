@@ -14,18 +14,20 @@ description: Add a new kind of record to the app, with its storage, sync, API an
    bunx nx g @starter/workspace-plugin:feature --name=note --fields=title:string,pinned:boolean
    ```
 
+   In a workspace with more than one app, add `--app=<app>` to say which one it is for. `docs/generators.md` lists every option and every file this makes or changes.
+
 3. Run `bun run check` before changing anything. It passes as generated.
 
 4. Now make it the feature that was asked for. Edit only what the generator made:
 
    | To change | Edit |
    | --- | --- |
-   | Field rules (lengths, optional fields, defaults) | `packages/core/src/features/<name>/<name>.ts` |
+   | Field rules (lengths, optional fields, defaults) | `libs/isomorphic/starter-core/src/features/<name>/<name>.ts` |
    | How two devices' edits to one field combine | `merge` in the same file; test it with `mergePolicyContract` from contracts |
-   | What the feature can do | `packages/core/src/features/<name>/<name>-api.ts`, and its argument checks in `packages/client-api/src/methods.ts` |
-   | Columns and indexes | `packages/storage-sqlite/src/app/tables/<name>.ts` and its migration, only while it has not shipped |
-   | The screen | `packages/ui/src/lib/screens/<Plural>.svelte` |
-   | The tests | `packages/adapters-memory/test/features/<name>.test.ts` |
+   | What the feature can do | `libs/isomorphic/starter-core/src/features/<name>/<name>-api.ts`, and its argument checks in `libs/isomorphic/starter-client-api/src/methods.ts` |
+   | Columns and indexes | `libs/isomorphic/starter-storage/src/tables/<name>.ts` and its migration, only while it has not shipped |
+   | The screen | `libs/browser/starter-ui/src/lib/screens/<Plural>.svelte` |
+   | The tests | `libs/isomorphic/starter-memory/test/features/<name>.test.ts` |
 
    Nothing needs writing for sync: the entity definition is all the engine uses.
 

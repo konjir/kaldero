@@ -10,6 +10,27 @@ export function scopeOf(tree: Tree): string {
   return scope;
 }
 
+/** The apps in this workspace. Each has a core of its own, `libs/isomorphic/<app>-core`, which says what it is called. */
+export function appsOf(tree: Tree): string[] {
+  return tree
+    .children('libs/isomorphic')
+    .filter((name) => name.endsWith('-core') && tree.exists(`libs/isomorphic/${name}/src/app/info.ts`))
+    .map((name) => name.slice(0, -'-core'.length));
+}
+
+/** The app a generator works on: the one named, or the only one there is. */
+export function appOf(tree: Tree, named: string | undefined): string {
+  const apps = appsOf(tree);
+  if (named !== undefined) {
+    if (!apps.includes(named)) throw new Error(`There is no app "${named}". The apps here are: ${apps.join(', ')}.`);
+    return named;
+  }
+  const [only, ...others] = apps;
+  if (only === undefined) throw new Error('This workspace has no app: no libs/isomorphic/<app>-core was found.');
+  if (others.length > 0) throw new Error(`This workspace has ${apps.length} apps: ${apps.join(', ')}. Say which one with --app.`);
+  return only;
+}
+
 function mustRead(tree: Tree, path: string): string {
   const text = tree.read(path, 'utf8');
   if (text === null) throw new Error(`${path} is missing. The generators add to it, so it has to be there.`);

@@ -7,7 +7,10 @@
     "name": {
       "type": "string",
       "description": "The entity, in the singular: lower-case words joined by hyphens, such as \"note\" or \"shopping-item\".",
-      "$default": { "$source": "argv", "index": 0 },
+      "$default": {
+        "$source": "argv",
+        "index": 0
+      },
       "x-prompt": "What is one record called? (singular, lower-case words joined by hyphens)"
     },
     "plural": {
@@ -18,8 +21,14 @@
       "type": "string",
       "description": "The fields, as name:type pairs joined by commas. Types: string, number, boolean. Example: \"title:string,done:boolean\".",
       "default": "title:string"
+    },
+    "app": {
+      "type": "string",
+      "description": "The app it is for, by its folder name. Only needed when the workspace has more than one app."
     }
   },
-  "required": ["name"],
+  "required": [
+    "name"
+  ],
   "additionalProperties": false
 }

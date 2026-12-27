@@ -15,6 +15,8 @@ const keep = process.argv.includes('--keep');
 
 /** What the copy is named. Made up, and nothing like the template's own name. */
 const APP = { name: 'Field Notes', scope: 'fieldnotes', appId: 'org.example.fieldnotes' };
+/** The app's folder in each of apps/browser and apps/electron: init takes it from the end of the app ID. */
+const APP_FOLDER = 'fieldnotes';
 const scope = `@${APP.scope}`;
 const plugin = `${scope}/workspace-plugin`;
 
@@ -112,18 +114,22 @@ test('a widget made in the app is still there when the app is closed and opened 
 
 // Nothing in this test, or anywhere else, was written to make widgets sync: the feature
 // generator's entity definition is all the engine needs.
-const syncTest = `import { createApi } from '${scope}/core';
+// It runs beside the desktop app's tests, because that app is where the app's own code meets the
+// Node adapters. It opens no window: Playwright is only the test runner.
+const syncTest = `import { expect, test } from '@playwright/test';
+import { fileBlobStore, folderRemoteStore, nodeDatabases, nodeStorageInfo } from '${scope}/adapters-node';
+import { createApi } from '${scope}/${APP_FOLDER}-core';
+import { schema } from '${scope}/${APP_FOLDER}-storage';
 import { openSessions } from '${scope}/storage-sqlite';
 import { sync } from '${scope}/sync';
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { expect, it } from 'vitest';
-import { fileBlobStore, folderRemoteStore, nodeDatabases, nodeStorageInfo } from '../src/index.ts';
 
 async function device(folder: string) {
   const sessions = await openSessions({
+    schema,
     databases: nodeDatabases(join(folder, 'databases')),
     blobStore: (spaceId) => fileBlobStore(join(folder, 'blobs', spaceId)),
     hasher: { sha256: (bytes) => Promise.resolve(createHash('sha256').update(bytes).digest('hex')) },
@@ -133,7 +139,7 @@ async function device(folder: string) {
   return { sessions, api: createApi({ sessions, storageInfo: nodeStorageInfo(folder) }) };
 }
 
-it('widgets sync between two devices through a folder', async () => {
+test('widgets sync between two devices through a folder', async () => {
   const root = await mkdtemp(join(tmpdir(), 'two-devices-'));
   const laptop = await device(join(root, 'laptop'));
   const phone = await device(join(root, 'phone'));
@@ -202,6 +208,10 @@ function verify(): void {
   });
   if (leftOver.length > 0) console.log(leftOver.join('\n'));
   expect(leftOver.length === 0, 'Nothing of the template’s own name is left after init');
+  const appFolders = [`apps/browser/${APP_FOLDER}`, `apps/electron/${APP_FOLDER}`, ...['core', 'storage', 'client-api', 'memory'].map((layer) => `libs/isomorphic/${APP_FOLDER}-${layer}`), `libs/browser/${APP_FOLDER}-ui`];
+  expect(appFolders.every((folder) => existsSync(join(copy, folder, 'package.json'))), `The app's folders carry its name: ${appFolders.join(', ')}`);
+  const oldFolders = appFolders.map((folder) => folder.replace(APP_FOLDER, 'starter')).filter((folder) => existsSync(join(copy, folder)));
+  expect(oldFolders.length === 0, `Nothing is left in the folders they had before${oldFolders.length === 0 ? '' : `: ${oldFolders.join(', ')}`}`);
   expect(!run('bun', ['x', 'nx', 'g', `${plugin}:init`, '--name=Again', '--scope=again', '--appId=org.example.again', '--no-interactive'], { mayFail: true }), 'init is gone once it has run, so it cannot run twice');
 
   say('A dry run changes nothing');
@@ -219,7 +229,7 @@ function verify(): void {
   say('Run every generator');
   generate('port', '--name=key-store');
   // An adapter for the new port, in a new package that runs on Node.
-  generate('adapter', '--port=key-store', '--name=keychain', '--runtime=node');
+  generate('adapter', '--port=key-store', '--name=keychain', '--runtime=server');
   // Two adapters in one new package that runs anywhere, the second added to the first's package.
   generate('adapter', '--port=remote-store', '--name=cloud');
   generate('adapter', '--port=blob-store', '--name=cloud');
@@ -229,7 +239,9 @@ function verify(): void {
   generate('feature', '--name=category', '--plural=categories');
   generate('migration', '--entity=widget', '--name=add-priority');
   generate('shell', '--name=kiosk');
-  generate('shell', '--name=worker', '--runtime=node');
+  generate('shell', '--name=worker', '--runtime=server');
+  const made = ['libs/server/adapters-keychain', 'libs/isomorphic/adapters-cloud', 'libs/browser/adapters-webview', `apps/browser/${APP_FOLDER}-kiosk`, `apps/server/${APP_FOLDER}-worker`];
+  expect(made.every((project) => existsSync(join(copy, project, 'package.json'))), `Each new project is in its runtime's folder, and each new shell carries the app's name: ${made.join(', ')}`);
 
   say('Generators never overwrite');
   const before = changes();
@@ -245,9 +257,15 @@ function verify(): void {
   expect(changes() === before, 'The refused generators changed nothing');
 
   say('Add the tests that create a record and find it after a restart, and the two-device sync');
-  write('apps/web/test/widgets.test.ts', browserTest);
-  write('apps/desktop-electron/test/widgets.test.ts', electronTest);
-  write('packages/adapters-node/test/widgets-sync.test.ts', syncTest);
+  write(`apps/browser/${APP_FOLDER}/test/widgets.test.ts`, browserTest);
+  write(`apps/electron/${APP_FOLDER}/test/widgets.test.ts`, electronTest);
+  write(`apps/electron/${APP_FOLDER}/test/widgets-sync.test.ts`, syncTest);
+  // The sync test calls the engine itself, which the desktop app does not do yet, so the app gains that dependency.
+  const manifestPath = join(copy, `apps/electron/${APP_FOLDER}/package.json`);
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as { devDependencies: Record<string, string> };
+  manifest.devDependencies[`${scope}/sync`] = 'workspace:*';
+  writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+  run('bun', ['install']);
 
   say('Run check: lint, typecheck, tests and build for everything that changed');
   run('bun', ['run', 'check']);

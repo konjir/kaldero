@@ -19,6 +19,10 @@
       "description": "The app's ID in reverse-DNS form, such as \"com.acme.fieldnotes\". It names the desktop app to the operating system and its data folder, and must never change once the app is released.",
       "x-prompt": "What is the app's ID? (reverse-DNS, such as com.acme.fieldnotes)"
     },
+    "app": {
+      "type": "string",
+      "description": "The app's folder name: apps/<runtime>/<app> for its shells, and libs/<runtime>/<app>-<layer> for its own libraries. Lower-case words joined by hyphens. Left out, it is the last part of the app ID: \"fieldnotes\" for com.acme.fieldnotes."
+    },
     "description": {
       "type": "string",
       "description": "One line about the app, for the places an installed app is described."

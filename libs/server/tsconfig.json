@@ -1,0 +1,8 @@
+{
+  // Server: the isomorphic set plus Node's own modules and globals.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": ["node"]
+  }
+}

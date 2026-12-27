@@ -1,0 +1,35 @@
+{
+  "name": "@starter/starter-electron",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Electron composition root: windows, preload, IPC.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./out/main/index.js",
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@starter/adapters-node": "workspace:*",
+    "@starter/adapters-standard": "workspace:*",
+    "@starter/core": "workspace:*",
+    "@starter/starter-client-api": "workspace:*",
+    "@starter/starter-core": "workspace:*",
+    "@starter/starter-storage": "workspace:*",
+    "@starter/starter-ui": "workspace:*",
+    "@starter/storage-sqlite": "workspace:*",
+    "@starter/ui": "workspace:*",
+    "@sveltejs/ts-content-mapper": "0.2.2",
+    "@types/node": "24.19.5",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "electron-vite": "6.0.0",
+    "svelte": "5.63.0",
+    "svelte-check": "4.8.2",
+    "vite": "8.4.6"
+  },
+  "nx": {
+    "tags": [
+      "layer:app",
+      "scope:starter"
+    ]
+  }
+}

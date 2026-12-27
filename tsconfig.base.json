@@ -1,8 +1,9 @@
 {
   // Shared by every project. The default is the isomorphic set: modern JavaScript plus the
   // web-standard globals that browsers, Node, Bun and Electron all have (AbortSignal, crypto,
-  // TextEncoder, fetch). No DOM and no Node types, so `document` or `process` in a pure package
-  // fails typecheck. Browser and Node projects add what they need in their own tsconfig.json.
+  // TextEncoder, fetch). No DOM and no Node types, so `document` or `process` in an isomorphic
+  // library fails typecheck. Each runtime folder under libs/ and apps/ has a tsconfig.json that
+  // adds what that runtime has, and the projects in the folder extend it.
   "compilerOptions": {
     "target": "ES2023",
     "module": "ESNext",

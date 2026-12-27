@@ -36,7 +36,7 @@ jobs:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
       - name: Install the browsers the tests use
-        working-directory: apps/web
+        working-directory: apps/browser/starter
         run: bun x playwright install --with-deps
       - name: Let Electron's sandbox start on the Linux runner
         if: runner.os == 'Linux'

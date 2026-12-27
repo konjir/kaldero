@@ -11,14 +11,14 @@
     },
     "name": {
       "type": "string",
-      "description": "What the adapter is built on: \"dropbox\". It goes in packages/adapters-<name>, which is made if it isn't there.",
+      "description": "What the adapter is built on: \"dropbox\". It goes in the package adapters-<name>, which is made if it isn't there.",
       "x-prompt": "What is the adapter built on? (lower-case words joined by hyphens)"
     },
     "runtime": {
       "type": "string",
-      "enum": ["pure", "browser", "node"],
-      "default": "pure",
-      "description": "Where a new adapters package runs: \"pure\" for anywhere (no Node, no DOM), \"browser\" or \"node\". It decides the lint rules and the test runner. Ignored when the package is already there."
+      "enum": ["isomorphic", "browser", "server"],
+      "default": "isomorphic",
+      "description": "Where a new adapters package runs, which is the folder under libs/ it goes in: \"isomorphic\" for anywhere (no Node, no DOM), \"browser\" or \"server\" (Node). The folder decides the lint rules and the compiler settings, and this the test runner. Ignored when the package is already there."
     }
   },
   "required": ["port", "name"],

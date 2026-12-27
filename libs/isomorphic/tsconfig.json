@@ -1,0 +1,4 @@
+{
+  // Isomorphic: the web-standard globals every runtime has, and nothing else. No DOM, no Node.
+  "extends": "../../tsconfig.base.json"
+}

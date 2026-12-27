@@ -30,7 +30,7 @@
     "shell": {
       "factory": "./src/generators/shell/generator.ts",
       "schema": "./src/generators/shell/schema.json",
-      "description": "A new app with an empty composition root that lists every port still to be wired."
+      "description": "Another shell for an app: a project with an empty composition root that lists every port still to be wired."
     }
   }
 }

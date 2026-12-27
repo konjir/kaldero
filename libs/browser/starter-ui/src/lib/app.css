@@ -1,0 +1,3 @@
+/* The shared theme, and this library's own files as a source of class names. */
+@import "@starter/ui/app.css";
+@source ".";

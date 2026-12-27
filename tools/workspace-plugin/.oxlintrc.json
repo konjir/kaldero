@@ -1,6 +1,6 @@
 {
   "extends": [
     "../../.oxlintrc.json",
-    "../../tools/lint/node.json"
+    "../../tools/lint/server.json"
   ]
 }

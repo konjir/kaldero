@@ -1,0 +1,26 @@
+{
+  "name": "@starter/starter-memory",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The whole app on in-memory adapters, and the tests of its features.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@starter/adapters-memory": "workspace:*",
+    "@starter/core": "workspace:*",
+    "@starter/starter-core": "workspace:*",
+    "@starter/starter-storage": "workspace:*",
+    "@starter/storage-sqlite": "workspace:*",
+    "@starter/sync": "workspace:*"
+  },
+  "nx": {
+    "tags": [
+      "layer:app",
+      "scope:starter"
+    ]
+  }
+}
