@@ -1,0 +1,75 @@
+# Starter
+
+A template for local-first apps in TypeScript. Clone it, name it, and you have an app that works offline, keeps each device's data in SQLite, syncs devices through plain files with no server, and runs from one UI in the browser and on the desktop.
+
+It has structure and no product: no sample domain to delete. Features come from a generator.
+
+## What is in it
+
+- **A core that doesn't know where it runs.** Domain logic in plain TypeScript, behind ports. A contract suite per port says what any adapter must do.
+- **Storage.** SQLite everywhere: WebAssembly on OPFS in browsers, `node:sqlite` in Electron. Migrations, an append-only change log, and views rebuilt from it.
+- **Sync.** A generic engine that replicates immutable files and merges changes. No entity names, no provider names, six tested variation points, an encryption codec.
+- **Two shells.** A static web app that works offline from any file host, and an Electron app with the same UI.
+- **Generators** for features, schema changes, ports, adapters and shells. Their output passes every check before you touch it.
+- **Instructions for coding agents**, and lint rules that hold the architecture in place when the instructions are ignored.
+
+Built on Nx, Bun, TypeScript 7, Svelte 5, Vite, Tailwind, shadcn-svelte, Oxlint, Vitest and Playwright. Exact versions are pinned in the `package.json` files.
+
+## Start a new app
+
+You need [Bun](https://bun.sh) 1.5 or later, [Node.js](https://nodejs.org) 24.15 or later, and git.
+
+```sh
+git clone <this repository> my-app && cd my-app
+bun install
+bunx nx g @starter/workspace-plugin:init --name="Field Notes" --scope=fieldnotes --appId=com.example.fieldnotes
+```
+
+| Option | What it sets | Example |
+| --- | --- | --- |
+| `--name` | The name people see: window title, page title, installed app | `"Field Notes"` |
+| `--scope` | The npm scope of every package, without the `@` | `fieldnotes` |
+| `--appId` | The app's ID, in reverse-DNS form. It names the data folder on people's machines, so it must never change after a release. | `com.example.fieldnotes` |
+| `--description` | One line about the app. Optional. | `"Notes from the field."` |
+
+Leave the options out and it asks for them. Add `--dry-run` to see what it would change.
+
+That is all. The app now runs under its own name:
+
+```sh
+bun run dev           # in the browser
+bun run dev:desktop   # on the desktop
+```
+
+`init` renames everything, reports anything it could not, and then removes what only the template needs: itself, the `verify-template` task and its CI job, and this README, which it replaces with one for your app. It runs once.
+
+Then point the clone at your own repository (`git remote set-url origin …`), commit, and add your first feature:
+
+```sh
+bunx nx g @fieldnotes/workspace-plugin:feature --name=note --fields=title:string,pinned:boolean
+bun run check
+```
+
+## Read next
+
+- `AGENTS.md`: the rules of the codebase, on one page
+- `docs/architecture.md`: the layers and the reasons for them, and what was left out on purpose
+- `docs/sync.md`: how the engine works, what an app passes in, and what is not built yet
+- `docs/adding-a-shell.md`: notes on Electrobun and Capacitor
+
+## Working on the template itself
+
+```sh
+bun run check:all         # lint, typecheck, tests and build for every project
+bun run verify-template   # the proof: see below
+```
+
+Browser tests need `bunx playwright install` once, run in `apps/web`. Set `TEST_BROWSERS` to narrow them, for example `TEST_BROWSERS=chromium,webkit`.
+
+There is no example feature in the repository. `verify-template` stands in for one: it copies the repository to a temporary folder, runs `init` there, runs every generator, including `feature` for a made-up entity and a later `migration` on it, runs `check`, creates a record in the browser and in Electron and finds it again after a restart, syncs the entity between two simulated devices through a folder, and deletes the copy. CI runs it on macOS, Windows and Linux.
+
+When you change the template, raise `TEMPLATE_VERSION` and add an entry to `CHANGELOG.md` that names the files touched. Apps made from an earlier version use those to see what changed and copy over what they want.
+
+## License
+
+MIT. See `LICENSE`.

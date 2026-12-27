@@ -1,0 +1,8 @@
+import type { Migration } from '../../migrations.ts';
+
+/** Creates the table of <%= plural.words %>. Once released, a migration never changes: add another one instead. */
+export const <%= migration.constant %>: Migration = {
+  version: <%= migration.version %>,
+  name: 'create-<%= kebab %>',
+  up: (tx) => tx.exec('create table "<%= snake %>" ("id" text primary key<% for (const field of fields) { %>, "<%= field.column %>" <%= field.sql %><% } %>) strict'),
+};

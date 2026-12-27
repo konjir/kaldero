@@ -1,0 +1,50 @@
+# <%= name %>
+
+<%= description %>
+
+It is local-first: it works offline, each device keeps its own data in SQLite, and devices sync through plain files, with no server. It runs in the browser as a static site and on the desktop in Electron, from one UI.
+
+## Run it
+
+```sh
+bun install
+bun run dev              # the web app, with reload
+bun run dev:desktop      # the desktop app, with reload
+```
+
+Needs [Bun](https://bun.sh) and [Node.js](https://nodejs.org), at the versions in `package.json` (`engines`).
+
+## Work on it
+
+```sh
+bun run check            # lint, typecheck, tests and build for what you changed
+bun run check:all        # the same, for everything
+bun run package:desktop  # an unsigned desktop package for this OS
+```
+
+Browser tests need `bunx playwright install` once, run in `apps/web`.
+
+New code starts from a generator. Each one's output passes `check` before you edit it:
+
+```sh
+bunx nx g <%= scope %>/workspace-plugin:feature --name=note --fields=title:string,pinned:boolean
+bunx nx g <%= scope %>/workspace-plugin:migration --entity=note --name=add-color
+bunx nx g <%= scope %>/workspace-plugin:port --name=key-store
+bunx nx g <%= scope %>/workspace-plugin:adapter --port=key-store --name=keychain --runtime=node
+bunx nx g <%= scope %>/workspace-plugin:shell --name=kiosk
+```
+
+## Read next
+
+- `AGENTS.md`: the rules of the codebase, for people and for coding agents
+- `docs/architecture.md`: the layers and the reasons for them, and what was left out on purpose
+- `docs/sync.md`: how devices sync, and what is not built yet
+- `docs/adding-a-shell.md`: notes on other shells
+
+## Before you ship
+
+- The app's name, ID and description are in `packages/core/src/app/info.ts`. The ID names the data folder on people's machines: never change it after a release.
+- The desktop package is unsigned. See "Left out on purpose" in `docs/architecture.md`.
+- `LICENSE` is the template's MIT license. Change it, and the `license` fields in the `package.json` files, if your app's differs.
+
+This app was made from a template. `TEMPLATE_VERSION` and `CHANGELOG.md` say which version, and how to take later changes from it.

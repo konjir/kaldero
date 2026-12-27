@@ -1,0 +1,23 @@
+{
+  "name": "@starter/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Domain logic, use cases and port interfaces.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./app-info": "./src/app/info.ts",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@starter/sync": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "nx": {
+    "tags": [
+      "layer:core",
+      "runtime:pure"
+    ]
+  }
+}

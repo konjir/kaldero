@@ -1,0 +1,8 @@
+import { <%= camel %>Contract } from '<%= scope %>/contracts';
+import { describe, expect, it } from 'bun:test';
+import { memory<%= pascal %> } from '../src/index.ts';
+
+const runner = { describe, it, expect };
+
+<%= camel %>Contract(memory<%= pascal %>, runner);
+<%= camel %>Contract(() => memory<%= pascal %>({ available: false }), runner);

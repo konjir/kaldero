@@ -1,0 +1,61 @@
+{
+  "rules": {
+    "import/no-nodejs-modules": "error",
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": [
+              "node:*",
+              "bun",
+              "bun:*",
+              "electron",
+              "electron/*"
+            ],
+            "message": "This package runs in the browser: no Node, Bun or Electron. In Electron it reaches the main process only through client-api."
+          }
+        ]
+      }
+    ],
+    "no-restricted-globals": [
+      "error",
+      {
+        "name": "Bun",
+        "message": "This package runs in the browser: no Node, Bun or Electron. In Electron it reaches the main process only through client-api."
+      },
+      {
+        "name": "process",
+        "message": "This package runs in the browser: no Node, Bun or Electron. In Electron it reaches the main process only through client-api."
+      },
+      {
+        "name": "Buffer",
+        "message": "This package runs in the browser: no Node, Bun or Electron. In Electron it reaches the main process only through client-api."
+      },
+      {
+        "name": "require",
+        "message": "This package runs in the browser: no Node, Bun or Electron. In Electron it reaches the main process only through client-api."
+      },
+      {
+        "name": "__dirname",
+        "message": "This package runs in the browser: no Node, Bun or Electron. In Electron it reaches the main process only through client-api."
+      },
+      {
+        "name": "__filename",
+        "message": "This package runs in the browser: no Node, Bun or Electron. In Electron it reaches the main process only through client-api."
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "**/*.config.ts"
+      ],
+      "rules": {
+        "import/no-nodejs-modules": "off",
+        "no-restricted-imports": "off",
+        "no-restricted-globals": "off"
+      }
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+node_modules
+.nx/cache
+.nx/workspace-data
+dist
+out
+release
+*.tsbuildinfo
+test-results
+playwright-report
+.DS_Store

@@ -1,0 +1,26 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": [
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "paths": {
+      "$ui": [
+        "./src/lib"
+      ],
+      "$ui/*": [
+        "./src/lib/*"
+      ]
+    }
+  },
+  "contentMappers": [
+    {
+      "package": "@sveltejs/ts-content-mapper"
+    }
+  ],
+  "include": [
+    "src"
+  ]
+}

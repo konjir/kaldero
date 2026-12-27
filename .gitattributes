@@ -1,0 +1,6 @@
+# The same line endings on every OS, so that checks and generated files agree everywhere.
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.icns binary
+*.wasm binary

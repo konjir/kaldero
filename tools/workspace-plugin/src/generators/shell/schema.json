@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "$id": "shell",
+  "title": "Add a shell",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "The app's folder under apps/: lower-case words joined by hyphens, such as \"mobile\" or \"cli\".",
+      "$default": { "$source": "argv", "index": 0 },
+      "x-prompt": "What is the shell called? (lower-case words joined by hyphens)"
+    },
+    "runtime": {
+      "type": "string",
+      "enum": ["browser", "node"],
+      "default": "browser",
+      "description": "What the shell's own code runs on. It decides the lint rules: \"browser\" for a web view, \"node\" for a Node process."
+    }
+  },
+  "required": ["name"],
+  "additionalProperties": false
+}

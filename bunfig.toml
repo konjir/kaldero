@@ -1,0 +1,3 @@
+[install]
+# Pin exact versions: a template should install the same tree for every clone.
+exact = true

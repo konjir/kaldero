@@ -1,0 +1,29 @@
+import { defineEntity } from '<%= scope %>/sync';
+import { z } from 'zod';
+
+/** The fields of one <%= words %> that a person fills in. Whatever calls the API is checked against this. */
+export const <%= camel %>Input = z.object({
+<%_ for (const field of fields) { _%>
+  <%= field.name %>: <%- field.zod %>,
+<%_ } _%>
+});
+
+export type <%= pascal %>Input = z.infer<typeof <%= camel %>Input>;
+
+const stored = <%= camel %>Input.extend({ id: z.string().min(1) });
+
+/** One <%= words %>, as it is stored and synced. */
+export type <%= pascal %> = z.infer<typeof stored>;
+
+/**
+ * What the sync engine knows about <%= plural.words %>. Nothing else is needed for them to sync.
+ * When the fields change, run the `migration` generator: it raises `schemaVersion` and adds the
+ * upcaster that lets changes written before still be read.
+ */
+export const <%= camel %>Definition = defineEntity({
+  name: '<%= kebab %>',
+  schemaVersion: 1,
+  keyOf: (record: <%= pascal %>) => record.id,
+  parse: (input): <%= pascal %> => stored.parse(input),
+  upcasters: {},
+});

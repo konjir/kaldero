@@ -1,0 +1,27 @@
+{
+  "name": "@starter/adapters-memory",
+  "version": "0.0.0",
+  "private": true,
+  "description": "In-memory adapters for every port: fakes for tests, and a real SQLite held in memory.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@sqlite.org/sqlite-wasm": "3.55.0-build1",
+    "@starter/core": "workspace:*",
+    "@starter/storage-sqlite": "workspace:*",
+    "@starter/sync": "workspace:*"
+  },
+  "nx": {
+    "tags": [
+      "layer:adapter",
+      "runtime:pure"
+    ]
+  },
+  "devDependencies": {
+    "@starter/contracts": "workspace:*"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "name": "workspace-plugin",
+  "generators": {
+    "init": {
+      "factory": "./src/generators/init/generator.ts",
+      "schema": "./src/generators/init/schema.json",
+      "description": "Run once after cloning: sets the app name, npm scope and app ID everywhere, then reports anything left over."
+    },
+    "port": {
+      "factory": "./src/generators/port/generator.ts",
+      "schema": "./src/generators/port/schema.json",
+      "description": "A port: an interface with documented behavior, its contract suite and an in-memory adapter."
+    },
+    "adapter": {
+      "factory": "./src/generators/adapter/generator.ts",
+      "schema": "./src/generators/adapter/schema.json",
+      "description": "An adapter for an existing port, already running the port's contract suite."
+    },
+    "feature": {
+      "factory": "./src/generators/feature/generator.ts",
+      "schema": "./src/generators/feature/schema.json",
+      "description": "An entity with its sync definition, use cases, table, migration, client-api methods and a basic screen, all wired up."
+    },
+    "migration": {
+      "factory": "./src/generators/migration/generator.ts",
+      "schema": "./src/generators/migration/schema.json",
+      "description": "The next migration for an entity: the database step, the upcaster for older changes, and a test."
+    },
+    "shell": {
+      "factory": "./src/generators/shell/generator.ts",
+      "schema": "./src/generators/shell/schema.json",
+      "description": "A new app with an empty composition root that lists every port still to be wired."
+    }
+  }
+}

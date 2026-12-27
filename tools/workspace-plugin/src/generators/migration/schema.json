@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "$id": "migration",
+  "title": "Add a migration",
+  "type": "object",
+  "properties": {
+    "entity": {
+      "type": "string",
+      "description": "The entity whose fields are changing, as it was given to the feature generator: \"note\".",
+      "x-prompt": "Which entity is changing?"
+    },
+    "name": {
+      "type": "string",
+      "description": "What the change is: lower-case words joined by hyphens, such as \"add-priority\".",
+      "x-prompt": "What is the change called? (lower-case words joined by hyphens)"
+    }
+  },
+  "required": ["entity", "name"],
+  "additionalProperties": false
+}

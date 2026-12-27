@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": [
+      "ES2023",
+      "WebWorker",
+      "WebWorker.AsyncIterable"
+    ]
+  },
+  "include": [
+    "src/storage-worker.ts"
+  ]
+}

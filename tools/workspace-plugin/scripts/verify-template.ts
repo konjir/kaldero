@@ -1,0 +1,279 @@
+// Proves the template without a sample app in it. It copies the repository to a temporary
+// folder, names the copy, runs every generator there, checks the result, and deletes the copy.
+//
+//   bun run verify-template           the whole proof
+//   bun run verify-template --keep    the same, but the copy is kept and its path printed
+//
+// It runs on Node. Set TEST_BROWSERS (such as "chromium,webkit") to narrow the browsers used.
+import { execFileSync, spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+
+const root = join(import.meta.dirname, '../../..');
+const keep = process.argv.includes('--keep');
+
+/** What the copy is named. Made up, and nothing like the template's own name. */
+const APP = { name: 'Field Notes', scope: 'fieldnotes', appId: 'org.example.fieldnotes' };
+const scope = `@${APP.scope}`;
+const plugin = `${scope}/workspace-plugin`;
+
+/** Files in the repository that are not part of the template: the brief it was built from. */
+const NOT_TEMPLATE = new Set(['initial-prompt.md']);
+
+// A child process must find its own workspace, not this one.
+const env: NodeJS.ProcessEnv = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('NX_')));
+env['NX_DAEMON'] = 'false';
+env['NX_NO_CLOUD'] = 'true';
+
+let copy = '';
+let step = 0;
+
+function say(message: string): void {
+  step += 1;
+  console.log(`\n── ${step}. ${message}`);
+}
+
+class Failed extends Error {}
+
+/** Runs a command in the copy, showing what it prints. */
+function run(command: string, args: readonly string[], options: { mayFail?: boolean } = {}): boolean {
+  console.log(`$ ${[command, ...args].join(' ')}`);
+  const { status } = spawnSync(command, args, { cwd: copy, env, stdio: 'inherit' });
+  if (status !== 0 && options.mayFail !== true) throw new Failed(`"${[command, ...args].join(' ')}" failed.`);
+  return status === 0;
+}
+
+function output(command: string, args: readonly string[], cwd = copy): string {
+  return execFileSync(command, args, { cwd, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+}
+
+const generate = (generator: string, ...args: string[]): boolean => run('bun', ['x', 'nx', 'g', `${plugin}:${generator}`, ...args, '--no-interactive']);
+const changes = (): string => output('git', ['status', '--porcelain', '--untracked-files=all']);
+/** Every file git doesn't ignore: committed or not, and still there. */
+const filesOf = (folder: string): string[] =>
+  output('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z'], folder)
+    .split('\0')
+    .filter((path) => path !== '' && existsSync(join(folder, path)));
+
+function write(path: string, content: string): void {
+  mkdirSync(dirname(join(copy, path)), { recursive: true });
+  writeFileSync(join(copy, path), content);
+}
+
+function expect(condition: boolean, message: string): void {
+  if (!condition) throw new Failed(message);
+  console.log(`✓ ${message}`);
+}
+
+// ---- The made-up entity, and the tests that only this proof needs --------------------------------
+
+const widget = { title: 'Made in the app', count: '3' };
+
+const browserTest = `import { expect, test } from './fixtures.ts';
+
+test('a widget made in the app is still there when the app is opened again', async ({ context, page }) => {
+  await page.goto('./');
+  await page.getByRole('link', { name: 'Widgets' }).click();
+  await page.getByLabel('Title').fill('${widget.title}');
+  await page.getByLabel('Count').fill('${widget.count}');
+  await page.getByLabel('Done').check();
+  await page.getByRole('button', { name: 'Add' }).click();
+  await expect(page.getByRole('listitem')).toHaveText(/${widget.title}/);
+  await expect(page.getByLabel('Title')).toHaveValue('');
+
+  // Every tab is closed, and the app is opened afresh.
+  const again = await context.newPage();
+  await page.close();
+  await again.goto('./#/widgets');
+  await expect(again.getByRole('listitem')).toHaveText(/${widget.title}/);
+
+  await again.getByRole('button', { name: 'Delete ${widget.title}' }).click();
+  await expect(again.getByText('Nothing here yet.')).toBeVisible();
+});
+`;
+
+const electronTest = `import { expect, test } from './fixtures.ts';
+
+test('a widget made in the app is still there when the app is closed and opened again', async ({ launch }) => {
+  const first = await launch();
+  await first.page.getByRole('link', { name: 'Widgets' }).click();
+  await first.page.getByLabel('Title').fill('${widget.title}');
+  await first.page.getByLabel('Count').fill('${widget.count}');
+  await first.page.getByRole('button', { name: 'Add' }).click();
+  await expect(first.page.getByRole('listitem')).toHaveText(/${widget.title}/);
+  await first.app.close();
+
+  const second = await launch();
+  await second.page.getByRole('link', { name: 'Widgets' }).click();
+  await expect(second.page.getByRole('listitem')).toHaveText(/${widget.title}/);
+});
+`;
+
+// Nothing in this test, or anywhere else, was written to make widgets sync: the feature
+// generator's entity definition is all the engine needs.
+const syncTest = `import { createApi } from '${scope}/core';
+import { openSessions } from '${scope}/storage-sqlite';
+import { sync } from '${scope}/sync';
+import { createHash, randomUUID } from 'node:crypto';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { expect, it } from 'vitest';
+import { fileBlobStore, folderRemoteStore, nodeDatabases, nodeStorageInfo } from '../src/index.ts';
+
+async function device(folder: string) {
+  const sessions = await openSessions({
+    databases: nodeDatabases(join(folder, 'databases')),
+    blobStore: (spaceId) => fileBlobStore(join(folder, 'blobs', spaceId)),
+    hasher: { sha256: (bytes) => Promise.resolve(createHash('sha256').update(bytes).digest('hex')) },
+    clock: { now: () => Date.now() },
+    ids: { next: () => randomUUID() },
+  });
+  return { sessions, api: createApi({ sessions, storageInfo: nodeStorageInfo(folder) }) };
+}
+
+it('widgets sync between two devices through a folder', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'two-devices-'));
+  const laptop = await device(join(root, 'laptop'));
+  const phone = await device(join(root, 'phone'));
+  try {
+    const remote = folderRemoteStore(join(root, 'remote'));
+    const made = await laptop.api.widgets.create({ title: 'Made on the laptop', count: 1, done: false });
+    await sync(laptop.sessions.current().space, remote);
+
+    // The phone joins the laptop's space and takes what is in the folder.
+    const joined = await phone.sessions.open(laptop.sessions.current().space.device.spaceId);
+    await sync(joined.space, remote);
+    await phone.sessions.makeCurrent(joined);
+    expect((await phone.api.widgets.list()).items).toEqual([made]);
+
+    // Each device then changes a different field of the same widget, and the phone adds one.
+    await phone.api.widgets.update(made.id, { ...made, done: true });
+    await laptop.api.widgets.update(made.id, { ...made, count: 5 });
+    const added = await phone.api.widgets.create({ title: 'Made on the phone', count: 2, done: false });
+    await sync(phone.sessions.current().space, remote);
+    await sync(laptop.sessions.current().space, remote);
+    await sync(phone.sessions.current().space, remote);
+
+    const merged = { ...made, count: 5, done: true };
+    const byTitle = { orderBy: [{ field: 'title' as const }] };
+    expect((await laptop.api.widgets.list(byTitle)).items).toEqual([merged, added]);
+    expect((await phone.api.widgets.list(byTitle)).items).toEqual([merged, added]);
+
+    // A delete travels too.
+    await laptop.api.widgets.remove(added.id);
+    await sync(laptop.sessions.current().space, remote);
+    await sync(phone.sessions.current().space, remote);
+    expect((await phone.api.widgets.list()).items).toEqual([merged]);
+  } finally {
+    await laptop.sessions.close();
+    await phone.sessions.close();
+    await rm(root, { recursive: true, force: true });
+  }
+});
+`;
+
+// ---- The proof ---------------------------------------------------------------------------------
+
+function verify(): void {
+  say('Copy the repository to a temporary folder');
+  copy = mkdtempSync(join(tmpdir(), 'verify-template-'));
+  // Nx keeps a workspace's cache in the home folder once the workspace has a commit. The copy's
+  // is kept inside the copy, so that deleting the copy leaves nothing behind.
+  env['NX_CACHE_DIRECTORY'] = join(copy, '.nx/cache');
+  env['NX_WORKSPACE_DATA_DIRECTORY'] = join(copy, '.nx/workspace-data');
+  const files = filesOf(root).filter((path) => !NOT_TEMPLATE.has(path));
+  for (const path of files) cpSync(join(root, path), join(copy, path), { recursive: true });
+  console.log(`${files.length} files copied to ${copy}`);
+  run('git', ['init', '--quiet', '--initial-branch=main']);
+  run('git', ['add', '--all']);
+  run('git', ['-c', 'user.name=verify-template', '-c', 'user.email=verify-template@example.invalid', 'commit', '--quiet', '--no-gpg-sign', '--message', 'The template as cloned']);
+
+  say('Install, once');
+  run('bun', ['install', '--frozen-lockfile']);
+
+  say('Name the app with init');
+  run('bun', ['x', 'nx', 'g', '@starter/workspace-plugin:init', `--name=${APP.name}`, `--scope=${APP.scope}`, `--appId=${APP.appId}`, '--no-interactive']);
+  const leftOver = filesOf(copy).flatMap((path) => {
+    const bytes = readFileSync(join(copy, path));
+    if (bytes.includes(0)) return [];
+    return bytes.toString('utf8').split('\n').flatMap((line, index) => (/starter/i.test(line) ? [`${path}:${index + 1}: ${line.trim().slice(0, 120)}`] : []));
+  });
+  if (leftOver.length > 0) console.log(leftOver.join('\n'));
+  expect(leftOver.length === 0, 'Nothing of the template’s own name is left after init');
+  expect(!run('bun', ['x', 'nx', 'g', `${plugin}:init`, '--name=Again', '--scope=again', '--appId=org.example.again', '--no-interactive'], { mayFail: true }), 'init is gone once it has run, so it cannot run twice');
+
+  say('A dry run changes nothing');
+  const named = changes();
+  for (const [generator, ...args] of [
+    ['port', '--name=key-store'],
+    ['feature', '--name=widget'],
+    ['shell', '--name=kiosk'],
+    ['adapter', '--port=blob-store', '--name=cloud'],
+  ] as const) {
+    generate(generator, ...args, '--dry-run');
+  }
+  expect(changes() === named, 'After four dry runs, no file has changed');
+
+  say('Run every generator');
+  generate('port', '--name=key-store');
+  // An adapter for the new port, in a new package that runs on Node.
+  generate('adapter', '--port=key-store', '--name=keychain', '--runtime=node');
+  // Two adapters in one new package that runs anywhere, the second added to the first's package.
+  generate('adapter', '--port=remote-store', '--name=cloud');
+  generate('adapter', '--port=blob-store', '--name=cloud');
+  // And one that is tested in real browsers.
+  generate('adapter', '--port=storage-info', '--name=webview', '--runtime=browser');
+  generate('feature', '--name=widget', '--fields=title:string,count:number,done:boolean');
+  generate('feature', '--name=category', '--plural=categories');
+  generate('migration', '--entity=widget', '--name=add-priority');
+  generate('shell', '--name=kiosk');
+  generate('shell', '--name=worker', '--runtime=node');
+
+  say('Generators never overwrite');
+  const before = changes();
+  for (const [generator, ...args] of [
+    ['port', '--name=key-store'],
+    ['feature', '--name=widget'],
+    ['shell', '--name=kiosk'],
+    ['adapter', '--port=blob-store', '--name=cloud'],
+    ['adapter', '--port=sql-driver', '--name=cloud'],
+  ] as const) {
+    expect(!run('bun', ['x', 'nx', 'g', `${plugin}:${generator}`, ...args, '--no-interactive'], { mayFail: true }), `${generator} ${args.join(' ')} is refused`);
+  }
+  expect(changes() === before, 'The refused generators changed nothing');
+
+  say('Add the tests that create a record and find it after a restart, and the two-device sync');
+  write('apps/web/test/widgets.test.ts', browserTest);
+  write('apps/desktop-electron/test/widgets.test.ts', electronTest);
+  write('packages/adapters-node/test/widgets-sync.test.ts', syncTest);
+
+  say('Run check: lint, typecheck, tests and build for everything that changed');
+  run('bun', ['run', 'check']);
+  const projects = JSON.parse(output('bun', ['x', 'nx', 'show', 'projects', '--json'])) as string[];
+  const affected = new Set(JSON.parse(output('bun', ['x', 'nx', 'show', 'projects', '--affected', '--json'])) as string[]);
+  expect(projects.length > 0 && projects.every((name) => affected.has(name)), `check covered all ${projects.length} projects, the generated ones included`);
+}
+
+let failure: unknown;
+let failedAt = 0;
+try {
+  verify();
+} catch (error) {
+  failure = error;
+  failedAt = step;
+}
+if (copy !== '') {
+  if (keep) console.log(`\nKept: ${copy}`);
+  else {
+    say('Delete the folder');
+    rmSync(copy, { recursive: true, force: true, maxRetries: 3 });
+  }
+}
+if (failure === undefined) console.log('\nverify-template passed.');
+else {
+  console.error(`\nverify-template FAILED at step ${failedAt}: ${failure instanceof Failed ? failure.message : String(failure)}`);
+  if (!(failure instanceof Failed)) console.error(failure);
+  process.exitCode = 1;
+}

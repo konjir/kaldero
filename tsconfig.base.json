@@ -1,0 +1,24 @@
+{
+  // Shared by every project. The default is the isomorphic set: modern JavaScript plus the
+  // web-standard globals that browsers, Node, Bun and Electron all have (AbortSignal, crypto,
+  // TextEncoder, fetch). No DOM and no Node types, so `document` or `process` in a pure package
+  // fails typecheck. Browser and Node projects add what they need in their own tsconfig.json.
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2023", "WebWorker"],
+    "types": [],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "erasableSyntaxOnly": true,
+    "allowImportingTsExtensions": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  }
+}

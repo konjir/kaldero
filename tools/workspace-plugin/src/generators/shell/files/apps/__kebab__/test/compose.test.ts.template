@@ -1,0 +1,10 @@
+import { describe, expect, it } from 'bun:test';
+import { startApi, unwiredPorts } from '../src/compose.ts';
+
+describe('the <%= words %> composition root', () => {
+  it('starts once every port is wired, and until then says which are missing', () => {
+    const missing = unwiredPorts();
+    if (missing.length === 0) expect(Object.keys(startApi())).toContain('storage');
+    else expect(() => startApi()).toThrow(`These ports are not wired yet: ${missing.join(', ')}.`);
+  });
+});

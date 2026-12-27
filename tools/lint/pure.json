@@ -1,0 +1,93 @@
+{
+  "rules": {
+    "import/no-nodejs-modules": "error",
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": [
+              "node:*",
+              "bun",
+              "bun:*",
+              "electron",
+              "electron/*"
+            ],
+            "message": "This package is pure isomorphic TypeScript: no Node, Bun, Electron or DOM. Put platform code in an adapter."
+          }
+        ]
+      }
+    ],
+    "no-restricted-globals": [
+      "error",
+      {
+        "name": "Bun",
+        "message": "This package is pure isomorphic TypeScript: no Node, Bun, Electron or DOM. Put platform code in an adapter."
+      },
+      {
+        "name": "process",
+        "message": "This package is pure isomorphic TypeScript: no Node, Bun, Electron or DOM. Put platform code in an adapter."
+      },
+      {
+        "name": "Buffer",
+        "message": "This package is pure isomorphic TypeScript: no Node, Bun, Electron or DOM. Put platform code in an adapter."
+      },
+      {
+        "name": "require",
+        "message": "This package is pure isomorphic TypeScript: no Node, Bun, Electron or DOM. Put platform code in an adapter."
+      },
+      {
+        "name": "__dirname",
+        "message": "This package is pure isomorphic TypeScript: no Node, Bun, Electron or DOM. Put platform code in an adapter."
+      },
+      {
+        "name": "__filename",
+        "message": "This package is pure isomorphic TypeScript: no Node, Bun, Electron or DOM. Put platform code in an adapter."
+      },
+      {
+        "name": "window",
+        "message": "This package is pure isomorphic TypeScript: no Node, Bun, Electron or DOM. Put platform code in an adapter."
+      },
+      {
+        "name": "document",
+        "message": "This package is pure isomorphic TypeScript: no Node, Bun, Electron or DOM. Put platform code in an adapter."
+      },
+      {
+        "name": "localStorage",
+        "message": "This package is pure isomorphic TypeScript: no Node, Bun, Electron or DOM. Put platform code in an adapter."
+      },
+      {
+        "name": "sessionStorage",
+        "message": "This package is pure isomorphic TypeScript: no Node, Bun, Electron or DOM. Put platform code in an adapter."
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "**/*.test.ts",
+        "**/test/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "node:*",
+                  "bun",
+                  "bun:*",
+                  "!bun:test",
+                  "electron",
+                  "electron/*"
+                ],
+                "message": "This package is pure isomorphic TypeScript: no Node, Bun, Electron or DOM. Put platform code in an adapter. Tests may import bun:test."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

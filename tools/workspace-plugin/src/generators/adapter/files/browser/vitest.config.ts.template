@@ -1,0 +1,18 @@
+import { playwright } from '@vitest/browser-playwright';
+import { defineConfig } from 'vitest/config';
+
+// These adapters need a real browser.
+// TEST_BROWSERS narrows the run, for a machine where one of the browsers can't start.
+const browsers = (process.env['TEST_BROWSERS'] ?? 'chromium,firefox,webkit').split(',') as ('chromium' | 'firefox' | 'webkit')[];
+
+export default defineConfig({
+  test: {
+    include: ['test/**/*.test.ts'],
+    browser: {
+      enabled: true,
+      headless: true,
+      screenshotFailures: false,
+      instances: browsers.map((browser) => ({ browser, provider: playwright() })),
+    },
+  },
+});

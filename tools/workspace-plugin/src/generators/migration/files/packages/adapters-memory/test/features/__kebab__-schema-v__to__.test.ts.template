@@ -1,0 +1,37 @@
+import { <%= camel %>Definition } from '<%= scope %>/core';
+import { migrate, migrations } from '<%= scope %>/storage-sqlite';
+import { assertUpcasters, formatHlc, upcast, type Change } from '<%= scope %>/sync';
+import { describe, expect, it } from 'bun:test';
+import { openMemorySqlDriver } from '../../src/index.ts';
+
+/** A change as schema version <%= from %> wrote it. This is history, so it never changes, whatever the fields become. */
+const written: Change = {
+  id: 'change-1',
+  deviceId: 'device-1',
+  timestamp: formatHlc(1_800_000_000_000, 0),
+  schemaVersion: <%= from %>,
+  entity: '<%= kebab %>',
+  entityId: 'a',
+  operation: 'put',
+  fields: { id: 'a'<% for (const field of written) { %>, <%- field %><% } %> },
+};
+
+describe('"<%= kebab %>" schema version <%= to %> (migration <%= version %>: <%= step.kebab %>)', () => {
+  it('has an upcaster for every older version', () => {
+    expect(() => assertUpcasters(<%= camel %>Definition)).not.toThrow();
+  });
+
+  it('still reads a record that version <%= from %> wrote', () => {
+    const current = upcast(written, <%= camel %>Definition);
+    expect(current?.schemaVersion).toBe(<%= camel %>Definition.schemaVersion);
+    expect(() => <%= camel %>Definition.parse(current?.fields)).not.toThrow();
+  });
+
+  it('runs after the migrations before it', async () => {
+    const driver = await openMemorySqlDriver();
+    const result = await migrate(driver, migrations.slice(0, <%= version %>), { keepCopy: () => Promise.resolve() });
+    expect(result.applied.at(-1)).toBe('<%= step.kebab %>');
+    expect(result.to).toBe(<%= version %>);
+    await driver.close();
+  });
+});

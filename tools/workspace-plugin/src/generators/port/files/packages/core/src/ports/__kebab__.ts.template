@@ -1,0 +1,15 @@
+/**
+ * <%= title %>: say here, in a sentence or two, what the app needs from outside through this port.
+ *
+ * The comments in this interface are the port's rules. Every adapter must follow them, and
+ * each rule has a test in the contract suite (`contracts/src/<%= kebab %>.ts`), so that any
+ * adapter that passes the suite can take another's place. A use case that needs this port
+ * takes it from `AppPorts` (`core/src/app/ports.ts`); add it there when the first one does.
+ */
+export interface <%= pascal %> {
+  /**
+   * Whether this device can use it at all. It never throws: an adapter that can't tell
+   * answers false. The answer doesn't change while the app runs.
+   */
+  available(): Promise<boolean>;
+}

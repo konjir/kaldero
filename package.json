@@ -1,0 +1,38 @@
+{
+  "name": "@starter/root",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "bun@1.5.0",
+  "engines": {
+    "node": ">=24.15",
+    "bun": ">=1.5.0"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "tools/*"
+  ],
+  "scripts": {
+    "dev": "nx dev @starter/web",
+    "dev:desktop": "nx dev @starter/desktop-electron",
+    "package:desktop": "nx package @starter/desktop-electron",
+    "check": "nx affected -t lint typecheck test build",
+    "check:all": "nx run-many -t lint typecheck test build",
+    "verify-template": "node tools/workspace-plugin/scripts/verify-template.ts"
+  },
+  "devDependencies": {
+    "@nx/devkit": "24.2.1",
+    "@nx/oxlint": "24.2.1",
+    "@starter/workspace-plugin": "workspace:*",
+    "@types/bun": "1.5.0",
+    "@types/node": "24.19.5",
+    "nx": "24.2.1",
+    "oxlint": "1.99.0",
+    "typescript": "7.1.2"
+  },
+  "overrides": {
+    "typescript": "7.1.2"
+  }
+}

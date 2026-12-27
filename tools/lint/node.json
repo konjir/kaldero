@@ -1,0 +1,27 @@
+{
+  "rules": {
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": [
+              "bun",
+              "bun:*",
+              "electron",
+              "electron/*"
+            ],
+            "message": "This package runs on Node and on Electron's Node: no Bun and no Electron imports. Bun code belongs in a future adapters-bun."
+          }
+        ]
+      }
+    ],
+    "no-restricted-globals": [
+      "error",
+      {
+        "name": "Bun",
+        "message": "This package runs on Node and on Electron's Node: no Bun and no Electron imports. Bun code belongs in a future adapters-bun."
+      }
+    ]
+  }
+}

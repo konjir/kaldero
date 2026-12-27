@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "$id": "feature",
+  "title": "Add a feature",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "The entity, in the singular: lower-case words joined by hyphens, such as \"note\" or \"shopping-item\".",
+      "$default": { "$source": "argv", "index": 0 },
+      "x-prompt": "What is one record called? (singular, lower-case words joined by hyphens)"
+    },
+    "plural": {
+      "type": "string",
+      "description": "The plural, if adding an \"s\" doesn't make it: \"categories\"."
+    },
+    "fields": {
+      "type": "string",
+      "description": "The fields, as name:type pairs joined by commas. Types: string, number, boolean. Example: \"title:string,done:boolean\".",
+      "default": "title:string"
+    }
+  },
+  "required": ["name"],
+  "additionalProperties": false
+}

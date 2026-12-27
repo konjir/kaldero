@@ -1,0 +1,14 @@
+import type { <%= pascal %> } from '<%= scope %>/core';
+import type { Factory, TestApi } from './test-api.ts';
+
+/** What every <%= pascal %> adapter must do. `make` gives a new adapter for each test. */
+export function <%= camel %>Contract(make: Factory<<%= pascal %>>, { describe, it, expect }: TestApi): void {
+  describe('<%= pascal %> contract', () => {
+    it('says whether it is available, and gives the same answer each time', async () => {
+      const adapter = await make();
+      const available = await adapter.available();
+      expect(typeof available).toBe('boolean');
+      expect(await adapter.available()).toBe(available);
+    });
+  });
+}

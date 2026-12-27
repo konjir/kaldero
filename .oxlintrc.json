@@ -1,0 +1,143 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "jsPlugins": [
+    "@nx/oxlint/boundaries-plugin"
+  ],
+  "plugins": [
+    "typescript",
+    "import",
+    "unicorn",
+    "oxc"
+  ],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error"
+  },
+  "ignorePatterns": [
+    "**/dist",
+    "**/out",
+    "**/release",
+    ".nx",
+    "**/files/**"
+  ],
+  "rules": {
+    "@nx/enforce-module-boundaries": [
+      "error",
+      {
+        "allow": [],
+        "depConstraints": [
+          {
+            "sourceTag": "layer:sync",
+            "onlyDependOnLibsWithTags": []
+          },
+          {
+            "sourceTag": "layer:core",
+            "onlyDependOnLibsWithTags": [
+              "layer:sync"
+            ]
+          },
+          {
+            "sourceTag": "layer:contracts",
+            "onlyDependOnLibsWithTags": [
+              "layer:core",
+              "layer:sync",
+              "layer:storage"
+            ]
+          },
+          {
+            "sourceTag": "layer:client-api",
+            "onlyDependOnLibsWithTags": [
+              "layer:core"
+            ]
+          },
+          {
+            "sourceTag": "layer:ui",
+            "onlyDependOnLibsWithTags": [
+              "layer:client-api",
+              "layer:core"
+            ]
+          },
+          {
+            "sourceTag": "layer:storage",
+            "onlyDependOnLibsWithTags": [
+              "layer:core",
+              "layer:sync"
+            ]
+          },
+          {
+            "sourceTag": "layer:adapter",
+            "onlyDependOnLibsWithTags": [
+              "layer:core",
+              "layer:sync",
+              "layer:storage",
+              "layer:contracts"
+            ]
+          },
+          {
+            "sourceTag": "layer:app",
+            "onlyDependOnLibsWithTags": [
+              "layer:core",
+              "layer:sync",
+              "layer:contracts",
+              "layer:client-api",
+              "layer:ui",
+              "layer:storage",
+              "layer:adapter"
+            ]
+          },
+          {
+            "sourceTag": "layer:tools",
+            "onlyDependOnLibsWithTags": []
+          },
+          {
+            "sourceTag": "runtime:pure",
+            "bannedExternalImports": [
+              "electron",
+              "electron/*",
+              "svelte",
+              "svelte/*"
+            ]
+          },
+          {
+            "sourceTag": "runtime:browser",
+            "bannedExternalImports": [
+              "electron",
+              "electron/*"
+            ]
+          },
+          {
+            "sourceTag": "runtime:node",
+            "bannedExternalImports": [
+              "electron",
+              "electron/*",
+              "svelte",
+              "svelte/*"
+            ]
+          }
+        ]
+      }
+    ],
+    "typescript/no-explicit-any": "error",
+    "no-console": "error",
+    "import/no-unassigned-import": [
+      "error",
+      {
+        "allow": [
+          "**/*.css"
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "tools/**",
+        "**/*.config.ts",
+        "**/scripts/**"
+      ],
+      "rules": {
+        "no-console": "off"
+      }
+    }
+  ]
+}

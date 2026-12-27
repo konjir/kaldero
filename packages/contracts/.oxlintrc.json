@@ -1,0 +1,6 @@
+{
+  "extends": [
+    "../../.oxlintrc.json",
+    "../../tools/lint/pure.json"
+  ]
+}

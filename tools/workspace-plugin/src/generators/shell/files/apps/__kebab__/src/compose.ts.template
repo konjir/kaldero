@@ -1,0 +1,29 @@
+// The composition root: the one place in this shell that chooses adapters and wires them to
+// ports. Nothing else here, and nothing in the packages, may choose one.
+import { createApi, PortError, type Api, type AppPorts } from '<%= scope %>/core';
+
+/**
+ * Every port the core asks for. `null` marks one that still has to be wired: put an adapter in
+ * its place. apps/web and apps/desktop-electron show how each is made. When the core gains a
+ * port, this stops type-checking until the port is listed here too.
+ */
+const ports: { [Port in keyof AppPorts]: AppPorts[Port] | null } = {
+<%_ for (const port of ports) { _%>
+  <%- port.comment %>
+  <%= port.name %>: null,
+<%_ } _%>
+};
+
+/** The ports that are still to be wired. */
+export function unwiredPorts(): string[] {
+  return Object.entries(ports)
+    .filter(([, adapter]) => adapter === null)
+    .map(([port]) => port);
+}
+
+/** The app's API on this shell's adapters. It refuses to start while a port is missing, and says which. */
+export function startApi(): Api {
+  const missing = unwiredPorts();
+  if (missing.length > 0) throw new PortError('unavailable', `These ports are not wired yet: ${missing.join(', ')}.`);
+  return createApi(ports as AppPorts);
+}
