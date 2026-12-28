@@ -53,10 +53,7 @@ export function keepCopyIn(databases: Databases, name: string): (snapshot: Uint8
   };
 }
 
-/**
- * Opens this device's storage: the current space, migrated and ready. The first time, it
- * creates one personal space. A composition root calls this with the adapters it chose.
- */
+/** Opens the spaces of a device: the current one, migrated and ready. The first time, it creates one personal space. */
 export async function openSessions(options: SessionsOptions): Promise<OpenSessions> {
   const { databases } = options;
   const { definitions, migrations, tables } = options.schema;

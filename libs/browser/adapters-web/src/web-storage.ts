@@ -1,6 +1,7 @@
 import { assertBlobHash, assertDatabaseName, PortError, type BlobStore, type Databases, type SqlRow } from '@starter/core';
-import { createSqlDriver } from '@starter/storage-sqlite';
+import { createSqlDriver, type DeviceStorage } from '@starter/storage-sqlite';
 import type { Reply, Request } from './protocol.ts';
+import { webStorageInfo } from './storage-info.ts';
 
 /** The browser's storage for this origin: SQLite databases and blob stores, all in OPFS. */
 export interface WebStorage {
@@ -97,4 +98,13 @@ export function connectWebStorage(worker: Worker = createStorageWorker()): WebSt
       waiting.clear();
     },
   };
+}
+
+/**
+ * A device's data in this origin's browser storage. Only one tab at a time can hold it: a
+ * second waits until the first closes it. Closing stops the worker.
+ */
+export function webStorage(worker?: Worker): DeviceStorage {
+  const { databases, blobStore, close } = connectWebStorage(worker);
+  return { databases, blobStore, storageInfo: webStorageInfo(), close };
 }

@@ -1,4 +1,4 @@
-import { createClient, createHandler, failed, type ClientApi, type Reply } from '@starter/starter-client-api';
+import { createClient, createHandler, failed, type ClientApi, type Reply, type Started } from '@starter/starter-client-api';
 
 // Only one tab can hold the storage. That tab leads: it opens the storage and answers every
 // tab's calls. The others follow: they send their calls to the leader and wait for the reply.
@@ -14,7 +14,7 @@ const LOCK = 'leader';
 const lost: Reply = { ok: false, error: { name: 'ApiError', code: 'unavailable', message: 'The tab that was holding the data was closed. Try again.' } };
 
 /** The API for this tab: served here if this tab leads, and by the leading tab if it doesn't. */
-export function shareAcrossTabs(start: () => Promise<ClientApi>): ClientApi {
+export function shareAcrossTabs(start: () => Promise<Started<ClientApi>>): ClientApi {
   const me = crypto.randomUUID();
   const channel = new BroadcastChannel('client-api');
   const post = (message: Message): void => {
@@ -34,7 +34,7 @@ export function shareAcrossTabs(start: () => Promise<ClientApi>): ClientApi {
 
   /** Runs for as long as this tab is open, holding the lock. */
   const lead = (): Promise<never> => {
-    const started = start().then(createHandler);
+    const started = start().then(({ api }) => createHandler(api));
     handle = (method, args) => started.then((run) => run(method, args), failed);
     giveUpOnWaiting();
     post({ type: 'leader' });

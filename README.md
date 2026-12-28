@@ -1,16 +1,17 @@
 # Starter
 
-A template for local-first apps in TypeScript. Clone it, name it, and you have an app that works offline, keeps each device's data in SQLite, syncs devices through plain files with no server, and runs from one UI in the browser and on the desktop.
+A template for local-first apps in TypeScript. Clone it, name it, and you have an app that works offline, keeps each device's data in SQLite, syncs devices through plain files with no server, and runs in the browser, on the desktop, in VS Code and from the command line.
 
 It has structure and no product: no sample domain to delete. Features come from a generator.
 
 ## What is in it
 
 - **A core that doesn't know where it runs.** Domain logic in plain TypeScript, behind ports. A contract suite per port says what any adapter must do.
-- **Storage.** SQLite everywhere: WebAssembly on OPFS in browsers, `node:sqlite` in Electron. Migrations, an append-only change log, and views rebuilt from it.
+- **Storage.** SQLite everywhere: WebAssembly on OPFS in browsers, `node:sqlite` in Electron and Node. Migrations, an append-only change log, and views rebuilt from it.
 - **Sync.** A generic engine that replicates immutable files and merges changes. No entity names, no provider names, six tested variation points, an encryption codec.
-- **Two shells.** A static web app that works offline from any file host, and an Electron app with the same UI.
-- **Folders by runtime.** `libs/isomorphic`, `libs/browser` and `libs/server` say where a library can run; `apps/browser` and `apps/electron` hold the apps. Each folder carries the compiler settings and lint rules for what is in it. The app's own code is in five libraries named after it, one per layer; everything else is shared, so a second app can sit beside the first.
+- **Four shells, each a few lines.** A static web app that works offline from any file host, an Electron app and a VS Code extension with the same UI, and a command line that has a command for every method of the app's API. A shell chooses where the data is kept, how copies of the app share it and what people use, and the rest is shared code.
+- **One device per machine.** The desktop app, the extension and the command line keep the same data. Whichever starts first holds it and serves the others.
+- **Folders by runtime.** `libs/isomorphic`, `libs/browser` and `libs/server` say where a library can run; `apps/browser`, `apps/electron`, `apps/vscode` and `apps/cli` hold the apps. Each folder carries the compiler settings and lint rules for what is in it. The app's own code is in five libraries named after it, one per layer; everything else is shared, so a second app can sit beside the first.
 - **Generators** for features, schema changes, ports, adapters and shells. Their output passes every check before you touch it.
 - **Instructions for coding agents**, and lint rules that hold the architecture in place when the instructions are ignored.
 
@@ -41,6 +42,7 @@ That is all. The app now runs under its own name:
 ```sh
 bun run dev           # in the browser
 bun run dev:desktop   # on the desktop
+bun run cli help      # from the command line
 ```
 
 `init` renames everything, reports anything it could not, and then removes what only the template needs: itself, the `verify-template` task and its CI job, and this README, which it replaces with one for your app. It runs once.
@@ -67,9 +69,9 @@ bun run check:all         # lint, typecheck, tests and build for every project
 bun run verify-template   # the proof: see below
 ```
 
-Browser tests need `bunx playwright install` once, run in `apps/browser/starter`. Set `TEST_BROWSERS` to narrow them, for example `TEST_BROWSERS=chromium,webkit`.
+Browser tests need `bunx playwright install` once, run in `apps/browser/starter`. The VS Code tests fetch the editor once, into `.vscode-test` in your home folder. Set `TEST_BROWSERS` to narrow them, for example `TEST_BROWSERS=chromium,webkit`.
 
-There is no example feature in the repository. `verify-template` stands in for one: it copies the repository to a temporary folder, runs `init` there, runs every generator, including `feature` for a made-up entity and a later `migration` on it, runs `check`, creates a record in the browser and in Electron and finds it again after a restart, syncs the entity between two simulated devices through a folder, and deletes the copy. CI runs it on macOS, Windows and Linux.
+There is no example feature in the repository. `verify-template` stands in for one: it copies the repository to a temporary folder, runs `init` there, runs every generator, including `feature` for a made-up entity and a later `migration` on it, runs `check`, creates a record in the browser, in Electron, in VS Code and from the command line and finds it again after a restart, syncs the entity between two simulated devices through a folder, and deletes the copy. CI runs it on macOS, Windows and Linux.
 
 When you change the template, raise `TEMPLATE_VERSION` and add an entry to `CHANGELOG.md` that names the files touched. Apps made from an earlier version use those to see what changed and copy over what they want.
 

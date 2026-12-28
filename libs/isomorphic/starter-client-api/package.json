@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@starter/client-api": "workspace:*",
+    "@starter/core": "workspace:*",
     "@starter/starter-core": "workspace:*",
     "zod": "4.6.7"
   },

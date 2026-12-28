@@ -1,5 +1,8 @@
+import { socketSharing } from '@starter/adapters-node';
+import { share, type Reply } from '@starter/starter-client-api';
 import { appInfo } from '@starter/starter-core/app-info';
-import type { Reply } from '@starter/starter-client-api';
+import { join } from 'node:path';
+import { startApi } from '../src/main/compose.ts';
 import { expect, storageIds, test } from './fixtures.ts';
 
 test('shows the same UI as the web app, and keeps its data when it is closed and opened again', async ({ launch }) => {
@@ -101,11 +104,36 @@ test('stays on its own page: nothing from outside, no new windows, no navigation
 test('a second copy of the app hands over to the first', async ({ launch }) => {
   const first = await launch();
   await expect(first.page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
-  // The second copy finds the first one holding the data folder, and quits.
+  // The second copy finds the first one running, and quits.
   const second = await launch().then(
     () => 'ran',
     () => 'quit',
   );
   expect(second).toBe('quit');
   await expect(first.page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
+});
+
+test('shares its data with another process on the machine, which takes over when the app quits', async ({ launch }, testInfo) => {
+  const { app, page } = await launch();
+  const ids = await storageIds(page);
+
+  // This test's own process stands in for another shell of the app, such as a command line.
+  const folder = join(testInfo.outputPath('user-data'), 'data');
+  let started = 0;
+  const other = share(() => {
+    started += 1;
+    return startApi(folder);
+  }, socketSharing(folder));
+  try {
+    const status = await other.api.storage.status();
+    expect([status.spaceId, status.deviceId]).toEqual([ids.space, ids.device]);
+    // The app holds the data, so this process opened nothing: the app answered.
+    expect(started).toBe(0);
+
+    await app.close();
+    await expect(async () => expect((await other.api.storage.status()).deviceId).toBe(ids.device)).toPass();
+    expect(started).toBe(1);
+  } finally {
+    await other.close();
+  }
 });

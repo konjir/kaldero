@@ -9,7 +9,7 @@
   import Heading from '../Heading.svelte';
   import { report } from '../problems.svelte.ts';
 
-  const { api, appName } = getApp();
+  const { api, appName, host } = getApp();
 
   let status = $state<StorageStatus | null>(null);
   let busy = $state(false);
@@ -40,14 +40,8 @@
 
   const exportData = (): Promise<void> =>
     run(async () => {
-      const bytes = await api.storage.exportData();
-      const url = URL.createObjectURL(new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'application/octet-stream' }));
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = exportFileName(appName, new Date());
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 60_000);
-      return 'Exported everything to one file.';
+      const saved = await host.saveFile(exportFileName(appName, new Date()), await api.storage.exportData());
+      return saved ? 'Exported everything to one file.' : '';
     });
 
   const importData = (): Promise<void> =>

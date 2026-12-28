@@ -1,4 +1,4 @@
-import { appContract, blobStoreContract, databasesContract, sqlDriverContract, storageContract, storageInfoContract } from '@starter/contracts';
+import { blobStoreContract, databasesContract, sqlDriverContract, sqliteDeviceContract, storageContract, storageInfoContract } from '@starter/contracts';
 import { assertDatabaseName, type BlobStore, type Databases, type SqlDriver } from '@starter/core';
 import { afterAll, describe, expect, it } from 'vitest';
 import { connectWebStorage, webStorageInfo } from '../src/index.ts';
@@ -62,8 +62,8 @@ storageContract(openDatabase, runner);
 databasesContract(newDatabases, runner);
 blobStoreContract(() => newBlobStore(), runner);
 storageInfoContract(webStorageInfo, runner);
-// The app's storage as the web app lays it out.
-appContract(() => {
+// A device's data as the web app lays it out. Every test here shares one worker, so nothing closes it.
+sqliteDeviceContract(() => {
   const prefix = `${run}-${(count += 1)}-`;
   return { databases: scoped(prefix), blobStore: (spaceId) => newBlobStore(`${prefix}${spaceId}`), storageInfo: webStorageInfo() };
 }, runner);

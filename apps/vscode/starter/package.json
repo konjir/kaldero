@@ -1,0 +1,33 @@
+{
+  "name": "@starter/starter-vscode",
+  "version": "0.0.0",
+  "private": true,
+  "description": "VS Code composition root: the extension, its panel and the messages between them.",
+  "license": "MIT",
+  "type": "module",
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@starter/adapters-node": "workspace:*",
+    "@starter/adapters-standard": "workspace:*",
+    "@starter/core": "workspace:*",
+    "@starter/starter-client-api": "workspace:*",
+    "@starter/starter-core": "workspace:*",
+    "@starter/starter-storage": "workspace:*",
+    "@starter/starter-ui": "workspace:*",
+    "@starter/ui": "workspace:*",
+    "@sveltejs/ts-content-mapper": "0.2.2",
+    "@types/node": "24.19.5",
+    "@types/vscode": "1.150.0",
+    "@vscode/test-electron": "4.0.0",
+    "@vscode/vsce": "4.1.1",
+    "svelte": "5.63.0",
+    "svelte-check": "4.8.2",
+    "vite": "8.4.6"
+  },
+  "nx": {
+    "tags": [
+      "layer:app",
+      "scope:starter"
+    ]
+  }
+}

@@ -1,6 +1,8 @@
-// The real Clock, IdGenerator and Hasher. They need only web-standard APIs (Date, Web Crypto),
-// so the same code serves the browser, Node, Bun and Electron.
-import type { Clock, Hasher, IdGenerator } from '@starter/core';
+// The real Clock, IdGenerator and Hasher, and the device every shell starts on them. They need
+// only web-standard APIs (Date, Web Crypto), so the same code serves the browser, Node, Bun
+// and Electron.
+import type { Clock, Device, Hasher, IdGenerator } from '@starter/core';
+import { openDevice, type DeviceStorage, type Schema } from '@starter/storage-sqlite';
 
 export const systemClock: Clock = { now: () => Date.now() };
 
@@ -28,3 +30,10 @@ export const webCryptoHasher: Hasher = {
   // The cast only narrows the buffer type: Web Crypto's typings exclude shared memory, which blobs never use.
   sha256: async (bytes) => hex(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes as Uint8Array<ArrayBuffer>))),
 };
+
+/**
+ * Starts a device on a platform's storage: `nodeStorage(folder)`, `webStorage()`, or any other
+ * that passes `sqliteDeviceContract`. This one call is what a shell's composition root chooses
+ * its data with, so swapping the platform is swapping its second argument.
+ */
+export const startDevice = (schema: Schema, storage: DeviceStorage): Promise<Device> => openDevice({ schema, storage, hasher: webCryptoHasher, clock: systemClock, ids: randomIdGenerator() });

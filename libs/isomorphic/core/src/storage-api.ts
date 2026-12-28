@@ -19,9 +19,9 @@ export interface ImportSummary {
   readonly switchedSpace: boolean;
 }
 
-/** What the storage use cases need from outside. Every app's ports include these. */
+/** What the storage use cases need from outside. Every app's ports include these, and a `Device` has both. */
 export interface StoragePorts {
-  /** The spaces on this device. `openSessions` in storage-sqlite makes this from a `Databases` adapter and a blob store. */
+  /** The spaces on this device. */
   readonly sessions: SpaceSessions;
   /** Whether the platform will keep the data, and how much room there is. */
   readonly storageInfo: StorageInfo;

@@ -12,6 +12,7 @@
   "dependencies": {
     "@starter/adapters-memory": "workspace:*",
     "@starter/core": "workspace:*",
+    "@starter/starter-client-api": "workspace:*",
     "@starter/starter-core": "workspace:*",
     "@starter/starter-storage": "workspace:*",
     "@starter/storage-sqlite": "workspace:*",

@@ -4,6 +4,7 @@ node_modules
 dist
 out
 release
+*.vsix
 *.tsbuildinfo
 test-results
 playwright-report

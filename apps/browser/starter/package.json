@@ -13,7 +13,6 @@
     "@starter/starter-core": "workspace:*",
     "@starter/starter-storage": "workspace:*",
     "@starter/starter-ui": "workspace:*",
-    "@starter/storage-sqlite": "workspace:*",
     "@starter/ui": "workspace:*",
     "svelte": "5.63.0"
   },

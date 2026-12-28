@@ -1,0 +1,28 @@
+{
+  "name": "@starter/starter-cli",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Command-line composition root: the app's client API as commands.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "starter": "./dist/cli.mjs"
+  },
+  "devDependencies": {
+    "@starter/adapters-node": "workspace:*",
+    "@starter/adapters-standard": "workspace:*",
+    "@starter/cli": "workspace:*",
+    "@starter/starter-client-api": "workspace:*",
+    "@starter/starter-core": "workspace:*",
+    "@starter/starter-storage": "workspace:*",
+    "@types/node": "24.19.5",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  },
+  "nx": {
+    "tags": [
+      "layer:app",
+      "scope:starter"
+    ]
+  }
+}

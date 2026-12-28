@@ -15,7 +15,6 @@
     "@starter/starter-core": "workspace:*",
     "@starter/starter-storage": "workspace:*",
     "@starter/starter-ui": "workspace:*",
-    "@starter/storage-sqlite": "workspace:*",
     "@starter/ui": "workspace:*",
     "@sveltejs/ts-content-mapper": "0.2.2",
     "@types/node": "24.19.5",

@@ -12,12 +12,18 @@ import { basename, dirname, join } from 'node:path';
  * | test/                      | test (`bun test`)          |
  * | test/ and vitest.config.ts | test (`vitest run`)        |
  * | vite.config.ts             | dev, build                 |
+ * | vite.node.config.ts        | build                      |
  * | electron.vite.config.ts    | dev, build, package        |
  *
- * Libraries are consumed as source and have no build of their own. Only apps build.
+ * `vite.node.config.ts` builds the part of an app that Node runs, as one file: a command, or an
+ * editor extension. Beside a `vite.config.ts`, the page is built first and then that part.
+ * A project that depends on `@vscode/vsce` is an extension, and gets `package` as well.
+ *
+ * Libraries are consumed as source and have no build of their own. Only apps build, and an app
+ * is tested as built.
  */
 export const createNodes: CreateNodes = [
-  '**/{tsconfig.json,vite.config.ts,electron.vite.config.ts}',
+  '**/{tsconfig.json,vite.config.ts,vite.node.config.ts,electron.vite.config.ts}',
   (files, options, context) =>
     createNodesFromFiles(
       (file, _options, { workspaceRoot }) => {
@@ -43,6 +49,9 @@ function runtimeTags(root: string): string[] {
 }
 
 type Targets = Record<string, TargetConfiguration>;
+
+/** The files that give a project a build. */
+const BUILD_CONFIGS = ['vite.config.ts', 'vite.node.config.ts', 'electron.vite.config.ts'];
 interface Manifest {
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
@@ -81,10 +90,12 @@ function targetsFor(configFile: string, root: string, workspaceRoot: string, man
         },
       };
       // Pure packages test with Bun. A project that needs a browser or Node brings a vitest.config.ts.
-      // An app that is tested as built, in real browsers, brings a playwright.config.ts.
+      // An app that is tested in real browsers brings a playwright.config.ts.
       if (has('test')) {
         const vitest = has('vitest.config.ts');
         const playwright = has('playwright.config.ts');
+        // A project that builds is tested as built.
+        const builds = BUILD_CONFIGS.some(has);
         // Electron's package fetches its program the first time it is used. Test workers start
         // several copies at once, so it is fetched before they do.
         const electron = has('electron.vite.config.ts') ? 'install-electron && ' : '';
@@ -92,7 +103,7 @@ function targetsFor(configFile: string, root: string, workspaceRoot: string, man
           command: playwright ? `${electron}playwright test` : vitest ? 'vitest run' : 'bun test',
           options: cwd,
           cache: true,
-          ...(playwright ? { dependsOn: ['build'] } : {}),
+          ...(builds ? { dependsOn: ['build'] } : {}),
           inputs: [
             'default',
             '^default',
@@ -104,19 +115,40 @@ function targetsFor(configFile: string, root: string, workspaceRoot: string, man
       return targets;
     }
     case 'vite.config.ts':
+    case 'vite.node.config.ts': {
+      const has = (path: string): boolean => existsSync(join(workspaceRoot, root, path));
       // An Electron app's renderer may keep a vite.config.ts beside electron.vite.config.ts; electron-vite owns the tasks then.
-      if (existsSync(join(workspaceRoot, root, 'electron.vite.config.ts'))) return undefined;
+      if (has('electron.vite.config.ts')) return undefined;
+      const page = has('vite.config.ts');
+      const node = has('vite.node.config.ts');
+      // With both, this runs for each file and gives the same answer.
+      const builds = [...(page ? ['vite build'] : []), ...(node ? ['vite build --config vite.node.config.ts'] : [])];
       return {
-        dev: { command: 'vite', options: cwd, continuous: true, cache: false },
+        // A page alone can be served as it is edited. What Node runs has no server to do that.
+        ...(node ? {} : { dev: { command: 'vite', options: cwd, continuous: true, cache: false } }),
         build: {
-          command: 'vite build',
+          command: builds.join(' && '),
           options: cwd,
           cache: true,
           dependsOn: ['^build'],
           inputs: ['production', '^production', { externalDependencies: ['vite'] }],
           outputs: ['{projectRoot}/dist'],
         },
+        // The built folder is the extension, with a manifest of its own, so it is packed from there, as it stands.
+        ...(uses(manifest, '@vscode/vsce')
+          ? {
+              package: {
+                command: 'cd dist && vsce package --no-dependencies --allow-missing-repository --out ..',
+                options: cwd,
+                cache: true,
+                dependsOn: ['build'],
+                inputs: ['production', '^production', { externalDependencies: ['@vscode/vsce'] }],
+                outputs: ['{projectRoot}/*.vsix'],
+              },
+            }
+          : {}),
       };
+    }
     case 'electron.vite.config.ts':
       return {
         dev: { command: 'install-electron && electron-vite dev', options: cwd, continuous: true, cache: false },

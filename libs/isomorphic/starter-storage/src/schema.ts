@@ -12,5 +12,5 @@ export const migrations: readonly Migration[] = [
 /** The view table of every entity. The `feature` generator adds to this list. */
 export const tables: readonly AnyTableDefinition[] = [];
 
-/** What the app stores. A composition root passes this to `openSessions`. */
+/** What the app stores. A composition root starts its device with this. */
 export const schema: Schema = { definitions, migrations, tables };

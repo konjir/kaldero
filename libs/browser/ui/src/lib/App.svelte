@@ -8,14 +8,15 @@
   import * as Alert from './components/ui/alert/index.ts';
   import { Button } from './components/ui/button/index.ts';
   import Heading from './Heading.svelte';
+  import { browserHost, type Host } from './host.ts';
   import { dismiss, explain, problems, report, reportUncaught } from './problems.svelte.ts';
   import type { Route } from './route.ts';
   import { followUrl, hrefOf, router } from './router.svelte.ts';
   import { chooseTheme, followSystemTheme, storedTheme, type Theme } from './theme.ts';
 
-  let { api, appName, routes }: { api: ShellApi; appName: string; routes: readonly Route[] } = $props();
-  // svelte-ignore state_referenced_locally -- the shell is given its API and name once
-  setApp({ api, appName });
+  let { api, appName, routes, host = browserHost }: { api: ShellApi; appName: string; routes: readonly Route[]; host?: Host } = $props();
+  // svelte-ignore state_referenced_locally -- the shell is given its API, name and host once
+  setApp({ api, appName, host });
 
   const THEMES: Record<Theme, { next: Theme; label: string; icon: typeof SunIcon }> = {
     system: { next: 'light', label: 'System', icon: MonitorIcon },
@@ -28,11 +29,11 @@
 
   function nextTheme(): void {
     theme = THEMES[theme].next;
-    chooseTheme(theme);
+    chooseTheme(theme, host);
   }
 
   onMount(() => {
-    const stops = [reportUncaught(), followUrl(), followSystemTheme()];
+    const stops = [reportUncaught(), followUrl(), followSystemTheme(host)];
     return () => stops.forEach((stop) => stop());
   });
 

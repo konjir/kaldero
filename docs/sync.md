@@ -70,7 +70,7 @@ These hold for every app, and the engine's tests check them with simulated devic
 
 ## What an app passes in
 
-A `Space`: the device's storage for one space, its entity definitions, its blob store, and a hasher, a clock and an ID generator. `openSessions` in `storage-sqlite` builds it from a shell's adapters and the app's schema (`schema` in `starter-storage`), so most apps never construct one by hand.
+A `Space`: the device's storage for one space, its entity definitions, its blob store, and a hasher, a clock and an ID generator. The device a shell starts builds it from the platform's storage and the app's schema (`schema` in `starter-storage`), so most apps never construct one by hand: `device.sessions.current().space`.
 
 An entity definition is all the engine learns about an entity. The `feature` generator writes one:
 

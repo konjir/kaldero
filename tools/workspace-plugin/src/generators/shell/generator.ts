@@ -24,11 +24,13 @@ function ensureRuntimeFolder(tree: Tree, runtime: string): void {
   });
 }
 
+const DEVICE_PORTS = ['sessions', 'storageInfo'];
+
 /**
  * A shell is one way an app is shipped, and the one kind of project that chooses adapters. This
- * makes another for an app, in a folder that carries the app's name. Its composition root lists
- * every port the app's core asks for, each still unwired, so that what is left to do can be read
- * off the file. See docs/adding-a-shell.md.
+ * makes another for an app, in a folder that carries the app's name. Its composition root
+ * starts the runtime's device, and lists every other port the app's core asks for, each still
+ * unwired, so that what is left to do can be read off the file. See docs/adding-a-shell.md.
  */
 export default function shell(tree: Tree, options: ShellOptions): () => void {
   const name = namesOf(options.name, 'shell name');
@@ -39,7 +41,8 @@ export default function shell(tree: Tree, options: ShellOptions): () => void {
   const project = `apps/${runtime}/${folder}`;
   mustBeNew(tree, `${project}/package.json`);
 
-  const ports = readFromFile(tree, `libs/isomorphic/${app}-core/src/app/ports.ts`, (source) => source.interfaceMembers('AppPorts'));
+  // The device the shell starts gives the core its first two ports. The rest are the shell's to wire.
+  const ports = readFromFile(tree, `libs/isomorphic/${app}-core/src/app/ports.ts`, (source) => source.interfaceMembers('AppPorts')).filter((port) => !DEVICE_PORTS.includes(port.name));
 
   writeJson(tree, `${project}/package.json`, {
     name: `${scope}/${folder}-${runtime}`,
@@ -48,12 +51,17 @@ export default function shell(tree: Tree, options: ShellOptions): () => void {
     description: `The ${name.words} shell of ${app}: a composition root.`,
     license: readJson<{ license?: string }>(tree, 'package.json').license ?? 'UNLICENSED',
     type: 'module',
-    dependencies: { [`${scope}/core`]: 'workspace:*', [`${scope}/${app}-core`]: 'workspace:*' },
+    dependencies: Object.fromEntries(
+      [`adapters-${runtime === 'browser' ? 'web' : 'node'}`, 'adapters-standard', 'core', `${app}-core`, `${app}-storage`, 'storage-sqlite'].toSorted().map((library) => [`${scope}/${library}`, 'workspace:*']),
+    ),
+    devDependencies: { [`${scope}/adapters-memory`]: 'workspace:*' },
     nx: { tags: ['layer:app', `scope:${app}`] },
   });
   ensureRuntimeFolder(tree, runtime);
   writeJson(tree, `${project}/tsconfig.json`, { extends: '../tsconfig.json', include: ['src'] });
-  writeJson(tree, `${project}/test/tsconfig.json`, { extends: '../../../../tsconfig.base.json', compilerOptions: { types: ['bun'] }, include: ['.'] });
+  // The test runs on Bun and reaches the shell's own code, which is written for the shell's runtime.
+  const lib = runtime === 'browser' ? { lib: ['ES2023', 'DOM', 'DOM.Iterable', 'DOM.AsyncIterable'] } : {};
+  writeJson(tree, `${project}/test/tsconfig.json`, { extends: '../../../../tsconfig.base.json', compilerOptions: { ...lib, types: ['bun'] }, include: ['.'] });
   writeTemplates(tree, join(import.meta.dirname, 'files'), { ...name, folder, runtime, scope, app, ports });
   return install(tree);
 }

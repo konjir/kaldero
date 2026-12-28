@@ -6,10 +6,10 @@ describe('the app on in-memory adapters', () => {
     const first = await startMemoryApp();
     const status = await first.api.storage.status();
     expect(status.writable).toBe(true);
-    await first.sessions.close();
+    await first.close();
 
-    const second = await startMemoryApp(first.databases);
+    const second = await startMemoryApp(first.storage);
     expect((await second.api.storage.status()).spaceId).toBe(status.spaceId);
-    await second.sessions.close();
+    await second.close();
   });
 });

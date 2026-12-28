@@ -2,7 +2,7 @@
 
 <%= description %>
 
-It is local-first: it works offline, each device keeps its own data in SQLite, and devices sync through plain files, with no server. It runs in the browser as a static site and on the desktop in Electron, from one UI.
+It is local-first: it works offline, each device keeps its own data in SQLite, and devices sync through plain files, with no server. It runs in the browser as a static site, on the desktop in Electron and in a VS Code panel, from one UI, and from the command line. On one machine they all show the same data.
 
 ## Run it
 
@@ -10,6 +10,7 @@ It is local-first: it works offline, each device keeps its own data in SQLite, a
 bun install
 bun run dev              # the web app, with reload
 bun run dev:desktop      # the desktop app, with reload
+bun run cli help         # the command line, from source
 ```
 
 Needs [Bun](https://bun.sh) and [Node.js](https://nodejs.org), at the versions in `package.json` (`engines`).
@@ -20,9 +21,10 @@ Needs [Bun](https://bun.sh) and [Node.js](https://nodejs.org), at the versions i
 bun run check            # lint, typecheck, tests and build for what you changed
 bun run check:all        # the same, for everything
 bun run package:desktop  # an unsigned desktop package for this OS
+bun run package:vscode   # the VS Code extension, as a file to install
 ```
 
-Browser tests need `bunx playwright install` once, run in `apps/browser/<%= app %>`.
+Browser tests need `bunx playwright install` once, run in `apps/browser/<%= app %>`. The VS Code tests fetch the editor once, into `.vscode-test` in your home folder.
 
 New code starts from a generator. Each one's output passes `check` before you edit it:
 
@@ -48,6 +50,7 @@ bunx nx g <%= scope %>/workspace-plugin:shell --name=kiosk
 
 - The app's name, ID and description are in `libs/isomorphic/<%= app %>-core/src/app/info.ts`. The ID names the data folder on people's machines: never change it after a release.
 - The desktop package is unsigned. See "Left out on purpose" in `docs/architecture.md`.
+- The VS Code extension takes its publisher and name from the last two parts of the app's ID. To publish it, the publisher must be yours.
 - `LICENSE` is the template's MIT license. Change it, and the `license` fields in the `package.json` files, if your app's differs.
 
 This app was made from a template. `TEMPLATE_VERSION` and `CHANGELOG.md` say which version, and how to take later changes from it.

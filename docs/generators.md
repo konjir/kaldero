@@ -26,7 +26,7 @@ bunx nx g @starter/workspace-plugin:<generator> [options]
 
 An **app** is the product: one name, one schema, one API, one set of screens. Its own code is in the libraries named after it, `starter-core`, `starter-storage`, `starter-client-api`, `starter-ui` and `starter-memory`.
 
-A **shell** is one way that app is shipped: the web app in `apps/browser/starter`, the desktop app in `apps/electron/starter`. Every shell of an app shows the same screens over the same libraries.
+A **shell** is one way that app is shipped: the web app in `apps/browser/starter`, the desktop app in `apps/electron/starter`, the extension in `apps/vscode/starter`, the command in `apps/cli/starter`. Every shell of an app calls the same API over the same libraries.
 
 `feature`, `migration` and `shell` work on one app. With one app in the workspace they find it. With more, name it: `--app=starter`.
 
@@ -155,7 +155,7 @@ It works for any port that has an in-memory adapter to copy, which is every port
 
 ## shell
 
-Another place an app runs. It makes a project whose composition root lists every port the app's core asks for, each not yet wired, and which refuses to start until each has an adapter.
+Another place an app runs. It makes a project whose composition root starts the runtime's device, lists every other port the app's core asks for, each not yet wired, and refuses to start until each has an adapter.
 
 ```sh
 bunx nx g @starter/workspace-plugin:shell --name=kiosk --runtime=browser
@@ -172,13 +172,13 @@ It makes `apps/<runtime>/<app>-<name>`, so the example above makes `apps/browser
 | File | What is in it |
 | --- | --- |
 | `package.json` | The project, tagged as the app's |
-| `src/compose.ts` | The composition root, with `null` for each port still to be wired |
-| `test/compose.test.ts` | A test that it starts once every port is wired, and until then says which are missing |
+| `src/compose.ts` | The composition root. It starts a device on the runtime's storage (`webStorage()` for `browser`, `nodeStorage` on the app's data folder for `server`), and has `null` for each other port still to be wired. |
+| `test/compose.test.ts` | A test that the app starts on a device in memory once every port is wired, and until then says which are missing |
 | `tsconfig.json`, `test/tsconfig.json` | Compiler settings, from the runtime's folder |
 
 The first `server` shell also brings `apps/server/tsconfig.json` and `apps/server/.oxlintrc.json`, which every later one shares.
 
-It makes no window, no page and no build. Next: `docs/adding-a-shell.md`.
+It makes no window, no page and no build, and it does not share its data with the app's other shells: `share` in the client API does that, as `apps/cli/starter/src/main.ts` shows. Next: `docs/adding-a-shell.md`.
 
 ## What no generator does
 

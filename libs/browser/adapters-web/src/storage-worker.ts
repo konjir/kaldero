@@ -36,11 +36,15 @@ function sqlite(): Promise<Sqlite> {
         return new Promise(() => undefined);
       });
     });
-    const sqlite3 = await sqlite3InitModule();
-    // SQLite's JavaScript layer logs failing SQL, which can hold user data. Logs never contain user data.
-    sqlite3.config.warn = () => undefined;
-    const pool = await sqlite3.installOpfsSAHPoolVfs({ name: POOL, initialCapacity: 8 });
-    return { sqlite3, pool };
+    try {
+      const sqlite3 = await sqlite3InitModule();
+      // SQLite's JavaScript layer logs failing SQL, which can hold user data. Logs never contain user data.
+      sqlite3.config.warn = () => undefined;
+      const pool = await sqlite3.installOpfsSAHPoolVfs({ name: POOL, initialCapacity: 8 });
+      return { sqlite3, pool };
+    } catch (error) {
+      throw new PortError('unavailable', 'This browser can’t store the app’s data here. Private windows and some older browsers can’t.', { cause: error });
+    }
   })();
   return starting;
 }

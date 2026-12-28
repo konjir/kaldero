@@ -1,5 +1,6 @@
+import { appDataFolder, socketSharing } from '@starter/adapters-node';
 import { errorFacts, logEvent, PortError } from '@starter/core';
-import { createHandler, failed, type Reply } from '@starter/starter-client-api';
+import { createHandler, failed, share, type Reply } from '@starter/starter-client-api';
 import { appInfo } from '@starter/starter-core/app-info';
 import { app, BrowserWindow, ipcMain } from 'electron';
 import { join } from 'node:path';
@@ -11,8 +12,9 @@ const here = import.meta.dirname;
 
 app.setName(appInfo.name);
 // The data folder is named by the app's ID, which never changes, and not by its name, which may.
-// A development build keeps its data apart from the installed app's.
-if (!app.commandLine.hasSwitch('user-data-dir')) app.setPath('userData', join(app.getPath('appData'), app.isPackaged ? appInfo.id : `${appInfo.id}-dev`));
+// It is the folder every shell of the app on this machine uses, so that they share one set of
+// data. A development build keeps its data apart from the installed app's.
+if (!app.commandLine.hasSwitch('user-data-dir')) app.setPath('userData', appDataFolder(app.isPackaged ? appInfo.id : `${appInfo.id}-dev`));
 
 // Every page runs sandboxed, whatever a window's own settings say.
 app.enableSandbox();
@@ -33,24 +35,43 @@ function openWindow(): void {
   void window.loadURL(appUrl);
 }
 
-/** Opens the storage, and answers the page's calls from then on. */
+/**
+ * Answers the page's calls from now on. The data is shared with every other copy of the app on
+ * this machine, whatever shell each is: whichever started first holds it and serves the rest.
+ */
 function serveApi(): void {
-  const started = startApi(join(app.getPath('userData'), 'data'));
-  started.catch((error: unknown) => logEvent('storage.failed', errorFacts(error)));
-  const handle = started.then(({ api }) => createHandler(api));
+  const folder = join(app.getPath('userData'), 'data');
+  const start = (): ReturnType<typeof startApi> =>
+    startApi(folder).catch((error: unknown) => {
+      logEvent('storage.failed', errorFacts(error));
+      throw error;
+    });
+  const { api, close } = share(start, socketSharing(folder));
+  const handle = createHandler(api);
   const refused = failed(new PortError('invalid', 'Only the app’s own page may call the API.'));
 
   // What arrives here is untrusted. The handler runs known methods only, and only with arguments that match their schemas.
   ipcMain.handle(API_CHANNEL, (event, method: unknown, args: unknown): Promise<Reply> | Reply => {
     const frame = event.senderFrame;
     if (frame === null || frame !== event.sender.mainFrame || !isAppUrl(frame.url)) return refused;
-    return handle.then((run) => run(method, args), failed);
+    return handle(method, args);
   });
 
-  app.on('will-quit', () => void started.then(({ close }) => close()).catch(() => undefined));
+  // The app quits once the data is closed, so that the next copy to hold it finds it whole.
+  let closed = false;
+  app.on('will-quit', (event) => {
+    if (closed) return;
+    event.preventDefault();
+    void close()
+      .catch((error: unknown) => logEvent('storage.failed', errorFacts(error)))
+      .finally(() => {
+        closed = true;
+        app.quit();
+      });
+  });
 }
 
-// Two running copies would open the same databases. The second one hands over to the first.
+// One window is enough: a second launch shows the window of the first.
 if (app.requestSingleInstanceLock()) {
   app.on('second-instance', () => {
     const [window] = BrowserWindow.getAllWindows();

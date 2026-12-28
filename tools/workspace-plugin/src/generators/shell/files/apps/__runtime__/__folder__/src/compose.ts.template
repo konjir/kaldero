@@ -1,14 +1,31 @@
 // The composition root: the one place in this shell that chooses adapters and wires them to
 // ports. Nothing else here, and nothing in the packages, may choose one.
+<%_ if (runtime === 'browser') { _%>
+import { startDevice } from '<%= scope %>/adapters-standard';
+import { webStorage } from '<%= scope %>/adapters-web';
+<%_ } else { _%>
+import { appDataFolder, nodeStorage } from '<%= scope %>/adapters-node';
+import { startDevice } from '<%= scope %>/adapters-standard';
+<%_ } _%>
 import { PortError } from '<%= scope %>/core';
 import { createApi, type Api, type AppPorts } from '<%= scope %>/<%= app %>-core';
+<%_ if (runtime !== 'browser') { _%>
+import { appInfo } from '<%= scope %>/<%= app %>-core/app-info';
+<%_ } _%>
+import { schema } from '<%= scope %>/<%= app %>-storage';
+import type { DeviceStorage } from '<%= scope %>/storage-sqlite';
+<%_ if (runtime !== 'browser') { _%>
+import { join } from 'node:path';
+<%_ } _%>
+
+/** What the core asks for besides the device, which gives it the first two ports. */
+type Others = Omit<AppPorts, 'sessions' | 'storageInfo'>;
 
 /**
- * Every port the core asks for. `null` marks one that still has to be wired: put an adapter in
- * its place. The shells in apps/browser and apps/electron show how each is made. When the core gains a
- * port, this stops type-checking until the port is listed here too.
+ * Every other port. `null` marks one that still has to be wired: put an adapter in its place.
+ * When the core gains a port, this stops type-checking until the port is listed here too.
  */
-const ports: { [Port in keyof AppPorts]: AppPorts[Port] | null } = {
+const ports: { [Port in keyof Others]: Others[Port] | null } = {
 <%_ for (const port of ports) { _%>
   <%- port.comment %>
   <%= port.name %>: null,
@@ -22,9 +39,18 @@ export function unwiredPorts(): string[] {
     .map(([port]) => port);
 }
 
-/** The app's API on this shell's adapters. It refuses to start while a port is missing, and says which. */
-export function startApi(): Api {
+/**
+ * Starts this device and builds the app's API on it. Where the data is kept is this shell's
+ * choice, and swapping it is changing the default here. A test passes storage in memory. It
+ * refuses to start while a port is missing, and says which.
+ */
+<%_ if (runtime === 'browser') { _%>
+export async function startApi(storage: DeviceStorage = webStorage()): Promise<{ api: Api; close(): Promise<void> }> {
+<%_ } else { _%>
+export async function startApi(storage: DeviceStorage = nodeStorage(join(appDataFolder(appInfo.id), 'data'))): Promise<{ api: Api; close(): Promise<void> }> {
+<%_ } _%>
   const missing = unwiredPorts();
   if (missing.length > 0) throw new PortError('unavailable', `These ports are not wired yet: ${missing.join(', ')}.`);
-  return createApi(ports as AppPorts);
+  const device = await startDevice(schema, storage);
+  return { api: createApi({ sessions: device.sessions, storageInfo: device.storageInfo, ...(ports as Others) }), close: () => device.close() };
 }

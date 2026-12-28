@@ -26,9 +26,9 @@ describe('<%= plural.words %>', () => {
   it('still has its records when the app starts again', async () => {
     const before = await startMemoryApp();
     const created = await before.api.<%= plural.camel %>.create(first);
-    await before.sessions.close();
+    await before.close();
 
-    const after = await startMemoryApp(before.databases);
+    const after = await startMemoryApp(before.storage);
     expect((await after.api.<%= plural.camel %>.list()).items).toEqual([created]);
   });
 

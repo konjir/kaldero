@@ -15,7 +15,7 @@ const keep = process.argv.includes('--keep');
 
 /** What the copy is named. Made up, and nothing like the template's own name. */
 const APP = { name: 'Field Notes', scope: 'fieldnotes', appId: 'org.example.fieldnotes' };
-/** The app's folder in each of apps/browser and apps/electron: init takes it from the end of the app ID. */
+/** The app's folder in each of apps/browser, apps/electron, apps/cli and apps/vscode: init takes it from the end of the app ID. */
 const APP_FOLDER = 'fieldnotes';
 const scope = `@${APP.scope}`;
 const plugin = `${scope}/workspace-plugin`;
@@ -112,31 +112,40 @@ test('a widget made in the app is still there when the app is closed and opened 
 });
 `;
 
+const vscodeTest = `import { expect, test } from './fixtures.ts';
+
+test('a widget made in the editor is still there when the editor is closed and opened again', async ({ editor }) => {
+  const first = await editor.launch();
+  await first.ui.getByRole('link', { name: 'Widgets' }).click();
+  await first.ui.getByLabel('Title').fill('${widget.title}');
+  await first.ui.getByLabel('Count').fill('${widget.count}');
+  await first.ui.getByRole('button', { name: 'Add' }).click();
+  await expect(first.ui.getByRole('listitem')).toHaveText(/${widget.title}/);
+  await first.app.close();
+
+  const second = await editor.launch();
+  await second.ui.getByRole('link', { name: 'Widgets' }).click();
+  await expect(second.ui.getByRole('listitem')).toHaveText(/${widget.title}/);
+});
+`;
+
 // Nothing in this test, or anywhere else, was written to make widgets sync: the feature
 // generator's entity definition is all the engine needs.
 // It runs beside the desktop app's tests, because that app is where the app's own code meets the
 // Node adapters. It opens no window: Playwright is only the test runner.
 const syncTest = `import { expect, test } from '@playwright/test';
-import { fileBlobStore, folderRemoteStore, nodeDatabases, nodeStorageInfo } from '${scope}/adapters-node';
+import { folderRemoteStore, nodeStorage } from '${scope}/adapters-node';
+import { startDevice } from '${scope}/adapters-standard';
 import { createApi } from '${scope}/${APP_FOLDER}-core';
 import { schema } from '${scope}/${APP_FOLDER}-storage';
-import { openSessions } from '${scope}/storage-sqlite';
 import { sync } from '${scope}/sync';
-import { createHash, randomUUID } from 'node:crypto';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 async function device(folder: string) {
-  const sessions = await openSessions({
-    schema,
-    databases: nodeDatabases(join(folder, 'databases')),
-    blobStore: (spaceId) => fileBlobStore(join(folder, 'blobs', spaceId)),
-    hasher: { sha256: (bytes) => Promise.resolve(createHash('sha256').update(bytes).digest('hex')) },
-    clock: { now: () => Date.now() },
-    ids: { next: () => randomUUID() },
-  });
-  return { sessions, api: createApi({ sessions, storageInfo: nodeStorageInfo(folder) }) };
+  const started = await startDevice(schema, nodeStorage(folder));
+  return { sessions: started.sessions, close: () => started.close(), api: createApi(started) };
 }
 
 test('widgets sync between two devices through a folder', async () => {
@@ -173,8 +182,35 @@ test('widgets sync between two devices through a folder', async () => {
     await sync(phone.sessions.current().space, remote);
     expect((await phone.api.widgets.list()).items).toEqual([merged]);
   } finally {
-    await laptop.sessions.close();
-    await phone.sessions.close();
+    await laptop.close();
+    await phone.close();
+    await rm(root, { recursive: true, force: true });
+  }
+});
+`;
+
+// Nothing was written to give widgets commands either: the command line has one for every
+// method of the client API.
+const cliTest = `import { execFile } from 'node:child_process';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+import { expect, it } from 'vitest';
+import { DATA_VARIABLE } from '../src/command.ts';
+
+const built = fileURLToPath(new URL('../dist/cli.mjs', import.meta.url));
+
+it('a widget made by one run of the command is still there in the next', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cli-widgets-'));
+  const run = async (...argv: string[]): Promise<unknown> => JSON.parse((await promisify(execFile)(process.execPath, [built, ...argv], { env: { ...process.env, [DATA_VARIABLE]: join(root, 'data') } })).stdout);
+  try {
+    const made = await run('widgets', 'create', JSON.stringify({ title: '${widget.title}', count: ${widget.count}, done: false }));
+    expect(made).toMatchObject({ title: '${widget.title}', count: ${widget.count}, done: false });
+    expect(await run('widgets', 'list')).toMatchObject({ items: [made] });
+    expect(await run('widgets', 'get', (made as { id: string }).id)).toEqual(made);
+  } finally {
     await rm(root, { recursive: true, force: true });
   }
 });
@@ -208,7 +244,7 @@ function verify(): void {
   });
   if (leftOver.length > 0) console.log(leftOver.join('\n'));
   expect(leftOver.length === 0, 'Nothing of the template’s own name is left after init');
-  const appFolders = [`apps/browser/${APP_FOLDER}`, `apps/electron/${APP_FOLDER}`, ...['core', 'storage', 'client-api', 'memory'].map((layer) => `libs/isomorphic/${APP_FOLDER}-${layer}`), `libs/browser/${APP_FOLDER}-ui`];
+  const appFolders = [`apps/browser/${APP_FOLDER}`, `apps/electron/${APP_FOLDER}`, `apps/cli/${APP_FOLDER}`, `apps/vscode/${APP_FOLDER}`, ...['core', 'storage', 'client-api', 'memory'].map((layer) => `libs/isomorphic/${APP_FOLDER}-${layer}`), `libs/browser/${APP_FOLDER}-ui`];
   expect(appFolders.every((folder) => existsSync(join(copy, folder, 'package.json'))), `The app's folders carry its name: ${appFolders.join(', ')}`);
   const oldFolders = appFolders.map((folder) => folder.replace(APP_FOLDER, 'starter')).filter((folder) => existsSync(join(copy, folder)));
   expect(oldFolders.length === 0, `Nothing is left in the folders they had before${oldFolders.length === 0 ? '' : `: ${oldFolders.join(', ')}`}`);
@@ -260,6 +296,8 @@ function verify(): void {
   write(`apps/browser/${APP_FOLDER}/test/widgets.test.ts`, browserTest);
   write(`apps/electron/${APP_FOLDER}/test/widgets.test.ts`, electronTest);
   write(`apps/electron/${APP_FOLDER}/test/widgets-sync.test.ts`, syncTest);
+  write(`apps/cli/${APP_FOLDER}/test/widgets.test.ts`, cliTest);
+  write(`apps/vscode/${APP_FOLDER}/test/widgets.test.ts`, vscodeTest);
   // The sync test calls the engine itself, which the desktop app does not do yet, so the app gains that dependency.
   const manifestPath = join(copy, `apps/electron/${APP_FOLDER}/package.json`);
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as { devDependencies: Record<string, string> };

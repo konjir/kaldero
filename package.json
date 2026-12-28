@@ -17,7 +17,9 @@
   "scripts": {
     "dev": "nx dev @starter/starter-browser",
     "dev:desktop": "nx dev @starter/starter-electron",
+    "cli": "node apps/cli/starter/src/main.ts",
     "package:desktop": "nx package @starter/starter-electron",
+    "package:vscode": "nx package @starter/starter-vscode",
     "check": "nx affected -t lint typecheck test build",
     "check:all": "nx run-many -t lint typecheck test build",
     "verify-template": "node tools/workspace-plugin/scripts/verify-template.ts"

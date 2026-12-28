@@ -1,6 +1,6 @@
 # Adding a shell
 
-A shell is one way an app is shipped: a project that hosts the UI and wires adapters to ports. An app has one for each place it runs. Two are included: `apps/browser/starter` and `apps/electron/starter`. Neither of the two below is built. These are notes for whoever adds one, checked against each project's own documentation in December 2026. Check them again before you start: both projects move fast.
+A shell is one way an app is shipped: a project that hosts a front end and wires adapters to ports. An app has one for each place it runs. Four are included: `apps/browser/starter`, `apps/electron/starter`, `apps/vscode/starter` and `apps/cli/starter`. Neither of the two below is built. These are notes for whoever adds one, checked against each project's own documentation in December 2026. Check them again before you start: both projects move fast.
 
 ## What every shell does
 
@@ -8,14 +8,15 @@ A shell is one way an app is shipped: a project that hosts the UI and wires adap
 bunx nx g @starter/workspace-plugin:shell --name=mobile --runtime=browser
 ```
 
-This makes `apps/<runtime>/<app>-<name>`, here `apps/browser/starter-mobile`, as the project `<app>-<name>-<runtime>`. Its composition root lists every port the app's core needs as not yet wired, and refuses to start until each has an adapter. `--runtime` is `browser` or `server` (a Node process), and `--app` says whose shell it is when the workspace has more than one app. A kind of shell that is neither, as Electron is, gets a folder of its own under `apps/` with its own compiler and lint settings. From there:
+This makes `apps/<runtime>/<app>-<name>`, here `apps/browser/starter-mobile`, as the project `<app>-<name>-<runtime>`. Its composition root starts the runtime's device, lists every other port the app's core needs as not yet wired, and refuses to start until each has an adapter. `--runtime` is `browser` or `server` (a Node process), and `--app` says whose shell it is when the workspace has more than one app. A kind of shell that is neither, as Electron and VS Code are, gets a folder of its own under `apps/` with its own compiler and lint settings. From there:
 
-1. **Choose where the logic runs.** In the page, as `apps/browser/starter` does, or in a host process, as `apps/electron/starter` does. In the page, the client calls the handler directly. In a host process, write a transport: one function that carries `(method, args)` across and brings a reply back. `createClient` and `createHandler` in `client-api` are the two ends.
-2. **Supply an adapter for each port.** Reuse `adapters-web`, `adapters-node` and `adapters-standard` where the runtime allows. Where it doesn't, generate one (`adapter` generator); the port's contract suite says when it is right.
-3. **Host the UI.** `libs/browser/ui` is a static build with relative URLs, so it can be served from any origin or scheme. `uiPreset` in `@starter/ui/vite` is the Vite configuration both existing shells use.
-4. **Add a test** that creates a record, restarts the shell, and finds it again.
+1. **Choose the device.** `startDevice(schema, storage)` with the storage of the platform: `webStorage()` in a page, `nodeStorage(folder)` in a Node process. For a platform that has neither, write its storage (`SqlDriver`, `Databases`, `BlobStore` and `StorageInfo`, as one `DeviceStorage`); `sqliteDeviceContract` says when it is right.
+2. **Choose where the logic runs.** In the page, as `apps/browser/starter` does, or in a host process, as `apps/electron/starter` does. In the page, the client calls the handler directly. In a host process, write a transport: one function that carries `(method, args)` across and brings a reply back. `createClient` and `createHandler` in `client-api` are the two ends. Where the channel carries only text, or text and buffers, `toWire` and `fromWire` in `core` keep bytes as bytes.
+3. **Share the data** if another copy of the app can run on the same device at the same time. Wrap the start in `share(start, sharing)`. A Node process uses `socketSharing(folder)` on the app's data folder, and then shows the same data as the app's other shells.
+4. **Host a front end.** `libs/browser/ui` is a static build with relative URLs, so it can be served from any origin or scheme. `uiPreset` in `@starter/ui/vite` is the Vite configuration every included shell that shows the UI uses. Where the host is not a browser in some respect (saving a file, its theme), pass the UI a `Host` that says how, as `apps/vscode/starter/src/webview/host.ts` does; the default is `browserHost`. A shell with no page uses `libs/server/cli`, or a front end of its own over the same client API.
+5. **Add a test** that creates a record, restarts the shell, and finds it again.
 
-Storage is the part that differs most between shells, and it is all behind two ports: `SqlDriver` and `BlobStore`.
+Storage is the part that differs most between shells, and it is all behind one value: the `DeviceStorage`.
 
 ## Electrobun
 
