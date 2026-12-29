@@ -9,21 +9,6 @@ export interface ShellOptions {
   app?: string;
 }
 
-/**
- * A runtime folder under apps/ holds the lint rules and compiler settings of every shell in it.
- * The template has no server shell, so the first one brings the folder's settings with it.
- */
-function ensureRuntimeFolder(tree: Tree, runtime: string): void {
-  const folder = `apps/${runtime}`;
-  if (tree.exists(`${folder}/tsconfig.json`)) return;
-  writeJson(tree, `${folder}/tsconfig.json`, { extends: `../../libs/${runtime}/tsconfig.json` });
-  writeJson(tree, `${folder}/.oxlintrc.json`, {
-    extends: ['../../.oxlintrc.json', `../../tools/lint/${runtime}.json`],
-    // The tests run on Bun, whatever the shell itself runs on.
-    overrides: [{ files: ['**/test/**'], rules: { 'no-restricted-imports': 'off' } }],
-  });
-}
-
 const DEVICE_PORTS = ['sessions', 'storageInfo'];
 
 /**
@@ -52,12 +37,11 @@ export default function shell(tree: Tree, options: ShellOptions): () => void {
     license: readJson<{ license?: string }>(tree, 'package.json').license ?? 'UNLICENSED',
     type: 'module',
     dependencies: Object.fromEntries(
-      [`adapters-${runtime === 'browser' ? 'web' : 'node'}`, 'adapters-standard', 'core', `${app}-core`, `${app}-storage`, 'storage-sqlite'].toSorted().map((library) => [`${scope}/${library}`, 'workspace:*']),
+      [`adapters-${runtime === 'browser' ? 'web' : 'node'}`, 'adapters-standard', 'client-api', 'core', `${app}-core`, `${app}-storage`, 'storage-sqlite'].toSorted().map((library) => [`${scope}/${library}`, 'workspace:*']),
     ),
     devDependencies: { [`${scope}/adapters-memory`]: 'workspace:*' },
     nx: { tags: ['layer:app', `scope:${app}`] },
   });
-  ensureRuntimeFolder(tree, runtime);
   writeJson(tree, `${project}/tsconfig.json`, { extends: '../tsconfig.json', include: ['src'] });
   // The test runs on Bun and reaches the shell's own code, which is written for the shell's runtime.
   const lib = runtime === 'browser' ? { lib: ['ES2023', 'DOM', 'DOM.Iterable', 'DOM.AsyncIterable'] } : {};

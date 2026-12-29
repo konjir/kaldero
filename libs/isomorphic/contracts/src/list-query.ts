@@ -1,5 +1,5 @@
-import type { ListQuery, OrderBy, SqlDriver } from '@starter/core';
-import { listRecords, type TableDefinition } from '@starter/storage-sqlite';
+import type { ListQuery, OrderBy, SqlDriver } from '@konjir/core';
+import { listRecords, type TableDefinition } from '@konjir/storage-sqlite';
 import type { SqlDriverFactory } from './sql-driver.ts';
 import { expectPortError, type TestApi } from './test-api.ts';
 

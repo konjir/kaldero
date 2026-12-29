@@ -17,11 +17,9 @@ export const methods = {
   'x.two': a
 } satisfies Record<string, unknown>;
 
-export function createApi(ports: B) {
-  return {
-    storage: a(ports),
-  };
-}
+export const modules = {
+  storage,
+};
 
 export const entity = define({
   name: 'entity',
@@ -46,7 +44,7 @@ describe('editing a file through its syntax tree', () => {
       source.add(source.array('none'), 'c');
       source.add(source.array('oneLine'), 'c');
       source.add(source.object('methods'), "'x.three': c");
-      source.add(source.returnedObject('createApi'), 'things: c(ports)');
+      source.add(source.object('modules'), 'things');
       source.addStatement("export * from './c.ts';");
     });
     expect(result).toContain("import type { B } from './b.ts';\nimport { c } from './c.ts';\n");
@@ -54,7 +52,7 @@ describe('editing a file through its syntax tree', () => {
     expect(result).toContain('export const none: readonly B[] = [\n  c,\n];');
     expect(result).toContain("export const oneLine = [a, 'b', c] as const;");
     expect(result).toContain("  'x.two': a,\n  'x.three': c,\n} satisfies Record<string, unknown>;");
-    expect(result).toContain('    storage: a(ports),\n    things: c(ports),\n  };');
+    expect(result).toContain('export const modules = {\n  storage,\n  things,\n};');
     expect(result.endsWith("}\nexport * from './c.ts';\n")).toBe(true);
   });
 
@@ -89,13 +87,13 @@ describe('editing a file through its syntax tree', () => {
       { name: 'second', comment: '// The second,\n  // on two lines.' },
     ]);
     expect(readSource('registry.ts', registry, (source) => source.propertyNames(source.object('methods')))).toEqual(["'x.one'", "'x.two'"]);
+    expect(readSource('registry.ts', registry, (source) => source.propertyNames(source.object('modules')))).toEqual(['storage']);
   });
 
   it('refuses to add what is already there, and says what it could not find', () => {
     expect(() => editSource('registry.ts', registry, (source) => source.add(source.array('many'), 'a'))).toThrow('registry.ts: It already has "a".');
     expect(() => editSource('registry.ts', registry, (source) => source.array('absent'))).toThrow('registry.ts: There is no top-level "const absent = …" here.');
     expect(() => editSource('registry.ts', registry, (source) => source.array('methods'))).toThrow('"methods" is not set to an array.');
-    expect(() => editSource('registry.ts', registry, (source) => source.returnedObject('absent'))).toThrow('no top-level function "absent"');
     // The same import twice is one import.
     expect(editSource('registry.ts', registry, (source) => source.addImport("import { a } from './a.ts';"))).toBe(registry);
   });

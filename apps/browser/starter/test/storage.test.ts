@@ -1,4 +1,4 @@
-import { appInfo } from '@starter/starter-core/app-info';
+import { appInfo } from '@konjir/starter-core/app-info';
 import { readFile } from 'node:fs/promises';
 import { expect, storageIds, test } from './fixtures.ts';
 

@@ -1,4 +1,4 @@
-import type { StorageInfo } from '@starter/core';
+import type { StorageInfo } from '@konjir/core';
 import { mkdir, readdir, stat, statfs } from 'node:fs/promises';
 import { join } from 'node:path';
 

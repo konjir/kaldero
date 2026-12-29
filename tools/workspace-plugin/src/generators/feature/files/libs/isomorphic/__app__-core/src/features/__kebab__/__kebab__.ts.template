@@ -1,7 +1,7 @@
 import { defineEntity } from '<%= scope %>/sync';
 import { z } from 'zod';
 
-/** The fields of one <%= words %> that a person fills in. Whatever calls the API is checked against this. */
+/** The fields of one <%= words %> that a person fills in. Whatever calls `create` is checked against this. */
 export const <%= camel %>Input = z.object({
 <%_ for (const field of fields) { _%>
   <%= field.name %>: <%- field.zod %>,

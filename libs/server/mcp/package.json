@@ -1,0 +1,29 @@
+{
+  "name": "@konjir/mcp",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Every method of an app's modules as a tool of an MCP server, over standard input and output or over HTTP.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@konjir/client-api": "workspace:*",
+    "@konjir/core": "workspace:*",
+    "@modelcontextprotocol/server": "2.6.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.6.0",
+    "vite": "8.4.6",
+    "vitest": "5.1.2",
+    "zod": "4.6.7"
+  },
+  "nx": {
+    "tags": [
+      "layer:ui",
+      "scope:shared"
+    ]
+  }
+}

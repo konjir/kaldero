@@ -1,5 +1,5 @@
-import type { SqlDriver, SqlRow } from '@starter/core';
-import { createSqlDriver, sqliteErrorCode, type SqlConnection } from '@starter/storage-sqlite';
+import type { SqlDriver, SqlRow } from '@konjir/core';
+import { createSqlDriver, sqliteErrorCode, type SqlConnection } from '@konjir/storage-sqlite';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { backup, DatabaseSync } from 'node:sqlite';

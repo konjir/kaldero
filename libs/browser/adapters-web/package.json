@@ -1,5 +1,5 @@
 {
-  "name": "@starter/adapters-web",
+  "name": "@konjir/adapters-web",
   "version": "0.0.0",
   "private": true,
   "description": "Adapters for the browser: SQLite WebAssembly in a worker, persisted to OPFS, and an OPFS blob store.",
@@ -10,10 +10,10 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@sqlite.org/sqlite-wasm": "3.55.0-build1",
-    "@starter/core": "workspace:*",
-    "@starter/storage-sqlite": "workspace:*",
-    "@starter/sync": "workspace:*"
+    "@konjir/core": "workspace:*",
+    "@konjir/storage-sqlite": "workspace:*",
+    "@konjir/sync": "workspace:*",
+    "@sqlite.org/sqlite-wasm": "3.55.0-build1"
   },
   "nx": {
     "tags": [
@@ -22,7 +22,7 @@
     ]
   },
   "devDependencies": {
-    "@starter/contracts": "workspace:*",
+    "@konjir/contracts": "workspace:*",
     "@vitest/browser-playwright": "5.1.2",
     "playwright": "1.66.1",
     "vite": "8.4.6",

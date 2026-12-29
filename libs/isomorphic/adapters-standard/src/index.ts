@@ -1,8 +1,8 @@
 // The real Clock, IdGenerator and Hasher, and the device every shell starts on them. They need
 // only web-standard APIs (Date, Web Crypto), so the same code serves the browser, Node, Bun
 // and Electron.
-import type { Clock, Device, Hasher, IdGenerator } from '@starter/core';
-import { openDevice, type DeviceStorage, type Schema } from '@starter/storage-sqlite';
+import { assertRemotePath, assertRemotePrefix, PortError, type Clock, type Device, type Hasher, type IdGenerator, type PortErrorCode, type RemoteApi, type RemoteStore } from '@konjir/core';
+import { openDevice, type DeviceStorage, type Schema } from '@konjir/storage-sqlite';
 
 export const systemClock: Clock = { now: () => Date.now() };
 
@@ -37,3 +37,48 @@ export const webCryptoHasher: Hasher = {
  * its data with, so swapping the platform is swapping its second argument.
  */
 export const startDevice = (schema: Schema, storage: DeviceStorage): Promise<Device> => openDevice({ schema, storage, hasher: webCryptoHasher, clock: systemClock, ids: randomIdGenerator() });
+
+const PORT_ERROR_CODES: readonly string[] = ['invalid', 'constraint', 'closed', 'read-only', 'unavailable', 'unknown'] satisfies PortErrorCode[];
+
+/** A call's failure as the `PortError` a port's caller expects. The server's own failures keep their code. */
+async function asPort<T>(call: Promise<T>): Promise<T> {
+  try {
+    return await call;
+  } catch (error) {
+    const { name, code, message } = error as { name?: unknown; code?: unknown; message?: unknown };
+    const known = name === 'PortError' && typeof code === 'string' && PORT_ERROR_CODES.includes(code);
+    throw new PortError(known ? (code as PortErrorCode) : 'unknown', typeof message === 'string' ? message : 'The server failed.', { cause: error });
+  }
+}
+
+/**
+ * The app's own server as a remote: the signed-in person's files there, through the server's
+ * `remote` module. Give it that module's client, `createClient<ServerApi>(…).remote`, and
+ * devices sync through the server as they would through a folder.
+ */
+export function serverRemoteStore(remote: RemoteApi, { pageSize }: { readonly pageSize?: number } = {}): RemoteStore {
+  return {
+    async *list(prefix, after) {
+      assertRemotePrefix(prefix);
+      let from = after;
+      for (;;) {
+        const { items, more } = await asPort(remote.list({ prefix, after: from, limit: pageSize }));
+        yield* items;
+        from = items.at(-1)?.cursor;
+        if (!more || from === undefined) return;
+      }
+    },
+    async get(path) {
+      assertRemotePath(path);
+      return (await asPort(remote.get({ path }))).file;
+    },
+    async createIfAbsent(path, bytes) {
+      assertRemotePath(path);
+      return asPort(remote.createIfAbsent({ path, file: bytes }));
+    },
+    async delete(path) {
+      assertRemotePath(path);
+      await asPort(remote.delete({ path }));
+    },
+  };
+}

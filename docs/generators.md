@@ -3,12 +3,13 @@
 New code starts from a generator. Each one writes the files a job needs and registers them where they must be registered, so that nothing is left half-wired.
 
 ```sh
-bunx nx g @starter/workspace-plugin:<generator> [options]
+bunx nx g @konjir/workspace-plugin:<generator> [options]
 ```
 
 | When you need | Generator |
 | --- | --- |
 | A new kind of record, with its screen | [`feature`](#feature) |
+| Something the app does that keeps no record of its own | [`module`](#module) |
 | To change the fields of a record that has shipped | [`migration`](#migration) |
 | Something from the outside world (keychain, share sheet, network) | [`port`](#port) |
 | A port implemented for a runtime | [`adapter`](#adapter) |
@@ -24,18 +25,18 @@ bunx nx g @starter/workspace-plugin:<generator> [options]
 
 ## Two words
 
-An **app** is the product: one name, one schema, one API, one set of screens. Its own code is in the libraries named after it, `starter-core`, `starter-storage`, `starter-client-api`, `starter-ui` and `starter-memory`.
+An **app** is the product: one name, one schema, one set of modules, one set of screens. Its own code is in the libraries named after it, `starter-core`, `starter-storage`, `starter-ui` and `starter-memory`.
 
-A **shell** is one way that app is shipped: the web app in `apps/browser/starter`, the desktop app in `apps/electron/starter`, the extension in `apps/vscode/starter`, the command in `apps/cli/starter`. Every shell of an app calls the same API over the same libraries.
+A **shell** is one way that app is shipped: the web app in `apps/browser/starter`, the desktop app in `apps/electron/starter`, the extension in `apps/vscode/starter`, the command in `apps/cli/starter`, the MCP server in `apps/mcp/starter`, the server in `apps/server/starter`. Every shell of an app hosts the app's modules over the same libraries.
 
-`feature`, `migration` and `shell` work on one app. With one app in the workspace they find it. With more, name it: `--app=starter`.
+`feature`, `module`, `migration` and `shell` work on one app. With one app in the workspace they find it. With more, name it: `--app=starter`.
 
 ## feature
 
-A new kind of record: its fields, its storage, its sync, its API and a screen that lists, adds and deletes it.
+A new kind of record: its fields, its storage, its sync, its module of methods and a screen that lists, adds and deletes it.
 
 ```sh
-bunx nx g @starter/workspace-plugin:feature --name=note --fields=title:string,pinned:boolean
+bunx nx g @konjir/workspace-plugin:feature --name=note --fields=title:string,pinned:boolean
 ```
 
 | Option | What it is | Default |
@@ -50,11 +51,11 @@ It makes:
 | File | What is in it |
 | --- | --- |
 | `libs/isomorphic/starter-core/src/features/<name>/<name>.ts` | The record's fields and the definition the sync engine reads |
-| `libs/isomorphic/starter-core/src/features/<name>/<name>-api.ts` | Its use cases: `list`, `get`, `create`, `update`, `remove` |
+| `libs/isomorphic/starter-core/src/features/<name>/<name>-module.ts` | Its module: the methods `list`, `get`, `create`, `update` and `remove`, each with its description, its input and what it does |
 | `libs/isomorphic/starter-storage/src/tables/<name>.ts` | Its table |
 | `libs/isomorphic/starter-storage/src/migrations/<number>-create-<name>.ts` | The migration that creates the table |
 | `libs/browser/starter-ui/src/lib/screens/<Plural>.svelte` | Its screen |
-| `libs/isomorphic/starter-memory/test/features/<name>.test.ts` | Tests of the use cases, on in-memory adapters |
+| `libs/isomorphic/starter-memory/test/features/<name>.test.ts` | Tests of the methods, on in-memory adapters |
 
 And it registers them, by changing:
 
@@ -62,19 +63,40 @@ And it registers them, by changing:
 | --- | --- |
 | `libs/isomorphic/starter-core/src/index.ts` | The record's exports |
 | `libs/isomorphic/starter-core/src/app/definitions.ts` | Its definition, which is what makes it sync |
-| `libs/isomorphic/starter-core/src/app/api.ts` | Its use cases, as a group named by the plural |
+| `libs/isomorphic/starter-core/src/app/modules.ts` | Its module, under the plural as its name |
 | `libs/isomorphic/starter-storage/src/schema.ts` | Its table and its migration |
-| `libs/isomorphic/starter-client-api/src/methods.ts` | Each use case, with the check on its arguments |
 | `libs/browser/starter-ui/src/lib/routes.ts` | The screen, in the navigation |
 
-Nothing is written for sync, and nothing in a shell changes. Next: the `add-feature` skill in `.claude/skills` says which file to edit for what.
+Nothing is written for sync, and nothing in a shell changes: the check on each call, the UI's typed client and the commands of the command line are all made from the module. `bun run cli help` lists the new commands. Next: the `add-feature` skill in `.claude/skills` says which file to edit for what.
+
+## module
+
+A module of methods that keeps no record of its own: a report, a search, a call to something outside. For a kind of record, use `feature`, which makes a module too.
+
+```sh
+bunx nx g @konjir/workspace-plugin:module --name=reports
+```
+
+| Option | What it is | Default |
+| --- | --- | --- |
+| `--name` | What the module is called by: `reports` is `api.reports`, `price-list` is `api.priceList` | Required |
+| `--app` | The app it is for | The only app |
+
+It makes:
+
+| File | What is in it |
+| --- | --- |
+| `libs/isomorphic/starter-core/src/features/<name>/<name>-module.ts` | The module, with one method, `available`, to replace with its own |
+| `libs/isomorphic/starter-memory/test/features/<name>.test.ts` | A test that calls it, on in-memory adapters |
+
+And it adds the module to `libs/isomorphic/starter-core/src/app/modules.ts`, which is all that makes its methods callable from the UI and the command line.
 
 ## migration
 
 The next change to the fields of a record that has shipped. A shipped migration is never edited; this adds one.
 
 ```sh
-bunx nx g @starter/workspace-plugin:migration --entity=note --name=add-color
+bunx nx g @konjir/workspace-plugin:migration --entity=note --name=add-color
 ```
 
 | Option | What it is | Default |
@@ -105,7 +127,7 @@ As generated, it changes no data. Next: the `change-schema` skill says what to w
 Something the app needs from outside itself, as an interface with documented behavior.
 
 ```sh
-bunx nx g @starter/workspace-plugin:port --name=key-store
+bunx nx g @konjir/workspace-plugin:port --name=key-store
 ```
 
 | Option | What it is | Default |
@@ -130,7 +152,7 @@ It does not add the port to an app. When an app's core needs it, add it to `AppP
 A port implemented on something real. It begins as a copy of the port's in-memory adapter, which already passes the contract suite, so it passes from the start and stays honest while its insides are replaced.
 
 ```sh
-bunx nx g @starter/workspace-plugin:adapter --port=key-store --name=keychain --runtime=server
+bunx nx g @konjir/workspace-plugin:adapter --port=key-store --name=keychain --runtime=server
 ```
 
 | Option | What it is | Default |
@@ -158,7 +180,7 @@ It works for any port that has an in-memory adapter to copy, which is every port
 Another place an app runs. It makes a project whose composition root starts the runtime's device, lists every other port the app's core asks for, each not yet wired, and refuses to start until each has an adapter.
 
 ```sh
-bunx nx g @starter/workspace-plugin:shell --name=kiosk --runtime=browser
+bunx nx g @konjir/workspace-plugin:shell --name=kiosk --runtime=browser
 ```
 
 | Option | What it is | Default |
@@ -167,7 +189,7 @@ bunx nx g @starter/workspace-plugin:shell --name=kiosk --runtime=browser
 | `--runtime` | What the shell's own code runs on, which is the folder it goes in: `browser` for a web view, `server` for a Node process | `browser` |
 | `--app` | The app this is a shell of | The only app |
 
-It makes `apps/<runtime>/<app>-<name>`, so the example above makes `apps/browser/starter-kiosk`, as the project `@starter/starter-kiosk-browser`:
+It makes `apps/<runtime>/<app>-<name>`, so the example above makes `apps/browser/starter-kiosk`, as the project `@konjir/starter-kiosk-browser`:
 
 | File | What is in it |
 | --- | --- |
@@ -176,11 +198,9 @@ It makes `apps/<runtime>/<app>-<name>`, so the example above makes `apps/browser
 | `test/compose.test.ts` | A test that the app starts on a device in memory once every port is wired, and until then says which are missing |
 | `tsconfig.json`, `test/tsconfig.json` | Compiler settings, from the runtime's folder |
 
-The first `server` shell also brings `apps/server/tsconfig.json` and `apps/server/.oxlintrc.json`, which every later one shares.
-
-It makes no window, no page and no build, and it does not share its data with the app's other shells: `share` in the client API does that, as `apps/cli/starter/src/main.ts` shows. Next: `docs/adding-a-shell.md`.
+It makes no window, no page and no build, and it does not share its data with the app's other shells: `share` in `client-api` does that, as `apps/cli/starter/src/main.ts` shows. Next: `docs/adding-a-shell.md`.
 
 ## What no generator does
 
-- **A second app.** It is five libraries named after it, its shells, and one more line in the scope rule in `.oxlintrc.json`. `docs/architecture.md` says how they fit.
+- **A second app.** It is four libraries named after it, its shells, and one more line in the scope rule in `.oxlintrc.json`. `docs/architecture.md` says how they fit.
 - **Removing what one made.** Delete the files it made and take back the lines it added. Never remove a migration that has shipped.

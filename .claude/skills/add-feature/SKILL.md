@@ -10,8 +10,8 @@ description: Add a new kind of record to the app, with its storage, sync, API an
 2. See what will be made, then make it:
 
    ```sh
-   bunx nx g @starter/workspace-plugin:feature --name=note --fields=title:string,pinned:boolean --dry-run
-   bunx nx g @starter/workspace-plugin:feature --name=note --fields=title:string,pinned:boolean
+   bunx nx g @konjir/workspace-plugin:feature --name=note --fields=title:string,pinned:boolean --dry-run
+   bunx nx g @konjir/workspace-plugin:feature --name=note --fields=title:string,pinned:boolean
    ```
 
    In a workspace with more than one app, add `--app=<app>` to say which one it is for. `docs/generators.md` lists every option and every file this makes or changes.
@@ -24,7 +24,7 @@ description: Add a new kind of record to the app, with its storage, sync, API an
    | --- | --- |
    | Field rules (lengths, optional fields, defaults) | `libs/isomorphic/starter-core/src/features/<name>/<name>.ts` |
    | How two devices' edits to one field combine | `merge` in the same file; test it with `mergePolicyContract` from contracts |
-   | What the feature can do | `libs/isomorphic/starter-core/src/features/<name>/<name>-api.ts`, and its argument checks in `libs/isomorphic/starter-client-api/src/methods.ts` |
+   | What the feature can do | `libs/isomorphic/starter-core/src/features/<name>/<name>-module.ts`. A method is one `method({ description, input, run })` there, and nothing else needs to change for it to be callable from the UI and the command line. |
    | Columns and indexes | `libs/isomorphic/starter-storage/src/tables/<name>.ts` and its migration, only while it has not shipped |
    | The screen | `libs/browser/starter-ui/src/lib/screens/<Plural>.svelte` |
    | The tests | `libs/isomorphic/starter-memory/test/features/<name>.test.ts` |

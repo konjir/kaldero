@@ -1,10 +1,10 @@
-import type { SpaceSessions, StorageInfo } from '@starter/core';
+import type { SpaceSessions, StorageInfo } from '@konjir/core';
 
 /**
- * Everything the use cases need from outside. Each shell's composition root supplies all of
- * it, and is the only place that chooses the adapters. The device a shell starts has the two
- * below. A use case takes the ports it needs from this, so add a port here when a use case
- * first needs it.
+ * Everything the app's methods need from outside. Each shell's composition root supplies all
+ * of it, and is the only place that chooses the adapters. The device a shell starts has the two
+ * below. A method says which of these it needs in the type of its first parameter, so add a
+ * port here when a method first needs it.
  */
 export interface AppPorts {
   /** The spaces on this device. */

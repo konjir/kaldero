@@ -6,6 +6,7 @@ export { deviceContract, sqliteDeviceContract, type StartDevice } from './device
 export { mergePolicyContract } from './merge-policy.ts';
 export { remoteStoreContract } from './remote-store.ts';
 export { sharingContract } from './sharing.ts';
+export { signInContract, type SignInWorld } from './sign-in.ts';
 export { clockContract, hasherContract, idGeneratorContract } from './small-ports.ts';
 export { sqlDriverContract, type SqlDriverFactory } from './sql-driver.ts';
 export { storageInfoContract } from './storage-info.ts';

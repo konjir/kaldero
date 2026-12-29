@@ -1,7 +1,7 @@
-import { blobStoreContract, changeLogContract, clockContract, databasesContract, deviceContract, idGeneratorContract, remoteStoreContract, sharingContract, sqlDriverContract, sqliteDeviceContract, storageContract, storageInfoContract, syncContract } from '@starter/contracts';
-import { foundationSchema } from '@starter/storage-sqlite';
+import { blobStoreContract, changeLogContract, clockContract, databasesContract, deviceContract, idGeneratorContract, remoteStoreContract, sharingContract, signInContract, sqlDriverContract, sqliteDeviceContract, storageContract, storageInfoContract, syncContract } from '@konjir/contracts';
+import { foundationSchema } from '@konjir/storage-sqlite';
 import { describe, expect, it } from 'bun:test';
-import { fakeClock, fakeIdGenerator, memoryBlobStore, memoryChangeLog, memoryDatabases, memoryRemoteStore, memorySharing, memoryStorage, memoryStorageInfo, openMemorySqlDriver, startMemoryDevice } from '../src/index.ts';
+import { fakeClock, fakeIdGenerator, memoryBlobStore, memoryChangeLog, memoryDatabases, memoryRemoteStore, memorySharing, memorySignIn, memoryStorage, memoryStorageInfo, openMemorySqlDriver, startMemoryDevice } from '../src/index.ts';
 
 const runner = { describe, it, expect };
 let generators = 0;
@@ -10,6 +10,10 @@ blobStoreContract(memoryBlobStore, runner);
 changeLogContract(memoryChangeLog, runner);
 remoteStoreContract(memoryRemoteStore, runner);
 sharingContract(memorySharing, runner);
+signInContract(() => {
+  const signIn = memorySignIn();
+  return { signIn, tokenFor: async (id, claims) => signIn.tokenFor(id, claims), refused: [memorySignIn().tokenFor('ada')] };
+}, runner);
 sqlDriverContract(openMemorySqlDriver, runner);
 storageContract(openMemorySqlDriver, runner);
 databasesContract(memoryDatabases, runner);

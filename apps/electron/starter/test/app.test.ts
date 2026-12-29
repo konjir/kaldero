@@ -1,8 +1,10 @@
-import { socketSharing } from '@starter/adapters-node';
-import { share, type Reply } from '@starter/starter-client-api';
-import { appInfo } from '@starter/starter-core/app-info';
+import { socketSharing } from '@konjir/adapters-node';
+import { createClient, share } from '@konjir/client-api';
+import { deviceOwner } from '@konjir/core';
+import type { Api } from '@konjir/starter-core';
+import { appInfo } from '@konjir/starter-core/app-info';
 import { join } from 'node:path';
-import { startApi } from '../src/main/compose.ts';
+import { startApp } from '../src/main/compose.ts';
 import { expect, storageIds, test } from './fixtures.ts';
 
 test('shows the same UI as the web app, and keeps its data when it is closed and opened again', async ({ launch }) => {
@@ -37,30 +39,32 @@ test('gives the page the bridge and nothing of Node or Electron', async ({ launc
 
 test('checks every call in the main process', async ({ launch }) => {
   const { page } = await launch();
-  const call = (method: string, args: unknown): Promise<Reply> => page.evaluate(([m, a]) => window.bridge.call(m as never, a as never), [method, args] as const);
+  const call = (method: string, params: unknown): Promise<unknown> => page.evaluate(([m, p]) => window.bridge.call({ jsonrpc: '2.0', id: 1, method: m, params: p }), [method, params] as const);
 
-  expect(await call('storage.status', [])).toMatchObject({ ok: true });
-  expect(await call('no.such', [])).toMatchObject({ ok: false, error: { code: 'unknown-method' } });
-  expect(await call('constructor.name', [])).toMatchObject({ ok: false, error: { code: 'unknown-method' } });
-  expect(await call('storage.importData', ['not bytes'])).toMatchObject({ ok: false, error: { code: 'invalid-arguments' } });
-  expect(await call('storage.status', ['one too many'])).toMatchObject({ ok: false, error: { code: 'invalid-arguments' } });
-  expect(await call('storage.status', 'not a list')).toMatchObject({ ok: false, error: { code: 'invalid-arguments' } });
+  expect(await call('storage.status', {})).toMatchObject({ jsonrpc: '2.0', id: 1, result: { writable: true } });
+  expect(await call('no.such', {})).toMatchObject({ id: 1, error: { code: -32601, data: { code: 'unknown-method' } } });
+  expect(await call('constructor.name', {})).toMatchObject({ error: { data: { code: 'unknown-method' } } });
+  expect(await call('storage.importData', { file: 'not bytes' })).toMatchObject({ error: { code: -32602, data: { code: 'invalid-input' } } });
+  expect(await call('storage.status', { one: 'too many' })).toMatchObject({ error: { data: { code: 'invalid-input' } } });
+  expect(await call('storage.status', 'not an object')).toMatchObject({ error: { data: { code: 'invalid-input' } } });
+  // What is not a request at all is refused too.
+  expect(await page.evaluate(() => window.bridge.call('storage.status'))).toMatchObject({ id: null, error: { code: -32600 } });
 });
 
 test('carries bytes both ways, and a failure with its code', async ({ launch }) => {
   const { page } = await launch();
   const result = await page.evaluate(async () => {
-    const exported = await window.bridge.call('storage.exportData', []);
-    if (!exported.ok || !(exported.value instanceof Uint8Array)) return { exported: false };
-    const again = await window.bridge.call('storage.importData', [exported.value]);
-    const damaged = await window.bridge.call('storage.importData', [new Uint8Array([1, 2, 3])]);
-    return { exported: true, header: new TextDecoder().decode(exported.value.subarray(0, 20)), again, damaged };
+    const { result: file } = (await window.bridge.call({ jsonrpc: '2.0', id: 1, method: 'storage.exportData' })) as { result?: unknown };
+    if (!(file instanceof Uint8Array)) return { exported: false };
+    const again = await window.bridge.call({ jsonrpc: '2.0', id: 2, method: 'storage.importData', params: { file } });
+    const damaged = await window.bridge.call({ jsonrpc: '2.0', id: 3, method: 'storage.importData', params: { file: new Uint8Array([1, 2, 3]) } });
+    return { exported: true, header: new TextDecoder().decode(file.subarray(0, 20)), again, damaged };
   });
   expect(result).toMatchObject({
     exported: true,
     header: 'local-first-export 1',
-    again: { ok: true, value: { changes: 0, switchedSpace: false } },
-    damaged: { ok: false, error: { code: 'unsupported-format' } },
+    again: { result: { changes: 0, switchedSpace: false } },
+    damaged: { error: { code: -32000, data: { name: 'SyncError', code: 'unsupported-format' } } },
   });
 });
 
@@ -122,16 +126,17 @@ test('shares its data with another process on the machine, which takes over when
   let started = 0;
   const other = share(() => {
     started += 1;
-    return startApi(folder);
+    return startApp(folder);
   }, socketSharing(folder));
+  const api = createClient<Api>((method, input) => other.handle(method, input, deviceOwner));
   try {
-    const status = await other.api.storage.status();
+    const status = await api.storage.status();
     expect([status.spaceId, status.deviceId]).toEqual([ids.space, ids.device]);
     // The app holds the data, so this process opened nothing: the app answered.
     expect(started).toBe(0);
 
     await app.close();
-    await expect(async () => expect((await other.api.storage.status()).deviceId).toBe(ids.device)).toPass();
+    await expect(async () => expect((await api.storage.status()).deviceId).toBe(ids.device)).toPass();
     expect(started).toBe(1);
   } finally {
     await other.close();

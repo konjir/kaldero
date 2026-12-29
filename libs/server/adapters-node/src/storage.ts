@@ -1,4 +1,4 @@
-import type { DeviceStorage } from '@starter/storage-sqlite';
+import type { DeviceStorage } from '@konjir/storage-sqlite';
 import { join } from 'node:path';
 import { fileBlobStore } from './blob-store.ts';
 import { nodeDatabases } from './databases.ts';

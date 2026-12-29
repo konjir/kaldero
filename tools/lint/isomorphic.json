@@ -8,6 +8,7 @@
           {
             "group": [
               "node:*",
+              "node:*/**",
               "bun",
               "bun:*",
               "electron",
@@ -76,6 +77,7 @@
               {
                 "group": [
                   "node:*",
+                  "node:*/**",
                   "bun",
                   "bun:*",
                   "!bun:test",

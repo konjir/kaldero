@@ -1,4 +1,4 @@
-import type { AnyEntityDefinition } from '@starter/sync';
+import type { AnyEntityDefinition } from '@konjir/sync';
 
 /**
  * Every entity the app has. The sync engine learns about an entity only from here.

@@ -1,4 +1,4 @@
-import type { Answer, Sharing } from '@starter/core';
+import type { Answer, Sharing } from '@konjir/core';
 import { expectPortError, plain, type Factory, type TestApi } from './test-api.ts';
 
 const nothing = (): void => undefined;

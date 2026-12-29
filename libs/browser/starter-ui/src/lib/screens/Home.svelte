@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Heading } from '@starter/ui';
+  import { Heading } from '@konjir/ui';
   import { getApp } from '../app.ts';
 
   const { appName } = getApp();

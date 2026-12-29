@@ -1,4 +1,4 @@
-import type { BlobStore, Clock, Databases, Device, Hasher, IdGenerator, StorageInfo } from '@starter/core';
+import type { BlobStore, Clock, Databases, Device, Hasher, IdGenerator, StorageInfo } from '@konjir/core';
 import { openSessions, type Schema } from './sessions.ts';
 
 /**

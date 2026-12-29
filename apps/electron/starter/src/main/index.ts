@@ -1,11 +1,11 @@
-import { appDataFolder, socketSharing } from '@starter/adapters-node';
-import { errorFacts, logEvent, PortError } from '@starter/core';
-import { createHandler, failed, share, type Reply } from '@starter/starter-client-api';
-import { appInfo } from '@starter/starter-core/app-info';
+import { appDataFolder, socketSharing } from '@konjir/adapters-node';
+import { answer, failed, share, type RpcResponse, type Serve } from '@konjir/client-api';
+import { deviceOwner, errorFacts, logEvent, PortError } from '@konjir/core';
+import { appInfo } from '@konjir/starter-core/app-info';
 import { app, BrowserWindow, ipcMain } from 'electron';
 import { join } from 'node:path';
 import { API_CHANNEL } from '../bridge.ts';
-import { startApi } from './compose.ts';
+import { startApp } from './compose.ts';
 import { appUrl, isAppUrl, lockDown, registerAppScheme, serveApp } from './security.ts';
 
 const here = import.meta.dirname;
@@ -20,6 +20,9 @@ if (!app.commandLine.hasSwitch('user-data-dir')) app.setPath('userData', appData
 app.enableSandbox();
 registerAppScheme();
 lockDown();
+
+/** The answer to a call from anything but the app's own page. */
+const refuse: Serve = () => Promise.resolve(failed(new PortError('invalid', 'Only the app’s own page may call the API.')));
 
 function openWindow(): void {
   const window = new BrowserWindow({
@@ -41,20 +44,21 @@ function openWindow(): void {
  */
 function serveApi(): void {
   const folder = join(app.getPath('userData'), 'data');
-  const start = (): ReturnType<typeof startApi> =>
-    startApi(folder).catch((error: unknown) => {
+  const start = (): ReturnType<typeof startApp> =>
+    startApp(folder).catch((error: unknown) => {
       logEvent('storage.failed', errorFacts(error));
       throw error;
     });
-  const { api, close } = share(start, socketSharing(folder));
-  const handle = createHandler(api);
-  const refused = failed(new PortError('invalid', 'Only the app’s own page may call the API.'));
+  const { handle, close } = share(start, socketSharing(folder));
+  // The page is the app's own, shown to the person whose device this is.
+  const serve: Serve = (method, input) => handle(method, input, deviceOwner);
 
-  // What arrives here is untrusted. The handler runs known methods only, and only with arguments that match their schemas.
-  ipcMain.handle(API_CHANNEL, (event, method: unknown, args: unknown): Promise<Reply> | Reply => {
+  // What arrives here is untrusted: a JSON-RPC request, from some frame. The handler runs known
+  // methods only, and only with input that matches their schemas.
+  ipcMain.handle(API_CHANNEL, (event, message: unknown): Promise<RpcResponse | undefined> => {
     const frame = event.senderFrame;
-    if (frame === null || frame !== event.sender.mainFrame || !isAppUrl(frame.url)) return refused;
-    return handle(method, args);
+    const own = frame !== null && frame === event.sender.mainFrame && isAppUrl(frame.url);
+    return answer(message, own ? serve : refuse);
   });
 
   // The app quits once the data is closed, so that the next copy to hold it finds it whole.

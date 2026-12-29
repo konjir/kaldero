@@ -1,4 +1,4 @@
-import type { EntityDefinition, Space } from '@starter/sync';
+import type { EntityDefinition, Space } from '@konjir/sync';
 import type { Repository } from './repository.ts';
 
 /** One space, open on this device: its storage, as the use cases need it. */

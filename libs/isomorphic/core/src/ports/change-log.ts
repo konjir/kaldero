@@ -1,4 +1,4 @@
-import type { Change, Cursor } from '@starter/sync';
+import type { Change, Cursor } from '@konjir/sync';
 
 export interface LoggedChange {
   readonly change: Change;

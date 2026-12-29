@@ -1,5 +1,5 @@
 {
-  "name": "@starter/starter-core",
+  "name": "@konjir/starter-core",
   "version": "0.0.0",
   "private": true,
   "description": "The app's records and use cases.",
@@ -11,8 +11,8 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@starter/core": "workspace:*",
-    "@starter/sync": "workspace:*",
+    "@konjir/core": "workspace:*",
+    "@konjir/sync": "workspace:*",
     "zod": "4.6.7"
   },
   "nx": {

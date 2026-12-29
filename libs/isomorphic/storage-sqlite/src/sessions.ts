@@ -1,5 +1,5 @@
-import { PortError, type BlobStore, type Clock, type Databases, type Hasher, type IdGenerator, type SpaceSession, type SpaceSessions, type SqlDriver } from '@starter/core';
-import { refreshView, type AnyEntityDefinition, type Space } from '@starter/sync';
+import { PortError, type BlobStore, type Clock, type Databases, type Hasher, type IdGenerator, type SpaceSession, type SpaceSessions, type SqlDriver } from '@konjir/core';
+import { refreshView, type AnyEntityDefinition, type Space } from '@konjir/sync';
 import { foundationMigration } from './change-log.ts';
 import { getRecord, listRecords, type AnyTableDefinition, type TableDefinition } from './list.ts';
 import { migrate, type Migration } from './migrations.ts';

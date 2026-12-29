@@ -1,5 +1,5 @@
-import type { BlobStore, RemoteStore, SqlDriver } from '@starter/core';
-import { foundationMigration, getRecord, migrate, openSpace, type AnyTableDefinition, type Migration, type TableDefinition } from '@starter/storage-sqlite';
+import type { BlobStore, RemoteStore, SqlDriver } from '@konjir/core';
+import { foundationMigration, getRecord, migrate, openSpace, type AnyTableDefinition, type Migration, type TableDefinition } from '@konjir/storage-sqlite';
 import {
   backup,
   blobStatus,
@@ -31,7 +31,7 @@ import {
   type DeletePolicy,
   type Space,
   type SyncErrorCode,
-} from '@starter/sync';
+} from '@konjir/sync';
 import { mergePolicyContract } from './merge-policy.ts';
 import type { SqlDriverFactory } from './sql-driver.ts';
 import type { Factory, TestApi } from './test-api.ts';

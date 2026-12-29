@@ -1,4 +1,4 @@
-import type { StorageInfo } from '@starter/core';
+import type { StorageInfo } from '@konjir/core';
 
 /** A platform that keeps data only once asked, and agrees or refuses as the test says. */
 export function memoryStorageInfo(options: { grants?: boolean; usedBytes?: number | null; availableBytes?: number | null } = {}): StorageInfo {

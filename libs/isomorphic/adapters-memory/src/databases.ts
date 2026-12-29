@@ -1,4 +1,4 @@
-import { assertDatabaseName, PortError, type Databases } from '@starter/core';
+import { assertDatabaseName, PortError, type Databases } from '@konjir/core';
 import { openMemorySqlDriver } from './sql-driver.ts';
 
 /**

@@ -1,5 +1,5 @@
-import type { ChangeLog, SqlExecutor, SqlRow } from '@starter/core';
-import type { Change } from '@starter/sync';
+import type { ChangeLog, SqlExecutor, SqlRow } from '@konjir/core';
+import type { Change } from '@konjir/sync';
 import type { Migration } from './migrations.ts';
 
 /**

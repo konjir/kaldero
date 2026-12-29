@@ -1,4 +1,4 @@
-import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, PortError, type Condition, type ListQuery, type Page, type Scalar, type ScalarField, type SqlExecutor, type SqlRow, type SqlValue } from '@starter/core';
+import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, PortError, type Condition, type ListQuery, type Page, type Scalar, type ScalarField, type SqlExecutor, type SqlRow, type SqlValue } from '@konjir/core';
 
 /**
  * How an entity's records are laid out in their view table. The sync engine writes the table

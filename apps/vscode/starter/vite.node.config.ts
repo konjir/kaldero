@@ -1,4 +1,4 @@
-import { appInfo } from '@starter/starter-core/app-info';
+import { appInfo } from '@konjir/starter-core/app-info';
 import { readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import { extension, OPEN_COMMAND } from './src/extension-info.ts';

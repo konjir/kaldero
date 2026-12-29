@@ -1,4 +1,4 @@
-import { appInfo } from '@starter/starter-core/app-info';
+import { appInfo } from '@konjir/starter-core/app-info';
 import type { Configuration } from 'electron-builder';
 
 /** Makes an installable package for the operating system it runs on, unsigned. See the README before releasing one. */

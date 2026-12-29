@@ -1,5 +1,5 @@
 {
-  "name": "@starter/adapters-memory",
+  "name": "@konjir/adapters-memory",
   "version": "0.0.0",
   "private": true,
   "description": "In-memory adapters for every port: fakes for tests, and a real SQLite held in memory.",
@@ -10,10 +10,10 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@sqlite.org/sqlite-wasm": "3.55.0-build1",
-    "@starter/core": "workspace:*",
-    "@starter/storage-sqlite": "workspace:*",
-    "@starter/sync": "workspace:*"
+    "@konjir/core": "workspace:*",
+    "@konjir/storage-sqlite": "workspace:*",
+    "@konjir/sync": "workspace:*",
+    "@sqlite.org/sqlite-wasm": "3.55.0-build1"
   },
   "nx": {
     "tags": [
@@ -22,6 +22,6 @@
     ]
   },
   "devDependencies": {
-    "@starter/contracts": "workspace:*"
+    "@konjir/contracts": "workspace:*"
   }
 }

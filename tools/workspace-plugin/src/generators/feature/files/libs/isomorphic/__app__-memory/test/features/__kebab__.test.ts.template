@@ -11,15 +11,15 @@ describe('<%= plural.words %>', () => {
     const { api } = await startMemoryApp();
     const created = await api.<%= plural.camel %>.create(first);
     expect(created).toEqual({ ...first, id: created.id });
-    expect(await api.<%= plural.camel %>.get(created.id)).toEqual(created);
+    expect(await api.<%= plural.camel %>.get({ id: created.id })).toEqual(created);
     expect((await api.<%= plural.camel %>.list()).items).toEqual([created]);
 
-    const changed = await api.<%= plural.camel %>.update(created.id, second);
+    const changed = await api.<%= plural.camel %>.update({ ...second, id: created.id });
     expect(changed).toEqual({ ...second, id: created.id });
     expect((await api.<%= plural.camel %>.list()).items).toEqual([changed]);
 
-    await api.<%= plural.camel %>.remove(created.id);
-    expect(await api.<%= plural.camel %>.get(created.id)).toBe(null);
+    await api.<%= plural.camel %>.remove({ id: created.id });
+    expect(await api.<%= plural.camel %>.get({ id: created.id })).toBe(null);
     expect((await api.<%= plural.camel %>.list()).items).toEqual([]);
   });
 
@@ -34,8 +34,8 @@ describe('<%= plural.words %>', () => {
 
   it('refuses what is not a <%= words %>, and a change to one that is gone', async () => {
     const { api } = await startMemoryApp();
-    await expect(api.<%= plural.camel %>.create({} as never)).rejects.toThrow();
-    await expect(api.<%= plural.camel %>.update('gone', first)).rejects.toThrow('no longer there');
+    await expect(api.<%= plural.camel %>.create({} as never)).rejects.toMatchObject({ code: 'invalid-input' });
+    await expect(api.<%= plural.camel %>.update({ ...first, id: 'gone' })).rejects.toThrow('no longer there');
     expect((await api.<%= plural.camel %>.list()).items).toEqual([]);
   });
 

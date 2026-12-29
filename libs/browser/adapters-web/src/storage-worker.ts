@@ -2,8 +2,8 @@
 // and the blob files, because the fast, widely supported OPFS file API (synchronous access
 // handles) exists only in dedicated workers.
 import sqlite3InitModule, { type Database, type SAHPoolUtil, type Sqlite3Static } from '@sqlite.org/sqlite-wasm';
-import { assertBlobHash, createMutex, PortError, type PortErrorCode, type SqlRow, type SqlValue } from '@starter/core';
-import { sqliteErrorCode } from '@starter/storage-sqlite';
+import { assertBlobHash, createMutex, PortError, type PortErrorCode, type SqlRow, type SqlValue } from '@konjir/core';
+import { sqliteErrorCode } from '@konjir/storage-sqlite';
 import type { Reply, Request } from './protocol.ts';
 
 const POOL = 'sqlite-pool';

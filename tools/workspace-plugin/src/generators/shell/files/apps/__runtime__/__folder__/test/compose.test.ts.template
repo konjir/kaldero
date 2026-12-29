@@ -1,16 +1,17 @@
 import { memoryStorage } from '<%= scope %>/adapters-memory';
+import { deviceOwner } from '<%= scope %>/core';
 import { describe, expect, it } from 'bun:test';
-import { startApi, unwiredPorts } from '../src/compose.ts';
+import { startApp, unwiredPorts } from '../src/compose.ts';
 
 describe('the <%= words %> composition root', () => {
   it('starts the app on a device once every port is wired, and until then says which are missing', async () => {
     const missing = unwiredPorts();
     if (missing.length > 0) {
-      await expect(startApi(memoryStorage())).rejects.toThrow(`These ports are not wired yet: ${missing.join(', ')}.`);
+      await expect(startApp(memoryStorage())).rejects.toThrow(`These ports are not wired yet: ${missing.join(', ')}.`);
       return;
     }
-    const { api, close } = await startApi(memoryStorage());
-    expect((await api.storage.status()).writable).toBe(true);
+    const { handle, close } = await startApp(memoryStorage());
+    expect(await handle('storage.status', {}, deviceOwner)).toMatchObject({ ok: true, value: { writable: true } });
     await close();
   });
 });

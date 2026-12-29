@@ -12,15 +12,25 @@ export interface InitOptions {
 }
 
 /** What the template is called until this has run. After it, none of these may be left anywhere. */
-const PLACEHOLDER = { scope: '@starter', app: /\bstarter\b/g, word: /starter/i };
+const PLACEHOLDER = { scope: '@konjir', app: /\bstarter\b/g, word: /starter/i };
 
 const INFO = 'libs/isomorphic/starter-core/src/app/info.ts';
 
 /**
- * What only the template needs: this generator, and the proof that the template works. Once
- * the app is named it is an app, not a template, so they are removed.
+ * What only the template needs: this generator, the proof that the template works, and what
+ * publishes its packages. Once the app is named it is an app, not a template, and publishes
+ * nothing, so they are removed.
  */
-const TEMPLATE_ONLY = ['tools/workspace-plugin/src/generators/init', 'tools/workspace-plugin/scripts/verify-template.ts', '.github/workflows/verify-template.yml'];
+const TEMPLATE_ONLY = [
+  'tools/workspace-plugin/src/generators/init',
+  'tools/workspace-plugin/scripts/verify-template.ts',
+  'tools/workspace-plugin/scripts/pack.ts',
+  'tools/workspace-plugin/scripts/verify-packages.ts',
+  'tools/publish',
+  'docs/releasing.md',
+  '.github/workflows/verify-template.yml',
+  '.github/workflows/publish.yml',
+];
 
 const literal = (value: string): string => `'${value.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`;
 
@@ -73,8 +83,10 @@ export default function init(tree: Tree, options: InitOptions): () => void {
     delete json.generators['init'];
     return json;
   });
-  updateJson<{ scripts: Record<string, string> }>(tree, 'package.json', (json) => {
-    delete json.scripts['verify-template'];
+  updateJson<{ scripts: Record<string, string>; repository?: unknown }>(tree, 'package.json', (json) => {
+    for (const script of Object.keys(json.scripts)) if (script === 'verify-template' || script === 'verify-packages' || script === 'pack' || script.startsWith('release:')) delete json.scripts[script];
+    // Where the template's packages are published from. The app has a repository of its own.
+    delete json.repository;
     return json;
   });
 

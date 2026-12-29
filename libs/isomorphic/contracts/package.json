@@ -1,5 +1,5 @@
 {
-  "name": "@starter/contracts",
+  "name": "@konjir/contracts",
   "version": "0.0.0",
   "private": true,
   "description": "Behavior suites, one per port. Any adapter must pass its suite.",
@@ -10,9 +10,9 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@starter/core": "workspace:*",
-    "@starter/sync": "workspace:*",
-    "@starter/storage-sqlite": "workspace:*"
+    "@konjir/core": "workspace:*",
+    "@konjir/storage-sqlite": "workspace:*",
+    "@konjir/sync": "workspace:*"
   },
   "nx": {
     "tags": [

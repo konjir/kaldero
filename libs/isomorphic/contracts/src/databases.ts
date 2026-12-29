@@ -1,4 +1,4 @@
-import type { Databases } from '@starter/core';
+import type { Databases } from '@konjir/core';
 import { expectPortError, type Factory, type TestApi } from './test-api.ts';
 
 export function databasesContract(make: Factory<Databases>, { describe, it, expect }: TestApi): void {

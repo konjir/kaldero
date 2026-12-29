@@ -1,12 +1,12 @@
-import { appDataFolder, socketSharing } from '@starter/adapters-node';
-import { errorFacts, logEvent } from '@starter/core';
-import { createHandler, failed, share, type ClientApi, type Reply, type Started } from '@starter/starter-client-api';
-import { appInfo } from '@starter/starter-core/app-info';
+import { appDataFolder, socketSharing } from '@konjir/adapters-node';
+import { answer, share, type Serve, type Started } from '@konjir/client-api';
+import { deviceOwner, errorFacts, logEvent } from '@konjir/core';
+import { appInfo } from '@konjir/starter-core/app-info';
 import { join } from 'node:path';
 import * as vscode from 'vscode';
-import { isAsked, pack, unpack, type Answered, type Asked } from '../bridge.ts';
+import { HOST_SAVE_FILE, isPacked, pack, unpack } from '../bridge.ts';
 import { DATA_VARIABLE, OPEN_COMMAND, VIEW_TYPE } from '../extension-info.ts';
-import { startApi } from './compose.ts';
+import { startApp } from './compose.ts';
 import { answerAsHost } from './host.ts';
 import { pageFor } from './page.ts';
 
@@ -16,15 +16,15 @@ let panel: Promise<vscode.WebviewPanel> | undefined;
 let closing: Promise<void> = Promise.resolve();
 
 /**
- * The app's API for this window. The data is shared with every other copy of the app on this
+ * The app for this window. The data is shared with every other copy of the app on this
  * machine, whatever shell each is, and each window of VS Code is one: whichever started first
  * holds the data and serves the rest.
  */
-function startShared(context: vscode.ExtensionContext): Started<ClientApi> {
+function startShared(context: vscode.ExtensionContext): Started {
   // The folder every shell of the app uses. An extension that is being developed keeps its data apart from the installed one's.
   const folder = process.env[DATA_VARIABLE] ?? join(appDataFolder(context.extensionMode === vscode.ExtensionMode.Production ? appInfo.id : `${appInfo.id}-dev`), 'data');
-  const start = (): ReturnType<typeof startApi> =>
-    startApi(folder).catch((error: unknown) => {
+  const start = (): ReturnType<typeof startApp> =>
+    startApp(folder).catch((error: unknown) => {
       logEvent('storage.failed', errorFacts(error));
       throw error;
     });
@@ -34,25 +34,19 @@ function startShared(context: vscode.ExtensionContext): Started<ClientApi> {
 /** Shows the app in a panel, and answers what its page asks until the panel is closed. */
 async function open(context: vscode.ExtensionContext): Promise<vscode.WebviewPanel> {
   await closing;
-  const { api, close } = startShared(context);
-  const handle = createHandler(api);
+  const { handle, close } = startShared(context);
 
   const files = vscode.Uri.joinPath(context.extensionUri, 'webview');
   // Hidden behind another tab, the page stays as it was left. Without this VS Code would unload it there, and start it again at its first screen.
   const shown = vscode.window.createWebviewPanel(VIEW_TYPE, appInfo.name, vscode.ViewColumn.Active, { enableScripts: true, localResourceRoots: [files], retainContextWhenHidden: true });
 
-  // What arrives here is untrusted. The handler runs known methods only, and only with arguments that match their schemas.
-  const answer = async (asked: Asked): Promise<Reply> => {
-    const value = unpack(asked);
-    if (asked.to === 'host') return { ok: true, value: await answerAsHost(value) };
-    const { method, args } = (typeof value === 'object' && value !== null ? value : {}) as { method?: unknown; args?: unknown };
-    return handle(method, args);
-  };
-  shown.webview.onDidReceiveMessage((message: unknown) => {
-    if (!isAsked(message)) return;
-    void answer(message)
-      .catch(failed)
-      .then((reply) => shown.webview.postMessage({ id: message.id, ...pack(reply) } satisfies Answered));
+  // What arrives here is untrusted: a JSON-RPC request. The handler runs known methods only, and
+  // only with input that matches their schemas. The page is the app's own, shown to the person
+  // whose device this is. What it asks of its host, the editor answers itself.
+  const serve: Serve = async (method, input) => (method === HOST_SAVE_FILE ? { ok: true, value: await answerAsHost(input) } : handle(method, input, deviceOwner));
+  shown.webview.onDidReceiveMessage((posted: unknown) => {
+    if (!isPacked(posted)) return;
+    void answer(unpack(posted), serve).then((response) => (response === undefined ? undefined : shown.webview.postMessage(pack(response))));
   });
   shown.onDidDispose(() => {
     panel = undefined;

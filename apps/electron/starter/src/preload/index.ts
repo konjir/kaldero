@@ -3,6 +3,6 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import { API_CHANNEL, type Bridge } from '../bridge.ts';
 
-const bridge: Bridge = { call: (method, args) => ipcRenderer.invoke(API_CHANNEL, method, args) };
+const bridge: Bridge = { call: (message) => ipcRenderer.invoke(API_CHANNEL, message) };
 
 contextBridge.exposeInMainWorld('bridge', bridge);

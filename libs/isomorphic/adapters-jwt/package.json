@@ -1,0 +1,25 @@
+{
+  "name": "@konjir/adapters-jwt",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Sign-in by JSON Web Token: checks a token against its issuer's published keys. Web-standard, so it runs anywhere.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@konjir/core": "workspace:*",
+    "jose": "6.3.1"
+  },
+  "devDependencies": {
+    "@konjir/contracts": "workspace:*"
+  },
+  "nx": {
+    "tags": [
+      "layer:adapter",
+      "scope:shared"
+    ]
+  }
+}

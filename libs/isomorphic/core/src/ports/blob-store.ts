@@ -1,4 +1,4 @@
-import type { ImmutableStore } from '@starter/sync';
+import type { ImmutableStore } from '@konjir/sync';
 import { PortError } from './errors.ts';
 
 /** The SHA-256 of a blob's contents, as 64 lowercase hex characters. It is the blob's name. */

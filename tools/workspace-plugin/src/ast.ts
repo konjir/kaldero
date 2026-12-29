@@ -2,7 +2,6 @@ import {
   isArrayLiteralExpression,
   isAsExpression,
   isCallExpression,
-  isFunctionDeclaration,
   isIdentifier,
   isImportDeclaration,
   isInterfaceDeclaration,
@@ -10,7 +9,6 @@ import {
   isParenthesizedExpression,
   isPropertyAssignment,
   isPropertySignatureDeclaration,
-  isReturnStatement,
   isSatisfiesExpression,
   isVariableStatement,
   type ArrayLiteralExpression,
@@ -43,8 +41,6 @@ export interface Source {
   array(variable: string): ArrayLiteralExpression;
   /** The object that a top-level `const` is set to, or that is the first argument of the call it is set to. */
   object(variable: string): ObjectLiteralExpression;
-  /** The object that a top-level function returns. */
-  returnedObject(functionName: string): ObjectLiteralExpression;
   /** The value of one property of an object. */
   property(object: ObjectLiteralExpression, name: string): Expression;
   /** The names of an object's properties. */
@@ -155,13 +151,6 @@ function sourceOf(path: string, text: string, file: SourceFile, changes: Change[
       if (isObjectLiteralExpression(value)) return value;
       const argument = isCallExpression(value) ? value.arguments[0] : undefined;
       return argument !== undefined && isObjectLiteralExpression(argument) ? argument : fail(`"${variable}" is not set to an object, nor to a call that takes one.`);
-    },
-
-    returnedObject(functionName) {
-      const declaration = file.statements.filter(isFunctionDeclaration).find((candidate) => candidate.name !== undefined && textOf(candidate.name) === functionName);
-      const returned = declaration?.body?.statements.filter(isReturnStatement).at(-1)?.expression;
-      const value = returned === undefined ? undefined : unwrap(returned);
-      return value !== undefined && isObjectLiteralExpression(value) ? value : fail(`There is no top-level function "${functionName}" that returns an object here.`);
     },
 
     property(object, name) {

@@ -1,5 +1,7 @@
 # Starter
 
+The aim of this project is one architecture for many products, so that two repositories built on it differ only in their business logic. Everything else is shared and written once: where data is kept, how it syncs, how a call crosses a process or a network, the UI shell, the generators, and the lint rules that hold the structure in place. The same logic should run wherever a product needs it (a browser, a desktop app, an editor, a command line, an MCP server, an HTTP server), and each of those should be a few lines that choose parts, so a part can be swapped without touching the logic. The scope is wider than local-first apps: an app that starts on one device should be able to grow a server beside it without changing shape, and a large server should come out as modular and consistent as a small app. The shared parts are meant to become published packages that every product depends on, not code copied into each. What is built so far is the local-first half, described below, an MCP server that gives an agent the app's methods as tools, and the start of the server: the app's server modules over HTTP, with sign-in, and a place there for each person's devices to sync through. The shared libraries are packed as `@konjir/*` packages, released together with provenance (`docs/releasing.md`). Records kept on the server, and a generator that makes an app's own repository on the published packages, are planned.
+
 A template for local-first apps in TypeScript. Clone it, name it, and you have an app that works offline, keeps each device's data in SQLite, syncs devices through plain files with no server, and runs in the browser, on the desktop, in VS Code and from the command line.
 
 It has structure and no product: no sample domain to delete. Features come from a generator.
@@ -9,9 +11,11 @@ It has structure and no product: no sample domain to delete. Features come from 
 - **A core that doesn't know where it runs.** Domain logic in plain TypeScript, behind ports. A contract suite per port says what any adapter must do.
 - **Storage.** SQLite everywhere: WebAssembly on OPFS in browsers, `node:sqlite` in Electron and Node. Migrations, an append-only change log, and views rebuilt from it.
 - **Sync.** A generic engine that replicates immutable files and merges changes. No entity names, no provider names, six tested variation points, an encryption codec.
-- **Four shells, each a few lines.** A static web app that works offline from any file host, an Electron app and a VS Code extension with the same UI, and a command line that has a command for every method of the app's API. A shell chooses where the data is kept, how copies of the app share it and what people use, and the rest is shared code.
+- **Four shells on the device, each a few lines.** A static web app that works offline from any file host, an Electron app and a VS Code extension with the same UI, and a command line that has a command for every method of the app's API. A shell chooses where the data is kept, how copies of the app share it and what people use, and the rest is shared code.
+- **Tools for agents.** An MCP server with a tool for every method, made from the method's own description and input schema: over standard input and output on the person's machine, and over HTTP on the server.
+- **A server, when the app needs one.** The same kind of modules over HTTP, at one address that takes JSON-RPC, with sign-in by token on every call. A method added to a module is served with no route written.
 - **One device per machine.** The desktop app, the extension and the command line keep the same data. Whichever starts first holds it and serves the others.
-- **Folders by runtime.** `libs/isomorphic`, `libs/browser` and `libs/server` say where a library can run; `apps/browser`, `apps/electron`, `apps/vscode` and `apps/cli` hold the apps. Each folder carries the compiler settings and lint rules for what is in it. The app's own code is in five libraries named after it, one per layer; everything else is shared, so a second app can sit beside the first.
+- **Folders by runtime.** `libs/isomorphic`, `libs/browser` and `libs/server` say where a library can run; `apps/browser`, `apps/electron`, `apps/vscode`, `apps/cli`, `apps/mcp` and `apps/server` hold the apps. Each folder carries the compiler settings and lint rules for what is in it. The app's own code is in five libraries named after it, one per layer; everything else is shared, so a second app can sit beside the first.
 - **Generators** for features, schema changes, ports, adapters and shells. Their output passes every check before you touch it.
 - **Instructions for coding agents**, and lint rules that hold the architecture in place when the instructions are ignored.
 
@@ -24,7 +28,7 @@ You need [Bun](https://bun.sh) 1.5 or later, [Node.js](https://nodejs.org) 24.15
 ```sh
 git clone <this repository> my-app && cd my-app
 bun install
-bunx nx g @starter/workspace-plugin:init --name="Field Notes" --scope=fieldnotes --appId=com.example.fieldnotes
+bunx nx g @konjir/workspace-plugin:init --name="Field Notes" --scope=fieldnotes --appId=com.example.fieldnotes
 ```
 
 | Option | What it sets | Example |
@@ -61,6 +65,7 @@ bun run check
 - `docs/sync.md`: how the engine works, what an app passes in, and what is not built yet
 - `docs/generators.md`: each generator, its options, and what it makes and changes
 - `docs/adding-a-shell.md`: notes on Electrobun and Capacitor
+- `docs/releasing.md`: how the packages are built, published together and verified
 
 ## Working on the template itself
 

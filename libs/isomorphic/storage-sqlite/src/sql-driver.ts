@@ -1,4 +1,4 @@
-import { createMutex, PortError, type PortErrorCode, type SqlDriver, type SqlExecutor, type SqlRow, type SqlValue } from '@starter/core';
+import { createMutex, PortError, type PortErrorCode, type SqlDriver, type SqlExecutor, type SqlRow, type SqlValue } from '@konjir/core';
 
 type MaybePromise<T> = T | Promise<T>;
 

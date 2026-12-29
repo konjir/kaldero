@@ -1,4 +1,4 @@
-import type { BlobStore } from '@starter/core';
+import type { BlobStore } from '@konjir/core';
 import { bytes, collect, expectPortError, plain, type Factory, type TestApi } from './test-api.ts';
 
 const hash = (character: string): string => character.repeat(64);

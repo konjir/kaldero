@@ -1,4 +1,4 @@
-import { blobStoreContract, databasesContract, remoteStoreContract, sharingContract, sqlDriverContract, sqliteDeviceContract, storageContract, storageInfoContract, syncContract } from '@starter/contracts';
+import { blobStoreContract, databasesContract, remoteStoreContract, sharingContract, sqlDriverContract, sqliteDeviceContract, storageContract, storageInfoContract, syncContract } from '@konjir/contracts';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

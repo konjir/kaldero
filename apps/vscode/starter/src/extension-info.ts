@@ -1,4 +1,4 @@
-import { appInfo } from '@starter/starter-core/app-info';
+import { appInfo } from '@konjir/starter-core/app-info';
 
 const parts = appInfo.id.split('.');
 

@@ -1,6 +1,6 @@
-import { PortError, storageApi, type Databases, type Device, type StorageApi } from '@starter/core';
-import { foundationSchema, keepCopyIn, openDevice, type DeviceStorage } from '@starter/storage-sqlite';
-import { exportedSpace, formatHlc, SyncError, type Change } from '@starter/sync';
+import { deviceOwner, PortError, storage as storageModule, type Databases, type Device, type StorageApi } from '@konjir/core';
+import { foundationSchema, keepCopyIn, openDevice, type DeviceStorage } from '@konjir/storage-sqlite';
+import { exportedSpace, formatHlc, SyncError, type Change } from '@konjir/sync';
 import type { Factory, TestApi } from './test-api.ts';
 
 /** Starts a device on the data it was started on before. A test starts it, closes it and starts it again. */
@@ -24,10 +24,18 @@ async function sha256(bytes: Uint8Array): Promise<string> {
   return Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
-/** Starts a device and builds the storage use cases on it, as an app's API does. */
+/** Starts a device and runs the storage use cases on it, as an app does for the person whose device it is. */
 async function run({ start }: Home): Promise<Running> {
   const device = await start();
-  return { device, storage: storageApi(device) };
+  return {
+    device,
+    storage: {
+      status: () => storageModule.status.run(device, {}, deviceOwner),
+      persist: () => storageModule.persist.run(device, {}, deviceOwner),
+      exportData: () => storageModule.exportData.run(device, {}, deviceOwner),
+      importData: (input) => storageModule.importData.run(device, input, deviceOwner),
+    },
+  };
 }
 
 /** Puts something in the current space's log. No entity is known here, so this is a change the app can only keep. */
@@ -87,7 +95,7 @@ function behaviors(make: Factory<Home>, { it, expect }: TestApi): void {
     const { spaceId } = await running.storage.status();
     const file = await running.storage.exportData();
     expect(exportedSpace(file)).toBe(spaceId);
-    expect(await running.storage.importData(file)).toEqual({ changes: 0, blobs: 0, held: 0, switchedSpace: false });
+    expect(await running.storage.importData({ file })).toEqual({ changes: 0, blobs: 0, held: 0, switchedSpace: false });
     expect((await running.storage.status()).spaceId).toBe(spaceId);
     await running.device.close();
   });
@@ -102,7 +110,7 @@ function behaviors(make: Factory<Home>, { it, expect }: TestApi): void {
     const home = await make();
     const running = await run(home);
     const before = await running.storage.status();
-    expect(await running.storage.importData(file)).toEqual({ changes: 1, blobs: 0, held: 0, switchedSpace: true });
+    expect(await running.storage.importData({ file })).toEqual({ changes: 1, blobs: 0, held: 0, switchedSpace: true });
     const after = await running.storage.status();
     expect(after.spaceId).toBe(exported.spaceId);
     expect(after.deviceId === exported.deviceId).toBe(false);
@@ -116,7 +124,7 @@ function behaviors(make: Factory<Home>, { it, expect }: TestApi): void {
     const { spaceId, deviceId, writable } = await restarted.storage.status();
     expect({ spaceId, deviceId, writable }).toEqual({ spaceId: after.spaceId, deviceId: after.deviceId, writable: after.writable });
     // The same file again has nothing new.
-    expect(await restarted.storage.importData(file)).toEqual({ changes: 0, blobs: 0, held: 0, switchedSpace: false });
+    expect(await restarted.storage.importData({ file })).toEqual({ changes: 0, blobs: 0, held: 0, switchedSpace: false });
     await restarted.device.close();
   });
 
@@ -131,7 +139,7 @@ function behaviors(make: Factory<Home>, { it, expect }: TestApi): void {
     const before = await running.storage.status();
     const names = await home.databases?.names();
     for (const bad of [file.subarray(0, file.byteLength - 5), new TextEncoder().encode('not an export file'), new Uint8Array()]) {
-      const thrown = await failure(() => running.storage.importData(bad));
+      const thrown = await failure(() => running.storage.importData({ file: bad }));
       expect(thrown instanceof SyncError).toBe(true);
       expect((thrown as SyncError).code).toBe('unsupported-format');
     }
@@ -179,7 +187,7 @@ export function sqliteDeviceContract(make: Factory<DeviceStorage>, runner: TestA
       const running = await run(home);
       await addData(running);
       const mine = await running.storage.status();
-      const result = await running.storage.importData(file);
+      const result = await running.storage.importData({ file });
       expect(result.switchedSpace).toBe(true);
       expect(await home.databases.names()).toEqual(['app', `space-${mine.spaceId}`, `space-${exportedSpace(file)}`].toSorted());
       await running.device.close();

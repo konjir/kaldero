@@ -1,5 +1,5 @@
 {
-  "name": "@starter/workspace-plugin",
+  "name": "@konjir/workspace-plugin",
   "version": "0.0.0",
   "private": true,
   "description": "The local Nx plugin: inferred tasks and generators. Loaded from its path in nx.json; never published.",

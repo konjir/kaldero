@@ -1,5 +1,5 @@
-import { PortError, type SqlDriver } from '@starter/core';
-import { foundationMigration, migrate, MigrationError, sqliteChangeLog, type Migration } from '@starter/storage-sqlite';
+import { PortError, type SqlDriver } from '@konjir/core';
+import { foundationMigration, migrate, MigrationError, sqliteChangeLog, type Migration } from '@konjir/storage-sqlite';
 import { changeLogContract } from './change-log.ts';
 import { listQueryContract } from './list-query.ts';
 import type { SqlDriverFactory } from './sql-driver.ts';

@@ -1,0 +1,26 @@
+{
+  "name": "@konjir/http",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Every method of an app's modules over HTTP: one address that takes JSON-RPC, with sign-in on each call.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@konjir/client-api": "workspace:*",
+    "@konjir/core": "workspace:*",
+    "hono": "4.13.28"
+  },
+  "devDependencies": {
+    "zod": "4.6.7"
+  },
+  "nx": {
+    "tags": [
+      "layer:ui",
+      "scope:shared"
+    ]
+  }
+}

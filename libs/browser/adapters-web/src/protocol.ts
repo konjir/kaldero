@@ -1,4 +1,4 @@
-import type { PortErrorCode, SqlValue } from '@starter/core';
+import type { PortErrorCode, SqlValue } from '@konjir/core';
 
 /** What the page asks the storage worker to do. `db` is the handle that `sql.open` returned. */
 export type Request =

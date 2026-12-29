@@ -1,4 +1,4 @@
-import { assertBlobHash, type BlobStore } from '@starter/core';
+import { assertBlobHash, type BlobStore } from '@konjir/core';
 import { stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createIfAbsent, listFiles, readIfPresent, removeIfPresent } from './files.ts';

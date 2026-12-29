@@ -1,0 +1,32 @@
+{
+  "name": "@konjir/starter-server",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Server composition root: the app's server modules over HTTP.",
+  "license": "MIT",
+  "type": "module",
+  "devDependencies": {
+    "@hono/node-server": "2.2.0",
+    "@konjir/adapters-jwt": "workspace:*",
+    "@konjir/adapters-node": "workspace:*",
+    "@konjir/adapters-standard": "workspace:*",
+    "@konjir/client-api": "workspace:*",
+    "@konjir/contracts": "workspace:*",
+    "@konjir/core": "workspace:*",
+    "@konjir/http": "workspace:*",
+    "@konjir/mcp": "workspace:*",
+    "@konjir/starter-core": "workspace:*",
+    "@modelcontextprotocol/client": "2.6.0",
+    "@types/node": "24.19.5",
+    "jose": "6.3.1",
+    "vite": "8.4.6",
+    "vitest": "5.1.2",
+    "zod": "4.6.7"
+  },
+  "nx": {
+    "tags": [
+      "layer:app",
+      "scope:starter"
+    ]
+  }
+}

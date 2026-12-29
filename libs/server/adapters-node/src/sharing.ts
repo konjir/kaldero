@@ -1,4 +1,4 @@
-import { createPending, fromWire, PortError, toWire, type Answer, type Sharing } from '@starter/core';
+import { createPending, fromWire, PortError, toWire, type Answer, type Sharing } from '@konjir/core';
 import { randomUUID } from 'node:crypto';
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { connect, createServer, type Server, type Socket } from 'node:net';

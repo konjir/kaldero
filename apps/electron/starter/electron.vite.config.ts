@@ -1,5 +1,5 @@
-import { appInfo } from '@starter/starter-core/app-info';
-import { uiPreset } from '@starter/ui/vite';
+import { appInfo } from '@konjir/starter-core/app-info';
+import { uiPreset } from '@konjir/ui/vite';
 import { defineConfig } from 'electron-vite';
 
 const ui = uiPreset({ title: appInfo.name });

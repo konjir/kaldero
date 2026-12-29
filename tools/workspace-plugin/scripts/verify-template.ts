@@ -15,7 +15,7 @@ const keep = process.argv.includes('--keep');
 
 /** What the copy is named. Made up, and nothing like the template's own name. */
 const APP = { name: 'Field Notes', scope: 'fieldnotes', appId: 'org.example.fieldnotes' };
-/** The app's folder in each of apps/browser, apps/electron, apps/cli and apps/vscode: init takes it from the end of the app ID. */
+/** The app's folder in each of apps/browser, apps/electron, apps/cli, apps/vscode, apps/mcp and apps/server: init takes it from the end of the app ID. */
 const APP_FOLDER = 'fieldnotes';
 const scope = `@${APP.scope}`;
 const plugin = `${scope}/workspace-plugin`;
@@ -136,7 +136,9 @@ test('a widget made in the editor is still there when the editor is closed and o
 const syncTest = `import { expect, test } from '@playwright/test';
 import { folderRemoteStore, nodeStorage } from '${scope}/adapters-node';
 import { startDevice } from '${scope}/adapters-standard';
-import { createApi } from '${scope}/${APP_FOLDER}-core';
+import { compose, createClient } from '${scope}/client-api';
+import { deviceOwner } from '${scope}/core';
+import { deviceModules, type Api } from '${scope}/${APP_FOLDER}-core';
 import { schema } from '${scope}/${APP_FOLDER}-storage';
 import { sync } from '${scope}/sync';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -145,7 +147,8 @@ import { join } from 'node:path';
 
 async function device(folder: string) {
   const started = await startDevice(schema, nodeStorage(folder));
-  return { sessions: started.sessions, close: () => started.close(), api: createApi(started) };
+  const handle = compose(deviceModules, started);
+  return { sessions: started.sessions, close: () => started.close(), api: createClient<Api>((method, input) => handle(method, input, deviceOwner)) };
 }
 
 test('widgets sync between two devices through a folder', async () => {
@@ -164,8 +167,8 @@ test('widgets sync between two devices through a folder', async () => {
     expect((await phone.api.widgets.list()).items).toEqual([made]);
 
     // Each device then changes a different field of the same widget, and the phone adds one.
-    await phone.api.widgets.update(made.id, { ...made, done: true });
-    await laptop.api.widgets.update(made.id, { ...made, count: 5 });
+    await phone.api.widgets.update({ ...made, done: true });
+    await laptop.api.widgets.update({ ...made, count: 5 });
     const added = await phone.api.widgets.create({ title: 'Made on the phone', count: 2, done: false });
     await sync(phone.sessions.current().space, remote);
     await sync(laptop.sessions.current().space, remote);
@@ -177,7 +180,7 @@ test('widgets sync between two devices through a folder', async () => {
     expect((await phone.api.widgets.list(byTitle)).items).toEqual([merged, added]);
 
     // A delete travels too.
-    await laptop.api.widgets.remove(added.id);
+    await laptop.api.widgets.remove({ id: added.id });
     await sync(laptop.sessions.current().space, remote);
     await sync(phone.sessions.current().space, remote);
     expect((await phone.api.widgets.list()).items).toEqual([merged]);
@@ -190,7 +193,7 @@ test('widgets sync between two devices through a folder', async () => {
 `;
 
 // Nothing was written to give widgets commands either: the command line has one for every
-// method of the client API.
+// method of every module, with a flag for each field.
 const cliTest = `import { execFile } from 'node:child_process';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -206,10 +209,10 @@ it('a widget made by one run of the command is still there in the next', async (
   const root = await mkdtemp(join(tmpdir(), 'cli-widgets-'));
   const run = async (...argv: string[]): Promise<unknown> => JSON.parse((await promisify(execFile)(process.execPath, [built, ...argv], { env: { ...process.env, [DATA_VARIABLE]: join(root, 'data') } })).stdout);
   try {
-    const made = await run('widgets', 'create', JSON.stringify({ title: '${widget.title}', count: ${widget.count}, done: false }));
+    const made = await run('widgets', 'create', '--title', '${widget.title}', '--count', '${widget.count}', '--done', 'false');
     expect(made).toMatchObject({ title: '${widget.title}', count: ${widget.count}, done: false });
     expect(await run('widgets', 'list')).toMatchObject({ items: [made] });
-    expect(await run('widgets', 'get', (made as { id: string }).id)).toEqual(made);
+    expect(await run('widgets', 'get', '--id', (made as { id: string }).id)).toEqual(made);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
@@ -236,7 +239,7 @@ function verify(): void {
   run('bun', ['install', '--frozen-lockfile']);
 
   say('Name the app with init');
-  run('bun', ['x', 'nx', 'g', '@starter/workspace-plugin:init', `--name=${APP.name}`, `--scope=${APP.scope}`, `--appId=${APP.appId}`, '--no-interactive']);
+  run('bun', ['x', 'nx', 'g', '@konjir/workspace-plugin:init', `--name=${APP.name}`, `--scope=${APP.scope}`, `--appId=${APP.appId}`, '--no-interactive']);
   const leftOver = filesOf(copy).flatMap((path) => {
     const bytes = readFileSync(join(copy, path));
     if (bytes.includes(0)) return [];
@@ -244,7 +247,7 @@ function verify(): void {
   });
   if (leftOver.length > 0) console.log(leftOver.join('\n'));
   expect(leftOver.length === 0, 'Nothing of the template’s own name is left after init');
-  const appFolders = [`apps/browser/${APP_FOLDER}`, `apps/electron/${APP_FOLDER}`, `apps/cli/${APP_FOLDER}`, `apps/vscode/${APP_FOLDER}`, ...['core', 'storage', 'client-api', 'memory'].map((layer) => `libs/isomorphic/${APP_FOLDER}-${layer}`), `libs/browser/${APP_FOLDER}-ui`];
+  const appFolders = [`apps/browser/${APP_FOLDER}`, `apps/electron/${APP_FOLDER}`, `apps/cli/${APP_FOLDER}`, `apps/vscode/${APP_FOLDER}`, `apps/mcp/${APP_FOLDER}`, `apps/server/${APP_FOLDER}`, ...['core', 'storage', 'memory'].map((layer) => `libs/isomorphic/${APP_FOLDER}-${layer}`), `libs/browser/${APP_FOLDER}-ui`];
   expect(appFolders.every((folder) => existsSync(join(copy, folder, 'package.json'))), `The app's folders carry its name: ${appFolders.join(', ')}`);
   const oldFolders = appFolders.map((folder) => folder.replace(APP_FOLDER, 'starter')).filter((folder) => existsSync(join(copy, folder)));
   expect(oldFolders.length === 0, `Nothing is left in the folders they had before${oldFolders.length === 0 ? '' : `: ${oldFolders.join(', ')}`}`);
@@ -255,12 +258,13 @@ function verify(): void {
   for (const [generator, ...args] of [
     ['port', '--name=key-store'],
     ['feature', '--name=widget'],
+    ['module', '--name=price-list'],
     ['shell', '--name=kiosk'],
     ['adapter', '--port=blob-store', '--name=cloud'],
   ] as const) {
     generate(generator, ...args, '--dry-run');
   }
-  expect(changes() === named, 'After four dry runs, no file has changed');
+  expect(changes() === named, 'After five dry runs, no file has changed');
 
   say('Run every generator');
   generate('port', '--name=key-store');
@@ -273,6 +277,7 @@ function verify(): void {
   generate('adapter', '--port=storage-info', '--name=webview', '--runtime=browser');
   generate('feature', '--name=widget', '--fields=title:string,count:number,done:boolean');
   generate('feature', '--name=category', '--plural=categories');
+  generate('module', '--name=price-list');
   generate('migration', '--entity=widget', '--name=add-priority');
   generate('shell', '--name=kiosk');
   generate('shell', '--name=worker', '--runtime=server');
@@ -284,6 +289,8 @@ function verify(): void {
   for (const [generator, ...args] of [
     ['port', '--name=key-store'],
     ['feature', '--name=widget'],
+    ['module', '--name=price-list'],
+    ['module', '--name=widgets'],
     ['shell', '--name=kiosk'],
     ['adapter', '--port=blob-store', '--name=cloud'],
     ['adapter', '--port=sql-driver', '--name=cloud'],

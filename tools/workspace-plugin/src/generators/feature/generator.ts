@@ -42,11 +42,11 @@ export default function feature(tree: Tree, options: FeatureOptions): void {
   // Everything a feature touches is in the app's own libraries: one per layer.
   const coreLib = `libs/isomorphic/${app}-core/src`;
   const SCHEMA = `libs/isomorphic/${app}-storage/src/schema.ts`;
-  const API = `${coreLib}/app/api.ts`;
+  const MODULES = `${coreLib}/app/modules.ts`;
   const fields = fieldsOf(options.fields ?? 'title:string').map((field) => ({ ...field, ...TYPES[field.type] }));
 
-  const taken = readFromFile(tree, API, (source) => source.propertyNames(source.returnedObject('createApi')));
-  if (taken.includes(plural.camel)) throw new Error(`The API already has a group called "${plural.camel}". Nothing was changed.`);
+  const taken = readFromFile(tree, MODULES, (source) => source.propertyNames(source.object('deviceModules')));
+  if (taken.includes(plural.camel)) throw new Error(`The app already has a module called "${plural.camel}". Nothing was changed.`);
   mustBeNew(tree, `${coreLib}/features/${name.kebab}/${name.kebab}.ts`);
 
   // The table's migration is the next one in the database's history.
@@ -61,26 +61,16 @@ export default function feature(tree: Tree, options: FeatureOptions): void {
     source.addImport(`import { ${name.camel}Definition } from '.${core}/${name.kebab}.ts';`);
     source.add(source.array('definitions'), `${name.camel}Definition`);
   });
-  editFile(tree, API, (source) => {
-    source.addImport(`import { ${plural.camel}Api } from '.${core}/${name.kebab}-api.ts';`);
-    source.add(source.returnedObject('createApi'), `${plural.camel}: ${plural.camel}Api(ports)`);
+  // The one place a feature's methods are listed. Every host is made from it: the UI's client, the commands, the check on each call.
+  editFile(tree, MODULES, (source) => {
+    source.addImport(`import { ${plural.camel} } from '.${core}/${name.kebab}-module.ts';`);
+    source.add(source.object('deviceModules'), plural.camel);
   });
   editFile(tree, SCHEMA, (source) => {
     source.addImport(`import { ${migration.constant} } from './migrations/${migration.file}.ts';`);
     source.addImport(`import { ${name.camel}Table } from './tables/${name.kebab}.ts';`);
     source.add(source.array('migrations'), migration.constant);
     source.add(source.array('tables'), `${name.camel}Table`);
-  });
-  editFile(tree, `libs/isomorphic/${app}-client-api/src/methods.ts`, (source) => {
-    source.addImport(`import { listArguments } from '${scope}/client-api';`);
-    source.addImport(`import { ${name.camel}Input, type ${name.pascal} } from '${scope}/${app}-core';`);
-    source.addImport("import { z } from 'zod';");
-    const methods = source.object('methods');
-    source.add(methods, `'${plural.camel}.list': listArguments<${name.pascal}>()`);
-    source.add(methods, `'${plural.camel}.get': z.tuple([z.string()])`);
-    source.add(methods, `'${plural.camel}.create': z.tuple([${name.camel}Input])`);
-    source.add(methods, `'${plural.camel}.update': z.tuple([z.string(), ${name.camel}Input])`);
-    source.add(methods, `'${plural.camel}.remove': z.tuple([z.string()])`);
   });
   editFile(tree, `libs/browser/${app}-ui/src/lib/routes.ts`, (source) => {
     source.addImport("import ListIcon from '@lucide/svelte/icons/list';");

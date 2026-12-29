@@ -1,4 +1,4 @@
-import { assertRemotePath, assertRemotePrefix, type RemoteStore } from '@starter/core';
+import { assertRemotePath, assertRemotePrefix, type RemoteStore } from '@konjir/core';
 
 /** A remote that is a Map. Two simulated devices that share one instance can sync through it. */
 export function memoryRemoteStore(): RemoteStore {

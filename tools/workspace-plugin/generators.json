@@ -20,7 +20,12 @@
     "feature": {
       "factory": "./src/generators/feature/generator.ts",
       "schema": "./src/generators/feature/schema.json",
-      "description": "An entity with its sync definition, use cases, table, migration, client-api methods and a basic screen, all wired up."
+      "description": "An entity with its sync definition, its module of methods, table, migration and a basic screen, all wired up."
+    },
+    "module": {
+      "factory": "./src/generators/module/generator.ts",
+      "schema": "./src/generators/module/schema.json",
+      "description": "A module of methods that keeps no record of its own, listed in the app and tested."
     },
     "migration": {
       "factory": "./src/generators/migration/generator.ts",

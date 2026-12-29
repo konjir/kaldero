@@ -1,4 +1,4 @@
-import { PortError, type PortErrorCode } from '@starter/core';
+import { PortError, type PortErrorCode } from '@konjir/core';
 
 export interface Expectation {
   toBe(expected: unknown): void;

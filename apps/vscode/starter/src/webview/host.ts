@@ -1,4 +1,4 @@
-import type { Host } from '@starter/ui';
+import type { Host } from '@konjir/ui';
 import type { SaveFile } from '../bridge.ts';
 
 /**

@@ -10,7 +10,7 @@ Code that touches the outside world lives in an adapter, behind a port that `cor
 1. Is there already a port for it? Look in `libs/isomorphic/core/src/ports`. If not, make one:
 
    ```sh
-   bunx nx g @starter/workspace-plugin:port --name=key-store
+   bunx nx g @konjir/workspace-plugin:port --name=key-store
    ```
 
    This makes the interface, its contract suite and a memory adapter. Replace the placeholder operation with the real ones in all three, in this order: interface, contract, memory adapter. Write the contract as the behavior every adapter must have, not what one platform happens to do.
@@ -18,7 +18,7 @@ Code that touches the outside world lives in an adapter, behind a port that `cor
 2. Make the adapter. `--runtime` is `isomorphic` (web-standard APIs only), `browser` or `server` (Node, which is also Electron's main process). It decides the folder under `libs/` the package goes in:
 
    ```sh
-   bunx nx g @starter/workspace-plugin:adapter --port=key-store --name=keychain --runtime=server
+   bunx nx g @konjir/workspace-plugin:adapter --port=key-store --name=keychain --runtime=server
    ```
 
    It starts as a copy of the memory adapter, already running the contract suite, in `libs/<runtime>/adapters-<name>`. `docs/generators.md` lists every option of both generators.
@@ -27,7 +27,7 @@ Code that touches the outside world lives in an adapter, behind a port that `cor
 
 4. Replace the adapter's body with the real implementation. Read the installed type definitions of any library or platform API first. An adapter may import `core`, `sync`, `storage-sqlite` and `contracts`, and never another adapter.
 
-5. Wire it up in each shell that should use it: `apps/*/*/src/compose.ts` (Electron: `apps/electron/starter/src/main/compose.ts`), beside the device it starts: `createApi({ ...device, keyStore })`. If `core` needs it, add it to `AppPorts` in `libs/isomorphic/starter-core/src/app/ports.ts`; every shell then fails typecheck until it supplies one.
+5. Wire it up in each shell that should use it: `apps/*/*/src/compose.ts` (Electron: `apps/electron/starter/src/main/compose.ts`), beside the device it starts: `compose(deviceModules, { ...device, keyStore })`. A method asks for it by naming it in the type of its first parameter, `({ keyStore }: Pick<AppPorts, 'keyStore'>, input)`, after it is added to `AppPorts` in `libs/isomorphic/starter-core/src/app/ports.ts`; every shell then fails typecheck until it supplies one.
 
 6. Run `bun run check` again. If the contract fails, fix the adapter. Never change the contract to fit one adapter, and never skip a test in it.
 

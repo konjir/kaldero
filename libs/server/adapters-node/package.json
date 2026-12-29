@@ -1,5 +1,5 @@
 {
-  "name": "@starter/adapters-node",
+  "name": "@konjir/adapters-node",
   "version": "0.0.0",
   "private": true,
   "description": "Adapters for Node and Electron's main process: SQLite through node:sqlite, blobs as files, and a folder as a remote.",
@@ -10,9 +10,9 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@starter/core": "workspace:*",
-    "@starter/storage-sqlite": "workspace:*",
-    "@starter/sync": "workspace:*"
+    "@konjir/core": "workspace:*",
+    "@konjir/storage-sqlite": "workspace:*",
+    "@konjir/sync": "workspace:*"
   },
   "nx": {
     "tags": [
@@ -21,7 +21,7 @@
     ]
   },
   "devDependencies": {
-    "@starter/contracts": "workspace:*",
+    "@konjir/contracts": "workspace:*",
     "vite": "8.4.6",
     "vitest": "5.1.2"
   }

@@ -1,19 +1,19 @@
 {
-  "name": "@starter/starter-browser",
+  "name": "@konjir/starter-browser",
   "version": "0.0.0",
   "private": true,
   "description": "Browser composition root, deployed as static files.",
   "license": "MIT",
   "type": "module",
   "dependencies": {
-    "@starter/adapters-standard": "workspace:*",
-    "@starter/adapters-web": "workspace:*",
-    "@starter/core": "workspace:*",
-    "@starter/starter-client-api": "workspace:*",
-    "@starter/starter-core": "workspace:*",
-    "@starter/starter-storage": "workspace:*",
-    "@starter/starter-ui": "workspace:*",
-    "@starter/ui": "workspace:*",
+    "@konjir/adapters-standard": "workspace:*",
+    "@konjir/adapters-web": "workspace:*",
+    "@konjir/client-api": "workspace:*",
+    "@konjir/core": "workspace:*",
+    "@konjir/starter-core": "workspace:*",
+    "@konjir/starter-storage": "workspace:*",
+    "@konjir/starter-ui": "workspace:*",
+    "@konjir/ui": "workspace:*",
     "svelte": "5.63.0"
   },
   "devDependencies": {

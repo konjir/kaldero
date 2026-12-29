@@ -1,4 +1,4 @@
-import type { Clock, IdGenerator } from '@starter/core';
+import type { Clock, IdGenerator } from '@konjir/core';
 
 export interface FakeClock extends Clock {
   /** Sets the time. Backwards is allowed, since real clocks do it too. */

@@ -1,4 +1,4 @@
-import type { SqlDriver, SqlExecutor, SqlValue } from '@starter/core';
+import type { SqlDriver, SqlExecutor, SqlValue } from '@konjir/core';
 import { bytes, expectPortError, plain, type TestApi } from './test-api.ts';
 
 const pause = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 5));

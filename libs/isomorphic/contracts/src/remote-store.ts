@@ -1,4 +1,4 @@
-import type { RemoteStore } from '@starter/core';
+import type { RemoteStore } from '@konjir/core';
 import { bytes, collect, expectPortError, plain, type Factory, type TestApi } from './test-api.ts';
 
 const INVALID_PATHS = ['', '/a', 'a/', 'a//b', '../a', 'a/../b', 'a/./b', 'a\\b', 'a b', 'a:b', 'ä'];

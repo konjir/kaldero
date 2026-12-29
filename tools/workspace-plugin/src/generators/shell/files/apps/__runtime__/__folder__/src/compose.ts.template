@@ -7,8 +7,9 @@ import { webStorage } from '<%= scope %>/adapters-web';
 import { appDataFolder, nodeStorage } from '<%= scope %>/adapters-node';
 import { startDevice } from '<%= scope %>/adapters-standard';
 <%_ } _%>
+import { compose, type Started } from '<%= scope %>/client-api';
 import { PortError } from '<%= scope %>/core';
-import { createApi, type Api, type AppPorts } from '<%= scope %>/<%= app %>-core';
+import { deviceModules, type AppPorts } from '<%= scope %>/<%= app %>-core';
 <%_ if (runtime !== 'browser') { _%>
 import { appInfo } from '<%= scope %>/<%= app %>-core/app-info';
 <%_ } _%>
@@ -18,7 +19,7 @@ import type { DeviceStorage } from '<%= scope %>/storage-sqlite';
 import { join } from 'node:path';
 <%_ } _%>
 
-/** What the core asks for besides the device, which gives it the first two ports. */
+/** What the app's methods ask for besides the device, which gives them the first two ports. */
 type Others = Omit<AppPorts, 'sessions' | 'storageInfo'>;
 
 /**
@@ -40,17 +41,17 @@ export function unwiredPorts(): string[] {
 }
 
 /**
- * Starts this device and builds the app's API on it. Where the data is kept is this shell's
+ * Starts this device and hosts the app's modules on it. Where the data is kept is this shell's
  * choice, and swapping it is changing the default here. A test passes storage in memory. It
  * refuses to start while a port is missing, and says which.
  */
 <%_ if (runtime === 'browser') { _%>
-export async function startApi(storage: DeviceStorage = webStorage()): Promise<{ api: Api; close(): Promise<void> }> {
+export async function startApp(storage: DeviceStorage = webStorage()): Promise<Started> {
 <%_ } else { _%>
-export async function startApi(storage: DeviceStorage = nodeStorage(join(appDataFolder(appInfo.id), 'data'))): Promise<{ api: Api; close(): Promise<void> }> {
+export async function startApp(storage: DeviceStorage = nodeStorage(join(appDataFolder(appInfo.id), 'data'))): Promise<Started> {
 <%_ } _%>
   const missing = unwiredPorts();
   if (missing.length > 0) throw new PortError('unavailable', `These ports are not wired yet: ${missing.join(', ')}.`);
   const device = await startDevice(schema, storage);
-  return { api: createApi({ sessions: device.sessions, storageInfo: device.storageInfo, ...(ports as Others) }), close: () => device.close() };
+  return { handle: compose(deviceModules, { sessions: device.sessions, storageInfo: device.storageInfo, ...(ports as Others) }), close: () => device.close() };
 }

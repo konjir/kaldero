@@ -1,4 +1,4 @@
-import { appInfo } from '@starter/starter-core/app-info';
+import { appInfo } from '@konjir/starter-core/app-info';
 import { expect, storageIds, test } from './fixtures.ts';
 
 test('shows the shell, and moves between screens by keyboard alone', async ({ page, browserName }) => {

@@ -1,4 +1,4 @@
-import type { StorageApi } from '@starter/core';
+import type { StorageApi } from '@konjir/core';
 import { getContext, setContext } from 'svelte';
 import type { Host } from './host.ts';
 
@@ -17,5 +17,5 @@ export interface AppContext<Api extends ShellApi = ShellApi> {
 const KEY = Symbol('app');
 
 export const setApp = (app: AppContext): AppContext => setContext(KEY, app);
-/** An app's own screens ask for its whole API: `getApp<ClientApi>()`. */
+/** An app's own screens ask for its whole API: `getApp<Api>()`. */
 export const getApp = <Api extends ShellApi = ShellApi>(): AppContext<Api> => getContext<AppContext<Api>>(KEY);

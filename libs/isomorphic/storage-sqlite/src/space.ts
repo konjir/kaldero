@@ -1,5 +1,5 @@
-import { PortError, type SqlDriver, type SqlExecutor } from '@starter/core';
-import type { Change, SpaceStorage, SpaceTransaction } from '@starter/sync';
+import { PortError, type SqlDriver, type SqlExecutor } from '@konjir/core';
+import type { Change, SpaceStorage, SpaceTransaction } from '@konjir/sync';
 import { toChange } from './change-log.ts';
 import { quote, type AnyTableDefinition } from './list.ts';
 

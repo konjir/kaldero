@@ -1,5 +1,5 @@
-import { blobStoreContract, databasesContract, sqlDriverContract, sqliteDeviceContract, storageContract, storageInfoContract } from '@starter/contracts';
-import { assertDatabaseName, type BlobStore, type Databases, type SqlDriver } from '@starter/core';
+import { blobStoreContract, databasesContract, sqlDriverContract, sqliteDeviceContract, storageContract, storageInfoContract } from '@konjir/contracts';
+import { assertDatabaseName, type BlobStore, type Databases, type SqlDriver } from '@konjir/core';
 import { afterAll, describe, expect, it } from 'vitest';
 import { connectWebStorage, webStorageInfo } from '../src/index.ts';
 

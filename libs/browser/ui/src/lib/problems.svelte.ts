@@ -1,4 +1,4 @@
-import { errorFacts, logEvent } from '@starter/core';
+import { errorFacts, logEvent } from '@konjir/core';
 
 export interface Problem {
   readonly id: number;

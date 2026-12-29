@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { fromWire, PortError, toWire } from '../src/index.ts';
+import { fromText, fromWire, PortError, toText, toWire } from '../src/index.ts';
 
 const there = (value: unknown): unknown => {
   const { json, bytes } = toWire(value);
@@ -42,5 +42,40 @@ describe('plain data over a channel that carries text and bytes', () => {
 
   it('gives nothing for a mark it does not know or bytes that are not there', () => {
     expect(fromWire('{"a":{"~":"bytes","at":3},"b":{"~":"other"}}', [])).toEqual({});
+  });
+});
+
+describe('plain data over a channel that carries only text', () => {
+  it('arrives as it left: what JSON holds, bytes and undefined', () => {
+    const every = Uint8Array.from({ length: 256 }, (_, index) => index);
+    const value = { text: 'héllo "quoted"', count: 1.5, yes: true, none: null, list: [1, [2, { deep: 'x' }]], empty: {}, file: every, none2: undefined, blank: Uint8Array.of() };
+    const back = fromText(toText(value)) as typeof value;
+    expect(back).toEqual(value);
+    expect(back.file instanceof Uint8Array).toBe(true);
+    const list = fromText(toText([undefined, 'second'])) as unknown[];
+    expect([list.length, list[0], list[1]]).toEqual([2, undefined, 'second']);
+    expect(fromText(toText(undefined))).toBe(undefined);
+    const large = Uint8Array.from({ length: 100_000 }, (_, index) => index % 251);
+    expect(fromText(toText(large))).toEqual(large);
+  });
+
+  it('is plain JSON when there are no bytes and nothing undefined, so anything can write it', () => {
+    const value = { jsonrpc: '2.0', id: 1, method: 'notes.create', params: { title: 'Milk', done: false } };
+    expect(toText(value)).toBe(JSON.stringify(value));
+    expect(fromText('{"jsonrpc":"2.0","id":1,"method":"notes.list"}')).toEqual({ jsonrpc: '2.0', id: 1, method: 'notes.list' });
+    expect(toText({ file: Uint8Array.of(1, 2, 3) })).toBe('{"file":{"~":"bytes","base64":"AQID"}}');
+  });
+
+  it('refuses text that is not JSON, bytes that are not base64 and data that uses its own field name', () => {
+    for (const action of [() => fromText('not json'), () => fromText(''), () => fromText('{"a":{"~":"bytes","base64":"***"}}'), () => toText({ '~': 'bytes' })]) {
+      let thrown: unknown;
+      try {
+        action();
+      } catch (error) {
+        thrown = error;
+      }
+      expect(thrown instanceof PortError && thrown.code).toBe('invalid');
+    }
+    expect(fromText('{"a":{"~":"other"},"b":{"~":"bytes"}}')).toEqual({});
   });
 });

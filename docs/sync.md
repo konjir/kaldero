@@ -116,6 +116,8 @@ An upcaster sees only the fields one change set, often a single field. It rename
 
 **Snapshots.** A new device reads every change ever made. That is correct and simple, and slow for a long history. A snapshot would be one more immutable file per space: the folded records as of a set of positions, one per device, so that a new device loads it and replicates only what came after. It doesn't replace the log: tombstones and the changes after the snapshot are still needed. Nothing in the file layout prevents adding it.
 
+**The app's own server.** `apps/server/starter` is a remote already. Its `remote` module keeps files for each person who signs in, and `serverRemoteStore(api.remote)` in `adapters-standard` is the `RemoteStore` a device gives to `sync`. It passes the contract, over HTTP. What it lacks is a limit on how much one person may keep.
+
 **Cloud remotes.** A remote is three functions: list by prefix, get, create if absent. Suggested order:
 
 1. **Dropbox.** An app folder per person and a simple API.

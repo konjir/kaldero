@@ -1,4 +1,4 @@
-import { PortError, type SqlDriver, type SqlExecutor } from '@starter/core';
+import { PortError, type SqlDriver, type SqlExecutor } from '@konjir/core';
 
 /** One step in the database's history. Migrations ship with the app and never change once released. */
 export interface Migration {

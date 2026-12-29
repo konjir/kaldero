@@ -1,5 +1,5 @@
-import { assertBlobHash, assertDatabaseName, PortError, type BlobStore, type Databases, type SqlRow } from '@starter/core';
-import { createSqlDriver, type DeviceStorage } from '@starter/storage-sqlite';
+import { assertBlobHash, assertDatabaseName, PortError, type BlobStore, type Databases, type SqlRow } from '@konjir/core';
+import { createSqlDriver, type DeviceStorage } from '@konjir/storage-sqlite';
 import type { Reply, Request } from './protocol.ts';
 import { webStorageInfo } from './storage-info.ts';
 
@@ -41,7 +41,6 @@ export function connectWebStorage(worker: Worker = createStorageWorker()): WebSt
       if (closed) return reject(new PortError('closed', 'The storage is closed.'));
       lastId += 1;
       waiting.set(lastId, { resolve: resolve as (value: unknown) => void, reject });
-      // oxlint-disable-next-line unicorn/require-post-message-target-origin -- a Worker's postMessage takes no origin
       worker.postMessage({ id: lastId, ...request });
     });
   /** Refuses a malformed hash here, before it costs a trip to the worker. */

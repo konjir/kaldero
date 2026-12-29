@@ -1,4 +1,4 @@
-import { formatHlc, reduceRecord, type Change, type EntityDefinition, type ReduceOptions } from '@starter/sync';
+import { formatHlc, reduceRecord, type Change, type EntityDefinition, type ReduceOptions } from '@konjir/sync';
 import type { TestApi } from './test-api.ts';
 
 function frozen<V>(value: V): V {

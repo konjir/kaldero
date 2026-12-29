@@ -1,8 +1,12 @@
 {
-  "name": "@starter/root",
+  "name": "@konjir/root",
   "version": "0.0.0",
   "private": true,
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/konjir/monorepo.git"
+  },
   "type": "module",
   "packageManager": "bun@1.5.0",
   "engines": {
@@ -15,19 +19,29 @@
     "tools/*"
   ],
   "scripts": {
-    "dev": "nx dev @starter/starter-browser",
-    "dev:desktop": "nx dev @starter/starter-electron",
+    "dev": "nx dev @konjir/starter-browser",
+    "dev:desktop": "nx dev @konjir/starter-electron",
     "cli": "node apps/cli/starter/src/main.ts",
-    "package:desktop": "nx package @starter/starter-electron",
-    "package:vscode": "nx package @starter/starter-vscode",
+    "server": "node apps/server/starter/src/main.ts",
+    "package:desktop": "nx package @konjir/starter-electron",
+    "package:vscode": "nx package @konjir/starter-vscode",
     "check": "nx affected -t lint typecheck test build",
     "check:all": "nx run-many -t lint typecheck test build",
-    "verify-template": "node tools/workspace-plugin/scripts/verify-template.ts"
+    "verify-template": "node tools/workspace-plugin/scripts/verify-template.ts",
+    "pack": "node tools/workspace-plugin/scripts/pack.ts",
+    "verify-packages": "node tools/workspace-plugin/scripts/verify-packages.ts",
+    "release:patch": "bash tools/publish/release.sh patch",
+    "release:minor": "bash tools/publish/release.sh minor",
+    "release:major": "bash tools/publish/release.sh major",
+    "release:push": "git push --atomic origin main \"v$(node -p \"require('./package.json').version\")\"",
+    "release:first-publish": "bash tools/publish/first-publish.sh",
+    "release:trust": "bash tools/publish/npm-trust.sh",
+    "release:github-settings": "bash tools/publish/github-settings.sh"
   },
   "devDependencies": {
+    "@konjir/workspace-plugin": "workspace:*",
     "@nx/devkit": "24.2.1",
     "@nx/oxlint": "24.2.1",
-    "@starter/workspace-plugin": "workspace:*",
     "@types/bun": "1.5.0",
     "@types/node": "24.19.5",
     "nx": "24.2.1",

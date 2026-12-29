@@ -1,5 +1,5 @@
-import type { ChangeLog } from '@starter/core';
-import type { Change } from '@starter/sync';
+import type { ChangeLog } from '@konjir/core';
+import type { Change } from '@konjir/sync';
 import { collect, type Factory, type TestApi } from './test-api.ts';
 
 function change(id: string, overrides: Partial<Change> = {}): Change {

@@ -1,5 +1,5 @@
-import type { ChangeLog } from '@starter/core';
-import type { Change } from '@starter/sync';
+import type { ChangeLog } from '@konjir/core';
+import type { Change } from '@konjir/sync';
 
 /** A change log in an array. The cursor is the number of changes read so far. */
 export function memoryChangeLog(): ChangeLog {

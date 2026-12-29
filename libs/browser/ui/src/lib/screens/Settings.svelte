@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { StorageStatus } from '@starter/core';
+  import type { StorageStatus } from '@konjir/core';
   import { getApp } from '../app-context.ts';
   import * as Alert from '../components/ui/alert/index.ts';
   import { Button } from '../components/ui/button/index.ts';
@@ -49,7 +49,7 @@
       const file = fileInput.files?.[0];
       fileInput.value = '';
       if (file === undefined) return '';
-      const result = await api.storage.importData(new Uint8Array(await file.arrayBuffer()));
+      const result = await api.storage.importData({ file: new Uint8Array(await file.arrayBuffer()) });
       dataChanged();
       if (result.switchedSpace) return 'Imported. The file held another space, and this device now shows it.';
       return result.changes === 0 && result.blobs === 0 ? 'Everything in that file was already here.' : 'Imported.';

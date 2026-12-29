@@ -1,43 +1,56 @@
-import { createClient, createHandler, failed, type ClientApi, type Reply, type Started } from '@starter/starter-client-api';
+import { answer, connect, failed, type Handle, type Peer, type Send, type Started } from '@konjir/client-api';
+import { deviceOwner, PortError } from '@konjir/core';
 
 // Only one tab can hold the storage. That tab leads: it opens the storage and answers every
 // tab's calls. The others follow: they send their calls to the leader and wait for the reply.
 // When the leader closes, one of the followers takes its place. So every tab works, and there
 // is still only ever one writer.
 
-type Message =
-  | { readonly type: 'call'; readonly id: number; readonly from: string; readonly method: unknown; readonly args: unknown }
-  | { readonly type: 'reply'; readonly id: number; readonly to: string; readonly reply: Reply }
-  | { readonly type: 'leader' };
+/**
+ * What the tabs say to each other. Every tab hears everything, so a JSON-RPC message goes with
+ * who it is for: the leader, or the tab that asked. A new leader says so.
+ */
+type Frame = { readonly to: 'leader'; readonly from: string; readonly message: unknown } | { readonly to: string; readonly message: unknown } | { readonly leader: true };
 
 const LOCK = 'leader';
-const lost: Reply = { ok: false, error: { name: 'ApiError', code: 'unavailable', message: 'The tab that was holding the data was closed. Try again.' } };
+/** A leader that died before answering can't be asked what it did, so its callers are told to try again. */
+const lost = (): PortError => new PortError('unavailable', 'The tab that was holding the data was closed. Try again.');
 
-/** The API for this tab: served here if this tab leads, and by the leading tab if it doesn't. */
-export function shareAcrossTabs(start: () => Promise<Started<ClientApi>>): ClientApi {
+/**
+ * Carries this tab's calls to the app: started here if this tab leads, and in the leading tab
+ * if it doesn't. Every tab is the person's own, so the leader answers them all as `deviceOwner`.
+ */
+export function shareAcrossTabs(start: () => Promise<Started>): Send {
   const me = crypto.randomUUID();
   const channel = new BroadcastChannel('client-api');
-  const post = (message: Message): void => {
-    // oxlint-disable-next-line unicorn/require-post-message-target-origin -- a BroadcastChannel takes no origin
-    channel.postMessage(message);
+  const post = (frame: Frame): void => {
+    channel.postMessage(frame);
   };
-  const waiting = new Map<number, (reply: Reply) => void>();
-  let lastCall = 0;
+  const listeners = new Set<(message: unknown) => void>();
+  /** This tab's end of the way to the leader. A new leader gets a new one. */
+  const toLeader = (): Peer =>
+    connect({
+      post: (message) => post({ to: 'leader', from: me, message }),
+      receive(listener) {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+      },
+    });
+  let leader = toLeader();
   /** Set once this tab leads. */
-  let handle: ((method: unknown, args: unknown) => Promise<Reply>) | undefined;
+  let handle: Handle | undefined;
 
-  /** A leader that died before answering can't be asked what it did, so its callers are told to try again. */
   const giveUpOnWaiting = (): void => {
-    for (const answer of waiting.values()) answer(lost);
-    waiting.clear();
+    leader.close(lost());
+    leader = toLeader();
   };
 
   /** Runs for as long as this tab is open, holding the lock. */
   const lead = (): Promise<never> => {
-    const started = start().then(({ api }) => createHandler(api));
-    handle = (method, args) => started.then((run) => run(method, args), failed);
+    const started = start();
+    handle = (method, input, caller) => started.then((app) => app.handle(method, input, caller), failed);
     giveUpOnWaiting();
-    post({ type: 'leader' });
+    post({ leader: true });
     return new Promise<never>(() => undefined);
   };
 
@@ -55,25 +68,21 @@ export function shareAcrossTabs(start: () => Promise<Started<ClientApi>>): Clien
     });
   });
 
-  channel.addEventListener('message', (event: MessageEvent<Message>) => {
-    const message = event.data;
-    if (message.type === 'call') {
-      // Another tab's call is checked like any call from outside: by the handler, against the method schemas.
-      if (handle !== undefined) void handle(message.method, message.args).then((reply) => post({ type: 'reply', id: message.id, to: message.from, reply }));
-    } else if (message.type === 'reply') {
-      if (message.to !== me) return;
-      waiting.get(message.id)?.(message.reply);
-      waiting.delete(message.id);
-    } else giveUpOnWaiting();
+  channel.addEventListener('message', (event: MessageEvent<Frame>) => {
+    const frame = event.data;
+    if ('leader' in frame) giveUpOnWaiting();
+    else if (frame.to === me) for (const listener of listeners) listener(frame.message);
+    else if (frame.to === 'leader' && 'from' in frame && handle !== undefined) {
+      // Another tab's call is checked like any call from outside: by the handler, against the method's schema.
+      const serve = handle;
+      void answer(frame.message, (method, input) => serve(method, input, deviceOwner)).then((response) => {
+        if (response !== undefined) post({ to: frame.from, message: response });
+      });
+    }
   });
 
-  return createClient(async (method, args) => {
+  return async (method, input) => {
     await roleKnown;
-    if (handle !== undefined) return handle(method, args);
-    return new Promise<Reply>((answer) => {
-      lastCall += 1;
-      waiting.set(lastCall, answer);
-      post({ type: 'call', id: lastCall, from: me, method, args });
-    });
-  });
+    return handle === undefined ? leader.send(method, input) : handle(method, input, deviceOwner);
+  };
 }

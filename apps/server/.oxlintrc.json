@@ -1,0 +1,16 @@
+{
+  "extends": [
+    "../../.oxlintrc.json",
+    "../../tools/lint/server.json"
+  ],
+  "overrides": [
+    {
+      "files": [
+        "**/test/**"
+      ],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    }
+  ]
+}

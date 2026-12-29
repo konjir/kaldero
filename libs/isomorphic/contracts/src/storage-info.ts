@@ -1,4 +1,4 @@
-import type { StorageInfo } from '@starter/core';
+import type { StorageInfo } from '@konjir/core';
 import type { Factory, TestApi } from './test-api.ts';
 
 const bytesOrUnknown = (value: number | null): boolean => value === null || (Number.isFinite(value) && value >= 0);

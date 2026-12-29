@@ -1,5 +1,5 @@
-import type { BlobStore, Device } from '@starter/core';
-import { openDevice, type DeviceStorage, type Schema } from '@starter/storage-sqlite';
+import type { BlobStore, Device } from '@konjir/core';
+import { openDevice, type DeviceStorage, type Schema } from '@konjir/storage-sqlite';
 import { memoryBlobStore } from './blob-store.ts';
 import { memoryDatabases } from './databases.ts';
 import { fakeClock, fakeIdGenerator } from './fakes.ts';

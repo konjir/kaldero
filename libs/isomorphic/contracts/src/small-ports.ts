@@ -1,4 +1,4 @@
-import type { Clock, Hasher, IdGenerator } from '@starter/core';
+import type { Clock, Hasher, IdGenerator } from '@konjir/core';
 import { bytes, type Factory, type TestApi } from './test-api.ts';
 
 export function clockContract(make: Factory<Clock>, { describe, it, expect }: TestApi): void {

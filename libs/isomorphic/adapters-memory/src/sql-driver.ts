@@ -1,6 +1,6 @@
 import sqlite3InitModule, { type Database, type Sqlite3Static } from '@sqlite.org/sqlite-wasm';
-import type { SqlDriver, SqlRow, SqlValue } from '@starter/core';
-import { createSqlDriver, sqliteErrorCode, type SqlConnection } from '@starter/storage-sqlite';
+import type { SqlDriver, SqlRow, SqlValue } from '@konjir/core';
+import { createSqlDriver, sqliteErrorCode, type SqlConnection } from '@konjir/storage-sqlite';
 
 let loading: Promise<Sqlite3Static> | undefined;
 

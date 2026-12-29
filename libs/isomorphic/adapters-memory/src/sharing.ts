@@ -1,4 +1,4 @@
-import { PortError, type Answer, type Sharing } from '@starter/core';
+import { PortError, type Answer, type Sharing } from '@konjir/core';
 
 interface Copy {
   hold(): Answer;

@@ -1,8 +1,10 @@
-import { socketSharing } from '@starter/adapters-node';
-import { share } from '@starter/starter-client-api';
+import { socketSharing } from '@konjir/adapters-node';
+import { createClient, share } from '@konjir/client-api';
+import { deviceOwner } from '@konjir/core';
+import type { Api } from '@konjir/starter-core';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { startApi } from '../src/extension/compose.ts';
+import { startApp } from '../src/extension/compose.ts';
 import { expect, openApp, storageIds, test } from './fixtures.ts';
 
 test('shows the same UI as the web app, in a panel, and keeps its data when the editor is closed and opened again', async ({ editor }) => {
@@ -93,16 +95,17 @@ test('shares its data with another process on the machine, which takes over when
   let started = 0;
   const other = share(() => {
     started += 1;
-    return startApi(editor.data);
+    return startApp(editor.data);
   }, socketSharing(editor.data));
+  const api = createClient<Api>((method, input) => other.handle(method, input, deviceOwner));
   try {
-    const status = await other.api.storage.status();
+    const status = await api.storage.status();
     expect([status.spaceId, status.deviceId]).toEqual([ids.space, ids.device]);
     // The editor holds the data, so this process opened nothing: the extension answered.
     expect(started).toBe(0);
 
     await app.close();
-    await expect(async () => expect((await other.api.storage.status()).deviceId).toBe(ids.device)).toPass();
+    await expect(async () => expect((await api.storage.status()).deviceId).toBe(ids.device)).toPass();
     expect(started).toBe(1);
   } finally {
     await other.close();

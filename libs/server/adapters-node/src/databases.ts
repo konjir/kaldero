@@ -1,4 +1,4 @@
-import { assertDatabaseName, PortError, type Databases } from '@starter/core';
+import { assertDatabaseName, PortError, type Databases } from '@konjir/core';
 import { readdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { openNodeSqlDriver } from './sql-driver.ts';

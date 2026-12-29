@@ -8,12 +8,13 @@
           {
             "group": [
               "node:*",
+              "node:*/**",
               "bun",
               "bun:*",
               "electron",
               "electron/*"
             ],
-            "message": "This package runs in the browser: no Node, Bun or Electron. In Electron it reaches the main process only through client-api."
+            "message": "This package runs in the browser: no Node, Bun or Electron. In Electron it reaches the main process only through the typed client: getApp().api."
           }
         ]
       }
@@ -22,27 +23,27 @@
       "error",
       {
         "name": "Bun",
-        "message": "This package runs in the browser: no Node, Bun or Electron. In Electron it reaches the main process only through client-api."
+        "message": "This package runs in the browser: no Node, Bun or Electron. In Electron it reaches the main process only through the typed client: getApp().api."
       },
       {
         "name": "process",
-        "message": "This package runs in the browser: no Node, Bun or Electron. In Electron it reaches the main process only through client-api."
+        "message": "This package runs in the browser: no Node, Bun or Electron. In Electron it reaches the main process only through the typed client: getApp().api."
       },
       {
         "name": "Buffer",
-        "message": "This package runs in the browser: no Node, Bun or Electron. In Electron it reaches the main process only through client-api."
+        "message": "This package runs in the browser: no Node, Bun or Electron. In Electron it reaches the main process only through the typed client: getApp().api."
       },
       {
         "name": "require",
-        "message": "This package runs in the browser: no Node, Bun or Electron. In Electron it reaches the main process only through client-api."
+        "message": "This package runs in the browser: no Node, Bun or Electron. In Electron it reaches the main process only through the typed client: getApp().api."
       },
       {
         "name": "__dirname",
-        "message": "This package runs in the browser: no Node, Bun or Electron. In Electron it reaches the main process only through client-api."
+        "message": "This package runs in the browser: no Node, Bun or Electron. In Electron it reaches the main process only through the typed client: getApp().api."
       },
       {
         "name": "__filename",
-        "message": "This package runs in the browser: no Node, Bun or Electron. In Electron it reaches the main process only through client-api."
+        "message": "This package runs in the browser: no Node, Bun or Electron. In Electron it reaches the main process only through the typed client: getApp().api."
       }
     ]
   },

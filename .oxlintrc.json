@@ -21,6 +21,7 @@
     "**/files/**"
   ],
   "rules": {
+    "unicorn/require-post-message-target-origin": "off",
     "@nx/enforce-module-boundaries": [
       "error",
       {

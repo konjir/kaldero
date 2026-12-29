@@ -1,8 +1,8 @@
 {
-  "name": "@starter/core",
+  "name": "@konjir/core",
   "version": "0.0.0",
   "private": true,
-  "description": "Port interfaces, and the use cases every app has. What each app's own core is built on.",
+  "description": "Port interfaces, the shape of a module, and the use cases every app has. What each app's own core is built on.",
   "license": "MIT",
   "type": "module",
   "exports": {
@@ -10,7 +10,8 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@starter/sync": "workspace:*"
+    "@konjir/sync": "workspace:*",
+    "zod": "4.6.7"
   },
   "nx": {
     "tags": [

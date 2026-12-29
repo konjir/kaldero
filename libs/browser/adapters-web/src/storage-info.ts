@@ -1,4 +1,4 @@
-import type { StorageInfo } from '@starter/core';
+import type { StorageInfo } from '@konjir/core';
 
 /**
  * What the browser says about this origin's storage. Until it is persistent, the browser may

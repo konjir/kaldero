@@ -1,4 +1,4 @@
-import { PortError } from '@starter/core';
+import { PortError } from '@konjir/core';
 import { link, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 

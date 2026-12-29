@@ -1,6 +1,6 @@
 import HouseIcon from '@lucide/svelte/icons/house';
 import SettingsIcon from '@lucide/svelte/icons/settings';
-import { Settings, type Route } from '@starter/ui';
+import { Settings, type Route } from '@konjir/ui';
 import Home from './screens/Home.svelte';
 
 /** Every screen, in the order of the navigation. The `feature` generator adds to this list. */

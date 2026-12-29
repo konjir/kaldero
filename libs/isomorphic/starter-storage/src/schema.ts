@@ -1,5 +1,5 @@
-import { definitions } from '@starter/starter-core';
-import { foundationMigration, type AnyTableDefinition, type Migration, type Schema } from '@starter/storage-sqlite';
+import { definitions } from '@konjir/starter-core';
+import { foundationMigration, type AnyTableDefinition, type Migration, type Schema } from '@konjir/storage-sqlite';
 
 /**
  * Every migration of a space's database, in order. Released migrations never change: add a

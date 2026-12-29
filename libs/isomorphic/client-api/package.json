@@ -1,8 +1,8 @@
 {
-  "name": "@starter/client-api",
+  "name": "@konjir/client-api",
   "version": "0.0.0",
   "private": true,
-  "description": "Carries a call to an app's API across a boundary, and checks it on the way. No transport in it.",
+  "description": "Stands between an app's modules and whoever calls them: checks every call, types the client, and shares one device's data between copies. No transport in it.",
   "license": "MIT",
   "type": "module",
   "exports": {
@@ -10,13 +10,15 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@starter/core": "workspace:*",
-    "zod": "4.6.7"
+    "@konjir/core": "workspace:*"
   },
   "nx": {
     "tags": [
       "layer:client-api",
       "scope:shared"
     ]
+  },
+  "devDependencies": {
+    "zod": "4.6.7"
   }
 }

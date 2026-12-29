@@ -1,4 +1,4 @@
-import { clockContract, hasherContract, idGeneratorContract } from '@starter/contracts';
+import { clockContract, hasherContract, idGeneratorContract } from '@konjir/contracts';
 import { describe, expect, it } from 'bun:test';
 import { randomIdGenerator, systemClock, webCryptoHasher } from '../src/index.ts';
 
@@ -7,6 +7,8 @@ const runner = { describe, it, expect };
 clockContract(() => systemClock, runner);
 idGeneratorContract(() => randomIdGenerator(), runner);
 hasherContract(() => webCryptoHasher, runner);
+
+// `serverRemoteStore` passes `remoteStoreContract` where its server is: in apps/server, over HTTP.
 
 describe('randomIdGenerator', () => {
   it('makes IDs that sort by the time they were made', () => {

@@ -1,5 +1,5 @@
 {
-  "name": "@starter/starter-memory",
+  "name": "@konjir/starter-memory",
   "version": "0.0.0",
   "private": true,
   "description": "The whole app on in-memory adapters, and the tests of its features.",
@@ -10,13 +10,13 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@starter/adapters-memory": "workspace:*",
-    "@starter/core": "workspace:*",
-    "@starter/starter-client-api": "workspace:*",
-    "@starter/starter-core": "workspace:*",
-    "@starter/starter-storage": "workspace:*",
-    "@starter/storage-sqlite": "workspace:*",
-    "@starter/sync": "workspace:*"
+    "@konjir/adapters-memory": "workspace:*",
+    "@konjir/client-api": "workspace:*",
+    "@konjir/core": "workspace:*",
+    "@konjir/starter-core": "workspace:*",
+    "@konjir/starter-storage": "workspace:*",
+    "@konjir/storage-sqlite": "workspace:*",
+    "@konjir/sync": "workspace:*"
   },
   "nx": {
     "tags": [

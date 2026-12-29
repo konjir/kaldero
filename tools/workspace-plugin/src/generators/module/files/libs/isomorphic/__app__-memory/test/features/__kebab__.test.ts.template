@@ -1,0 +1,10 @@
+import { describe, expect, it } from 'bun:test';
+import { startMemoryApp } from '../../src/index.ts';
+
+describe('<%= words %>', () => {
+  it('can be used', async () => {
+    const { api, close } = await startMemoryApp();
+    expect(await api.<%= camel %>.available()).toBe(true);
+    await close();
+  });
+});

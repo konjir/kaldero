@@ -1,0 +1,54 @@
+import { defineModule, listQuery, method, PortError, type Page } from '<%= scope %>/core';
+import { put, remove } from '<%= scope %>/sync';
+import { z } from 'zod';
+import type { AppPorts } from '../../app/ports.ts';
+import { <%= camel %>Definition, <%= camel %>Input, type <%= pascal %> } from './<%= kebab %>.ts';
+
+/** The ports these methods use. A method that needs another names it in its own first parameter. */
+type Needs = Pick<AppPorts, 'sessions'>;
+
+const byId = z.object({ id: z.string() });
+
+/**
+ * What can be done with <%= plural.words %>. The methods read through the repository and write through the
+ * sync engine, which logs every change so that it reaches the person's other devices.
+ */
+export const <%= plural.camel %> = defineModule({
+  list: method({
+    description: 'Lists <%= plural.words %>, a page at a time.',
+    input: listQuery<<%= pascal %>>(),
+    run: ({ sessions }: Needs, query): Promise<Page<<%= pascal %>>> => sessions.current().repository(<%= camel %>Definition).list(query),
+  }),
+
+  get: method({
+    description: 'Gives the <%= words %> with an ID, or null when there is none.',
+    input: byId,
+    run: ({ sessions }: Needs, { id }): Promise<<%= pascal %> | null> => sessions.current().repository(<%= camel %>Definition).get(id),
+  }),
+
+  create: method({
+    description: 'Adds a <%= words %>, and gives it with its new ID.',
+    input: <%= camel %>Input,
+    async run({ sessions }: Needs, input): Promise<<%= pascal %>> {
+      const { space } = sessions.current();
+      return put(space, <%= camel %>Definition, { ...input, id: space.ids.next() });
+    },
+  }),
+
+  update: method({
+    description: 'Changes the <%= words %> with an ID to the fields given.',
+    input: <%= camel %>Input.extend({ id: z.string() }),
+    /** Only the fields that differ are logged, so an edit made to another field on another device is kept. */
+    async run({ sessions }: Needs, record): Promise<<%= pascal %>> {
+      const session = sessions.current();
+      if ((await session.repository(<%= camel %>Definition).get(record.id)) === null) throw new PortError('invalid', 'That <%= words %> is no longer there.');
+      return put(session.space, <%= camel %>Definition, record);
+    },
+  }),
+
+  remove: method({
+    description: 'Removes the <%= words %> with an ID.',
+    input: byId,
+    run: ({ sessions }: Needs, { id }): Promise<void> => remove(sessions.current().space, <%= camel %>Definition, id),
+  }),
+});

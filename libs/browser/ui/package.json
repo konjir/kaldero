@@ -1,5 +1,5 @@
 {
-  "name": "@starter/ui",
+  "name": "@konjir/ui",
   "version": "0.0.0",
   "private": true,
   "description": "The shell every app's screens are shown in, the theme and the shared components.",
@@ -13,21 +13,24 @@
   },
   "dependencies": {
     "@fontsource-variable/inter": "6.0.0",
+    "@konjir/core": "workspace:*",
     "@lucide/svelte": "1.96.0",
-    "@starter/core": "workspace:*",
+    "@sveltejs/vite-plugin-svelte": "7.4.0",
+    "@tailwindcss/vite": "4.3.5",
     "cn": "0.5.2",
     "shadcn-svelte": "1.8.2",
     "svelte": "5.63.0",
     "tailwind-variants": "4.2.1",
+    "tailwindcss": "4.3.5",
     "tw-animate-css": "1.5.0"
+  },
+  "peerDependencies": {
+    "vite": "8.4.6"
   },
   "devDependencies": {
     "@sveltejs/ts-content-mapper": "0.2.2",
-    "@sveltejs/vite-plugin-svelte": "7.4.0",
-    "@tailwindcss/vite": "4.3.5",
     "@types/node": "24.19.5",
     "svelte-check": "4.8.2",
-    "tailwindcss": "4.3.5",
     "vite": "8.4.6"
   },
   "nx": {

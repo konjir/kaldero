@@ -1,3 +1,5 @@
+import { z } from 'zod';
+
 /** A value a record can be filtered and sorted by. */
 export type Scalar = string | number | boolean | null;
 
@@ -50,3 +52,17 @@ export interface Page<T> {
 
 export const DEFAULT_PAGE_SIZE = 50;
 export const MAX_PAGE_SIZE = 500;
+
+const anyListQuery = z.strictObject({
+  where: z.record(z.string(), z.unknown()).optional(),
+  orderBy: z.array(z.strictObject({ field: z.string(), direction: z.enum(['asc', 'desc']).optional() })).optional(),
+  limit: z.number().int().optional(),
+  after: z.string().optional(),
+});
+
+/**
+ * The input of a method that lists records: a query, every part of which may be left out. This
+ * checks the query's shape. Which fields exist is the repository's to check, and it refuses a
+ * field it doesn't have.
+ */
+export const listQuery = <T>(): z.ZodType<ListQuery<T>> => anyListQuery as unknown as z.ZodType<ListQuery<T>>;

@@ -1,4 +1,4 @@
-import { assertRemotePath, assertRemotePrefix, type RemoteStore } from '@starter/core';
+import { assertRemotePath, assertRemotePrefix, type RemoteStore } from '@konjir/core';
 import { join } from 'node:path';
 import { createIfAbsent, listFiles, readIfPresent, removeIfPresent } from './files.ts';
 

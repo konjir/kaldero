@@ -1,4 +1,4 @@
-import type { Cursor, Listed } from '@starter/sync';
+import type { Cursor, Listed } from '@konjir/sync';
 import { PortError } from './errors.ts';
 
 /**

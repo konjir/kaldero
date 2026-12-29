@@ -1,4 +1,4 @@
-import { assertBlobHash, type BlobStore } from '@starter/core';
+import { assertBlobHash, type BlobStore } from '@konjir/core';
 
 /** Blobs in a Map. For tests, and for apps before they choose real storage. */
 export function memoryBlobStore(): BlobStore {
