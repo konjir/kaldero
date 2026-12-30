@@ -31,6 +31,8 @@ A **shell** is one way that app is shipped: the web app in `apps/browser/starter
 
 `feature`, `module`, `migration` and `shell` work on one app. With one app in the workspace they find it. With more, name it: `--app=starter`.
 
+The generators are in `@konjir/workspace-plugin`, and run the same in two kinds of repository: the one the shared packages are written in, which has them as folders under `libs/` beside the example app, and an app's own, which has them installed. `port` and `adapter` are the two that differ, and each says how below. An app's own repository is made by the plugin's command, `bunx @konjir/workspace-plugin <folder>`: the README says how.
+
 ## feature
 
 A new kind of record: its fields, its storage, its sync, its module of methods and a screen that lists, adds and deletes it.
@@ -133,17 +135,18 @@ bunx nx g @konjir/workspace-plugin:port --name=key-store
 | Option | What it is | Default |
 | --- | --- | --- |
 | `--name` | The port's name: `notifier`, `key-store` | Required |
+| `--app` | In an app's own repository, the app the port is for | The only app |
 
-It makes:
+Where it writes depends on the repository:
 
-| File | What is in it |
-| --- | --- |
-| `libs/isomorphic/core/src/ports/<name>.ts` | The interface |
-| `libs/isomorphic/contracts/src/<name>.ts` | Its contract suite: what any adapter for it must do |
-| `libs/isomorphic/adapters-memory/src/<name>.ts` | An in-memory adapter |
-| `libs/isomorphic/adapters-memory/test/<name>.test.ts` | The contract suite, run on that adapter |
+| | In the repository the shared packages are written in | In an app's own repository |
+| --- | --- | --- |
+| Whose the port is | Every app's | The app's own |
+| The interface, `src/ports/<name>.ts` | `libs/isomorphic/core` | `libs/isomorphic/<app>-core` |
+| Its contract suite, `src/<name>.ts`: what any adapter for it must do | `libs/isomorphic/contracts` | `libs/isomorphic/<app>-contracts` |
+| An in-memory adapter, `src/<name>.ts`, and the contract suite run on it, `test/<name>.test.ts` | `libs/isomorphic/adapters-memory` | `libs/isomorphic/<app>-adapters-memory` |
 
-It adds each to its library's `src/index.ts`. Ports are shared, so there is no `--app`.
+It adds each to its library's `src/index.ts`. An app's first port makes its `<app>-contracts` and `<app>-adapters-memory` libraries.
 
 It does not add the port to an app. When an app's core needs it, add it to `AppPorts` in `libs/isomorphic/starter-core/src/app/ports.ts`; each shell then fails typecheck until its `compose.ts` supplies an adapter. Next: the `add-adapter` skill.
 
@@ -157,11 +160,12 @@ bunx nx g @konjir/workspace-plugin:adapter --port=key-store --name=keychain --ru
 
 | Option | What it is | Default |
 | --- | --- | --- |
-| `--port` | The port to implement, by its file name in `libs/isomorphic/core/src/ports` | Required |
+| `--port` | The port to implement, by its file name in `src/ports`: a shared port, or in an app's own repository one of the app's | Required |
 | `--name` | What the adapter is built on: `dropbox`, `keychain`. It names the library, `adapters-<name>`. | Required |
+| `--app` | The app it is for | The only app |
 | `--runtime` | Where a new library runs, which is the folder it goes in: `isomorphic` (anywhere), `browser` or `server`. Ignored when the library is already there. | `isomorphic` |
 
-It makes, in `libs/<runtime>/adapters-<name>`:
+It makes, in `libs/<runtime>/adapters-<name>`, or in an app's own repository `libs/<runtime>/<app>-adapters-<name>`:
 
 | File | What is in it |
 | --- | --- |
@@ -169,11 +173,11 @@ It makes, in `libs/<runtime>/adapters-<name>`:
 | `test/<port>.test.ts` | The port's contract suite, run on it |
 | The library itself, when it is new | `package.json`, the two `tsconfig.json` files, `src/index.ts`, and a Vitest configuration for `browser` and `server` |
 
-It adds the adapter to the library's `src/index.ts`, and to its `package.json` the workspace packages the copy imports. A second adapter with the same `--name` joins the first one's library.
+It adds the adapter to the library's `src/index.ts`, and to its `package.json` the packages the copy imports. A second adapter with the same `--name` joins the first one's library.
 
 The runtime decides the test runner: `bun test` for `isomorphic`, Vitest on Node for `server`, Vitest in real browsers for `browser`.
 
-It works for any port that has an in-memory adapter to copy, which is every port made by `port`. It wires nothing into a shell: choose the adapter in each shell's `compose.ts`.
+It works for any port that has an in-memory adapter to copy, which is every port made by `port`. In an app's own repository that is the app's ports and the shared ones: a shared port's in-memory adapter is read from the source that `@konjir/adapters-memory` brings. It wires nothing into a shell: choose the adapter in each shell's `compose.ts`.
 
 ## shell
 

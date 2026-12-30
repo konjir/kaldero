@@ -45,11 +45,6 @@ jobs:
       # Electron and VS Code need a display, which the Linux runner doesn't have.
       - name: Lint, typecheck, test and build everything
         run: ${{ runner.os == 'Linux' && 'xvfb-run --auto-servernum' || '' }} bun run check:all
-      # What a release would publish: every package built and packed, and the example app checked
-      # on the packed files alone. An app made from the template publishes nothing, and skips this.
-      - name: Check the packages as npm will have them
-        if: runner.os == 'Linux' && hashFiles('tools/publish/release.sh') != ''
-        run: xvfb-run --auto-servernum bun run verify-packages
       - name: Package the desktop app, unsigned
         run: bun run package:desktop
       - name: Package the VS Code extension

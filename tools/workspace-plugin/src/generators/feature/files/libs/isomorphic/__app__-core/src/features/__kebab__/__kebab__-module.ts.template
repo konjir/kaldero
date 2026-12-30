@@ -1,5 +1,5 @@
-import { defineModule, listQuery, method, PortError, type Page } from '<%= scope %>/core';
-import { put, remove } from '<%= scope %>/sync';
+import { defineModule, listQuery, method, PortError, type Page } from '<%= shared %>/core';
+import { put, remove } from '<%= shared %>/sync';
 import { z } from 'zod';
 import type { AppPorts } from '../../app/ports.ts';
 import { <%= camel %>Definition, <%= camel %>Input, type <%= pascal %> } from './<%= kebab %>.ts';

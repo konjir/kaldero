@@ -29,28 +29,33 @@ Browser tests need `bunx playwright install` once, run in `apps/browser/<%= app 
 New code starts from a generator. Each one's output passes `check` before you edit it:
 
 ```sh
-bunx nx g <%= scope %>/workspace-plugin:feature --name=note --fields=title:string,pinned:boolean
-bunx nx g <%= scope %>/workspace-plugin:migration --entity=note --name=add-color
-bunx nx g <%= scope %>/workspace-plugin:port --name=key-store
-bunx nx g <%= scope %>/workspace-plugin:adapter --port=key-store --name=keychain --runtime=server
-bunx nx g <%= scope %>/workspace-plugin:shell --name=kiosk
+bunx nx g <%= shared %>/workspace-plugin:feature --name=note --fields=title:string,pinned:boolean
+bunx nx g <%= shared %>/workspace-plugin:migration --entity=note --name=add-color
+bunx nx g <%= shared %>/workspace-plugin:port --name=key-store
+bunx nx g <%= shared %>/workspace-plugin:adapter --port=key-store --name=keychain --runtime=server
+bunx nx g <%= shared %>/workspace-plugin:shell --name=kiosk
 ```
 
-`docs/generators.md` says what each one makes and changes, and lists its options.
+`node_modules/<%= shared %>/workspace-plugin/docs/generators.md` says what each one makes and changes, and lists its options.
 
 ## Read next
 
 - `AGENTS.md`: the rules of the codebase, for people and for coding agents
-- `docs/architecture.md`: the layers and the reasons for them, and what was left out on purpose
-- `docs/sync.md`: how devices sync, and what is not built yet
-- `docs/generators.md`: each generator, its options, and what it makes and changes
-- `docs/adding-a-shell.md`: notes on other shells
+
+The rest are in `node_modules/<%= shared %>/workspace-plugin/docs`, once the app is installed:
+
+- `architecture.md`: the layers and the reasons for them, and what was left out on purpose
+- `sync.md`: how devices sync, and what is not built yet
+- `generators.md`: each generator, its options, and what it makes and changes
+- `adding-a-shell.md`: notes on other shells
 
 ## Before you ship
 
 - The app's name, ID and description are in `libs/isomorphic/<%= app %>-core/src/app/info.ts`. The ID names the data folder on people's machines: never change it after a release.
-- The desktop package is unsigned. See "Left out on purpose" in `docs/architecture.md`.
+- The desktop package is unsigned. See "Left out on purpose" in `architecture.md`.
 - The VS Code extension takes its publisher and name from the last two parts of the app's ID. To publish it, the publisher must be yours.
 - `LICENSE` is the template's MIT license. Change it, and the `license` fields in the `package.json` files, if your app's differs.
 
-This app was made from a template. `TEMPLATE_VERSION` and `CHANGELOG.md` say which version, and how to take later changes from it.
+## The shared packages
+
+Everything that is not this app's own comes from the `<%= shared %>/*` packages: the sync engine, the ports and adapters, the UI shell, and the plugin with the generators, the lint presets and the compiler settings. They are released together, and the `package.json` files here have them all at one version. To take a later one, change that version everywhere, then run `bun install` and `bun run check:all`.

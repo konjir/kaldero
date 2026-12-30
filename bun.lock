@@ -366,6 +366,9 @@
     "tools/workspace-plugin": {
       "name": "@konjir/workspace-plugin",
       "version": "0.0.0",
+      "bin": {
+        "create-app": "./src/create/main.ts",
+      },
       "dependencies": {
         "@nx/devkit": "24.2.1",
         "typescript": "7.1.2",

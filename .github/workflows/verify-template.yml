@@ -1,5 +1,6 @@
-# Proves the template itself: names a copy, runs every generator in it, and checks the result.
-# The `init` generator removes this file, because an app made from the template has no use for it.
+# Proves the packages and the template as an app will have them: packs every package, makes an
+# app from the packed plugin, runs every generator in it, and checks the result. An app made from
+# the template does not get this file.
 name: Verify template
 
 on:
@@ -43,5 +44,5 @@ jobs:
       - name: Let Electron's sandbox start on the Linux runner
         if: runner.os == 'Linux'
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-      - name: Copy, name, generate, check, delete
+      - name: Pack, make an app, generate, check, delete
         run: ${{ runner.os == 'Linux' && 'xvfb-run --auto-servernum' || '' }} bun run verify-template

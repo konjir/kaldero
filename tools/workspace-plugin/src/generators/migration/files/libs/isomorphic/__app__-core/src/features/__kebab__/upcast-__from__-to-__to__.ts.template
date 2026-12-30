@@ -1,4 +1,4 @@
-import type { Upcaster } from '<%= scope %>/sync';
+import type { Upcaster } from '<%= shared %>/sync';
 
 /**
  * Turns the fields of a "<%= kebab %>" change written at schema version <%= from %> into the fields of

@@ -7,13 +7,13 @@ description: Connect the app to something outside it (a platform API, a service,
 
 Code that touches the outside world lives in an adapter, behind a port that `core` defines. The port's contract suite says what any adapter must do.
 
-1. Is there already a port for it? Look in `libs/isomorphic/core/src/ports`. If not, make one:
+1. Is there already a port for it? Look in `src/ports` of `@konjir/core`, and of the app's own core. If not, make one:
 
    ```sh
    bunx nx g @konjir/workspace-plugin:port --name=key-store
    ```
 
-   This makes the interface, its contract suite and a memory adapter. Replace the placeholder operation with the real ones in all three, in this order: interface, contract, memory adapter. Write the contract as the behavior every adapter must have, not what one platform happens to do.
+   This makes the interface, its contract suite and a memory adapter. In an app's own repository they are the app's own, in `libs/isomorphic/<app>-core`, `<app>-contracts` and `<app>-adapters-memory`. Replace the placeholder operation with the real ones in all three, in this order: interface, contract, memory adapter. Write the contract as the behavior every adapter must have, not what one platform happens to do.
 
 2. Make the adapter. `--runtime` is `isomorphic` (web-standard APIs only), `browser` or `server` (Node, which is also Electron's main process). It decides the folder under `libs/` the package goes in:
 
@@ -21,7 +21,7 @@ Code that touches the outside world lives in an adapter, behind a port that `cor
    bunx nx g @konjir/workspace-plugin:adapter --port=key-store --name=keychain --runtime=server
    ```
 
-   It starts as a copy of the memory adapter, already running the contract suite, in `libs/<runtime>/adapters-<name>`. `docs/generators.md` lists every option of both generators.
+   It starts as a copy of the memory adapter, already running the contract suite, in `libs/<runtime>/adapters-<name>` (`<app>-adapters-<name>` in an app's own repository). `docs/generators.md` lists every option of both generators.
 
 3. Run `bun run check`. It passes as generated.
 

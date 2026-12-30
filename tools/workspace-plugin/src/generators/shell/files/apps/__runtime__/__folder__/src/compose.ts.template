@@ -1,20 +1,20 @@
 // The composition root: the one place in this shell that chooses adapters and wires them to
 // ports. Nothing else here, and nothing in the packages, may choose one.
 <%_ if (runtime === 'browser') { _%>
-import { startDevice } from '<%= scope %>/adapters-standard';
-import { webStorage } from '<%= scope %>/adapters-web';
+import { startDevice } from '<%= shared %>/adapters-standard';
+import { webStorage } from '<%= shared %>/adapters-web';
 <%_ } else { _%>
-import { appDataFolder, nodeStorage } from '<%= scope %>/adapters-node';
-import { startDevice } from '<%= scope %>/adapters-standard';
+import { appDataFolder, nodeStorage } from '<%= shared %>/adapters-node';
+import { startDevice } from '<%= shared %>/adapters-standard';
 <%_ } _%>
-import { compose, type Started } from '<%= scope %>/client-api';
-import { PortError } from '<%= scope %>/core';
+import { compose, type Started } from '<%= shared %>/client-api';
+import { PortError } from '<%= shared %>/core';
 import { deviceModules, type AppPorts } from '<%= scope %>/<%= app %>-core';
 <%_ if (runtime !== 'browser') { _%>
 import { appInfo } from '<%= scope %>/<%= app %>-core/app-info';
 <%_ } _%>
 import { schema } from '<%= scope %>/<%= app %>-storage';
-import type { DeviceStorage } from '<%= scope %>/storage-sqlite';
+import type { DeviceStorage } from '<%= shared %>/storage-sqlite';
 <%_ if (runtime !== 'browser') { _%>
 import { join } from 'node:path';
 <%_ } _%>

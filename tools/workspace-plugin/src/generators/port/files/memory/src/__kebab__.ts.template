@@ -1,4 +1,4 @@
-import type { <%= pascal %> } from '<%= scope %>/core';
+import type { <%= pascal %> } from '<%= corePackage %>';
 
 /** A <%= words %> that exists only in memory, for tests. It is available unless the test says otherwise. */
 export function memory<%= pascal %>(options: { available?: boolean } = {}): <%= pascal %> {

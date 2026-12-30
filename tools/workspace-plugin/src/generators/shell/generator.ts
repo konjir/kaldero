@@ -1,7 +1,7 @@
 import { readJson, writeJson, type Tree } from '@nx/devkit';
 import { join } from 'node:path';
 import { namesOf } from '../../names.ts';
-import { appOf, install, mustBeNew, readFromFile, scopeOf, writeTemplates } from '../../workspace.ts';
+import { appOf, install, mustBeNew, readFromFile, scopeOf, SHARED, sharedRange, writeTemplates } from '../../workspace.ts';
 
 export interface ShellOptions {
   name: string;
@@ -25,6 +25,7 @@ export default function shell(tree: Tree, options: ShellOptions): () => void {
   const folder = `${app}-${name.kebab}`;
   const project = `apps/${runtime}/${folder}`;
   mustBeNew(tree, `${project}/package.json`);
+  const shared = sharedRange(tree, app);
 
   // The device the shell starts gives the core its first two ports. The rest are the shell's to wire.
   const ports = readFromFile(tree, `libs/isomorphic/${app}-core/src/app/ports.ts`, (source) => source.interfaceMembers('AppPorts')).filter((port) => !DEVICE_PORTS.includes(port.name));
@@ -36,10 +37,14 @@ export default function shell(tree: Tree, options: ShellOptions): () => void {
     description: `The ${name.words} shell of ${app}: a composition root.`,
     license: readJson<{ license?: string }>(tree, 'package.json').license ?? 'UNLICENSED',
     type: 'module',
+    // The app's own libraries are in the workspace. The shared ones are wherever the app's core has them from.
     dependencies: Object.fromEntries(
-      [`adapters-${runtime === 'browser' ? 'web' : 'node'}`, 'adapters-standard', 'client-api', 'core', `${app}-core`, `${app}-storage`, 'storage-sqlite'].toSorted().map((library) => [`${scope}/${library}`, 'workspace:*']),
+      [
+        ...[`adapters-${runtime === 'browser' ? 'web' : 'node'}`, 'adapters-standard', 'client-api', 'core', 'storage-sqlite'].map((library) => [`${SHARED}/${library}`, shared]),
+        ...[`${app}-core`, `${app}-storage`].map((library) => [`${scope}/${library}`, 'workspace:*']),
+      ].toSorted(([a = ''], [b = '']) => a.localeCompare(b)),
     ),
-    devDependencies: { [`${scope}/adapters-memory`]: 'workspace:*' },
+    devDependencies: { [`${SHARED}/adapters-memory`]: shared },
     nx: { tags: ['layer:app', `scope:${app}`] },
   });
   writeJson(tree, `${project}/tsconfig.json`, { extends: '../tsconfig.json', include: ['src'] });

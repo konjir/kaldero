@@ -2,15 +2,10 @@
   "$schema": "http://json-schema.org/schema",
   "name": "workspace-plugin",
   "generators": {
-    "init": {
-      "factory": "./src/generators/init/generator.ts",
-      "schema": "./src/generators/init/schema.json",
-      "description": "Run once after cloning: sets the app name, npm scope and app ID everywhere, then reports anything left over."
-    },
     "port": {
       "factory": "./src/generators/port/generator.ts",
       "schema": "./src/generators/port/schema.json",
-      "description": "A port: an interface with documented behavior, its contract suite and an in-memory adapter."
+      "description": "A port: an interface with documented behavior, its contract suite and an in-memory adapter. In an app's own repository it is the app's own port."
     },
     "adapter": {
       "factory": "./src/generators/adapter/generator.ts",

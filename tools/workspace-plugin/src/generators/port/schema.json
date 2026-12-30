@@ -7,10 +7,19 @@
     "name": {
       "type": "string",
       "description": "The port's name: lower-case words joined by hyphens, such as \"notifier\" or \"key-store\".",
-      "$default": { "$source": "argv", "index": 0 },
+      "$default": {
+        "$source": "argv",
+        "index": 0
+      },
       "x-prompt": "What is the port called? (lower-case words joined by hyphens)"
+    },
+    "app": {
+      "type": "string",
+      "description": "In an app's own repository, the app the port is for: its folder name. Needed only when the workspace has more than one app. Where the shared libraries are written, the port goes into them and this is ignored."
     }
   },
-  "required": ["name"],
+  "required": [
+    "name"
+  ],
   "additionalProperties": false
 }

@@ -1,8 +1,10 @@
-// Proves the template without a sample app in it. It copies the repository to a temporary
-// folder, names the copy, runs every generator there, checks the result, and deletes the copy.
+// Proves the packages and the template, as an app will have them. It packs every package, makes
+// an app from the packed plugin in a temporary folder, runs every generator there, checks the
+// result, and deletes the folder. Then it runs the two generators that write into the shared
+// libraries in a copy of this repository, where those libraries are.
 //
 //   bun run verify-template           the whole proof
-//   bun run verify-template --keep    the same, but the copy is kept and its path printed
+//   bun run verify-template --keep    the same, but the folders are kept and their paths printed
 //
 // It runs on Node. Set TEST_BROWSERS (such as "chromium,webkit") to narrow the browsers used.
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -11,16 +13,19 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
 const root = join(import.meta.dirname, '../../..');
+const packed = join(root, 'dist/packages');
 const keep = process.argv.includes('--keep');
 
-/** What the copy is named. Made up, and nothing like the template's own name. */
+/** What the app is named. Made up, and nothing like the template's own name. */
 const APP = { name: 'Field Notes', scope: 'fieldnotes', appId: 'org.example.fieldnotes' };
-/** The app's folder in each of apps/browser, apps/electron, apps/cli, apps/vscode, apps/mcp and apps/server: init takes it from the end of the app ID. */
+/** The app's folder in each of apps/browser, apps/electron, apps/cli, apps/vscode, apps/mcp and apps/server: it is the end of the app ID. */
 const APP_FOLDER = 'fieldnotes';
+/** The scope of the app's own packages, and the scope of the shared ones, which is this repository's. */
 const scope = `@${APP.scope}`;
-const plugin = `${scope}/workspace-plugin`;
+const shared = (JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { name: string }).name.split('/')[0] ?? '';
+const plugin = `${shared}/workspace-plugin`;
 
-/** Files in the repository that are not part of the template: the brief it was built from. */
+/** Files in the repository that are not part of it as others get it: the brief it was built from. */
 const NOT_TEMPLATE = new Set(['initial-prompt.md']);
 
 // A child process must find its own workspace, not this one.
@@ -28,7 +33,9 @@ const env: NodeJS.ProcessEnv = Object.fromEntries(Object.entries(process.env).fi
 env['NX_DAEMON'] = 'false';
 env['NX_NO_CLOUD'] = 'true';
 
+/** The folder the commands run in: the app, and later the copy of this repository. */
 let copy = '';
+const folders: string[] = [];
 let step = 0;
 
 function say(message: string): void {
@@ -38,10 +45,10 @@ function say(message: string): void {
 
 class Failed extends Error {}
 
-/** Runs a command in the copy, showing what it prints. */
-function run(command: string, args: readonly string[], options: { mayFail?: boolean } = {}): boolean {
+/** Runs a command in the current folder, showing what it prints. */
+function run(command: string, args: readonly string[], options: { mayFail?: boolean; cwd?: string } = {}): boolean {
   console.log(`$ ${[command, ...args].join(' ')}`);
-  const { status } = spawnSync(command, args, { cwd: copy, env, stdio: 'inherit' });
+  const { status } = spawnSync(command, args, { cwd: options.cwd ?? copy, env, stdio: 'inherit', shell: process.platform === 'win32' });
   if (status !== 0 && options.mayFail !== true) throw new Failed(`"${[command, ...args].join(' ')}" failed.`);
   return status === 0;
 }
@@ -51,6 +58,7 @@ function output(command: string, args: readonly string[], cwd = copy): string {
 }
 
 const generate = (generator: string, ...args: string[]): boolean => run('bun', ['x', 'nx', 'g', `${plugin}:${generator}`, ...args, '--no-interactive']);
+const refused = (generator: string, ...args: string[]): boolean => !run('bun', ['x', 'nx', 'g', `${plugin}:${generator}`, ...args, '--no-interactive'], { mayFail: true });
 const changes = (): string => output('git', ['status', '--porcelain', '--untracked-files=all']);
 /** Every file git doesn't ignore: committed or not, and still there. */
 const filesOf = (folder: string): string[] =>
@@ -66,6 +74,21 @@ function write(path: string, content: string): void {
 function expect(condition: boolean, message: string): void {
   if (!condition) throw new Failed(message);
   console.log(`✓ ${message}`);
+}
+
+/** A new temporary folder that becomes the current one. Nx keeps its cache inside it, so that deleting the folder leaves nothing behind. */
+function workIn(name: string, inside = ''): string {
+  const made = mkdtempSync(join(tmpdir(), `${name}-`));
+  folders.push(made);
+  copy = join(made, inside);
+  env['NX_CACHE_DIRECTORY'] = join(copy, '.nx/cache');
+  env['NX_WORKSPACE_DATA_DIRECTORY'] = join(copy, '.nx/workspace-data');
+  return made;
+}
+
+function commit(message: string): void {
+  run('git', ['add', '--all']);
+  run('git', ['-c', 'user.name=verify-template', '-c', 'user.email=verify-template@example.invalid', 'commit', '--quiet', '--no-gpg-sign', '--message', message]);
 }
 
 // ---- The made-up entity, and the tests that only this proof needs --------------------------------
@@ -134,13 +157,13 @@ test('a widget made in the editor is still there when the editor is closed and o
 // It runs beside the desktop app's tests, because that app is where the app's own code meets the
 // Node adapters. It opens no window: Playwright is only the test runner.
 const syncTest = `import { expect, test } from '@playwright/test';
-import { folderRemoteStore, nodeStorage } from '${scope}/adapters-node';
-import { startDevice } from '${scope}/adapters-standard';
-import { compose, createClient } from '${scope}/client-api';
-import { deviceOwner } from '${scope}/core';
 import { deviceModules, type Api } from '${scope}/${APP_FOLDER}-core';
 import { schema } from '${scope}/${APP_FOLDER}-storage';
-import { sync } from '${scope}/sync';
+import { folderRemoteStore, nodeStorage } from '${shared}/adapters-node';
+import { startDevice } from '${shared}/adapters-standard';
+import { compose, createClient } from '${shared}/client-api';
+import { deviceOwner } from '${shared}/core';
+import { sync } from '${shared}/sync';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -221,40 +244,51 @@ it('a widget made by one run of the command is still there in the next', async (
 
 // ---- The proof ---------------------------------------------------------------------------------
 
-function verify(): void {
-  say('Copy the repository to a temporary folder');
-  copy = mkdtempSync(join(tmpdir(), 'verify-template-'));
-  // Nx keeps a workspace's cache in the home folder once the workspace has a commit. The copy's
-  // is kept inside the copy, so that deleting the copy leaves nothing behind.
-  env['NX_CACHE_DIRECTORY'] = join(copy, '.nx/cache');
-  env['NX_WORKSPACE_DATA_DIRECTORY'] = join(copy, '.nx/workspace-data');
-  const files = filesOf(root).filter((path) => !NOT_TEMPLATE.has(path));
-  for (const path of files) cpSync(join(root, path), join(copy, path), { recursive: true });
-  console.log(`${files.length} files copied to ${copy}`);
+/** An app, made from the packed plugin as `bunx` would run it, on the packed packages. */
+function anApp(): void {
+  say('Pack every package, and try each');
+  run('node', [join(root, 'tools/workspace-plugin/scripts/pack.ts')], { cwd: root });
+
+  say('Make an app from the packed plugin');
+  const made = workIn('verify-template', APP_FOLDER);
+  // The plugin's command, installed as it would be from npm, in a folder beside the app.
+  const tool = join(made, 'tool');
+  mkdirSync(tool);
+  writeFileSync(join(tool, 'package.json'), JSON.stringify({ name: 'tool', private: true }));
+  const pluginFile = readFileSync(join(packed, 'PACKAGES'), 'utf8').split('\n').map((line) => line.split('\t')).find(([name]) => name === plugin)?.[2] ?? '';
+  run('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', '--loglevel=error', join(packed, pluginFile)], { cwd: tool });
+  const create = (...args: string[]): boolean => run(join(tool, 'node_modules/.bin/create-app'), args, { cwd: made, mayFail: true });
+  const named = [`--name=${APP.name}`, `--scope=${APP.scope}`, `--appId=${APP.appId}`, `--packed=${packed}`];
+  expect(!create(APP_FOLDER, `--name=${APP.name}`, `--scope=${APP.scope}`, '--appId=Not An ID'), 'An app ID that is not one is refused');
+  expect(!existsSync(copy), 'and nothing was written');
+  expect(create(APP_FOLDER, ...named), 'The app is made');
+  expect(!create(APP_FOLDER, ...named), 'A folder that is not empty is refused');
   run('git', ['init', '--quiet', '--initial-branch=main']);
-  run('git', ['add', '--all']);
-  run('git', ['-c', 'user.name=verify-template', '-c', 'user.email=verify-template@example.invalid', 'commit', '--quiet', '--no-gpg-sign', '--message', 'The template as cloned']);
+  commit('The app as made');
 
-  say('Install, once');
-  run('bun', ['install', '--frozen-lockfile']);
-
-  say('Name the app with init');
-  run('bun', ['x', 'nx', 'g', '@konjir/workspace-plugin:init', `--name=${APP.name}`, `--scope=${APP.scope}`, `--appId=${APP.appId}`, '--no-interactive']);
+  // Where the packed files are is written in the app, and may itself hold the template's name. Nothing else may.
   const leftOver = filesOf(copy).flatMap((path) => {
     const bytes = readFileSync(join(copy, path));
     if (bytes.includes(0)) return [];
-    return bytes.toString('utf8').split('\n').flatMap((line, index) => (/starter/i.test(line) ? [`${path}:${index + 1}: ${line.trim().slice(0, 120)}`] : []));
+    return bytes.toString('utf8').replaceAll(packed, '').split('\n').flatMap((line, index) => (/starter/i.test(line) ? [`${path}:${index + 1}: ${line.trim().slice(0, 120)}`] : []));
   });
   if (leftOver.length > 0) console.log(leftOver.join('\n'));
-  expect(leftOver.length === 0, 'Nothing of the template’s own name is left after init');
+  expect(leftOver.length === 0, 'Nothing of the template’s own name is left in the app');
   const appFolders = [`apps/browser/${APP_FOLDER}`, `apps/electron/${APP_FOLDER}`, `apps/cli/${APP_FOLDER}`, `apps/vscode/${APP_FOLDER}`, `apps/mcp/${APP_FOLDER}`, `apps/server/${APP_FOLDER}`, ...['core', 'storage', 'memory'].map((layer) => `libs/isomorphic/${APP_FOLDER}-${layer}`), `libs/browser/${APP_FOLDER}-ui`];
-  expect(appFolders.every((folder) => existsSync(join(copy, folder, 'package.json'))), `The app's folders carry its name: ${appFolders.join(', ')}`);
-  const oldFolders = appFolders.map((folder) => folder.replace(APP_FOLDER, 'starter')).filter((folder) => existsSync(join(copy, folder)));
-  expect(oldFolders.length === 0, `Nothing is left in the folders they had before${oldFolders.length === 0 ? '' : `: ${oldFolders.join(', ')}`}`);
-  expect(!run('bun', ['x', 'nx', 'g', `${plugin}:init`, '--name=Again', '--scope=again', '--appId=org.example.again', '--no-interactive'], { mayFail: true }), 'init is gone once it has run, so it cannot run twice');
+  expect(appFolders.every((each) => existsSync(join(copy, each, 'package.json'))), `The app's folders carry its name: ${appFolders.join(', ')}`);
+  const projects = filesOf(copy).filter((path) => /^(apps|libs)\/[^/]+\/[^/]+\/package\.json$/.test(path));
+  expect(projects.length === appFolders.length, `and they are all the projects there are: the shared libraries are not in the app`);
+  const mentioned = filesOf(copy).filter((path) => path.endsWith('.md')).flatMap((path) => [...readFileSync(join(copy, path), 'utf8').matchAll(/`((?:node_modules\/[^`\s]+|docs)\/[a-z-]+\.md)`/g)].map(([, document = '']) => document));
+  expect(mentioned.length > 0, `The app's pages name ${new Set(mentioned).size} documents`);
+
+  say('Install');
+  run('bun', ['install']);
+  const missing = [...new Set(mentioned)].filter((document) => !existsSync(join(copy, document)));
+  expect(missing.length === 0, `Every document the app's pages name is there${missing.length === 0 ? '' : `. Missing: ${missing.join(', ')}`}`);
+  commit('Installed');
 
   say('A dry run changes nothing');
-  const named = changes();
+  const before = changes();
   for (const [generator, ...args] of [
     ['port', '--name=key-store'],
     ['feature', '--name=widget'],
@@ -264,13 +298,13 @@ function verify(): void {
   ] as const) {
     generate(generator, ...args, '--dry-run');
   }
-  expect(changes() === named, 'After five dry runs, no file has changed');
+  expect(changes() === before, 'After five dry runs, no file has changed');
 
   say('Run every generator');
+  // A port of the app's own, and an adapter for it in a new package that runs on Node.
   generate('port', '--name=key-store');
-  // An adapter for the new port, in a new package that runs on Node.
   generate('adapter', '--port=key-store', '--name=keychain', '--runtime=server');
-  // Two adapters in one new package that runs anywhere, the second added to the first's package.
+  // Two adapters for shared ports, in one new package that runs anywhere, the second added to the first's package.
   generate('adapter', '--port=remote-store', '--name=cloud');
   generate('adapter', '--port=blob-store', '--name=cloud');
   // And one that is tested in real browsers.
@@ -281,11 +315,17 @@ function verify(): void {
   generate('migration', '--entity=widget', '--name=add-priority');
   generate('shell', '--name=kiosk');
   generate('shell', '--name=worker', '--runtime=server');
-  const made = ['libs/server/adapters-keychain', 'libs/isomorphic/adapters-cloud', 'libs/browser/adapters-webview', `apps/browser/${APP_FOLDER}-kiosk`, `apps/server/${APP_FOLDER}-worker`];
-  expect(made.every((project) => existsSync(join(copy, project, 'package.json'))), `Each new project is in its runtime's folder, and each new shell carries the app's name: ${made.join(', ')}`);
+  const made2 = [
+    ...['contracts', 'adapters-memory', 'adapters-cloud'].map((library) => `libs/isomorphic/${APP_FOLDER}-${library}`),
+    `libs/server/${APP_FOLDER}-adapters-keychain`,
+    `libs/browser/${APP_FOLDER}-adapters-webview`,
+    `apps/browser/${APP_FOLDER}-kiosk`,
+    `apps/server/${APP_FOLDER}-worker`,
+  ];
+  expect(made2.every((project) => existsSync(join(copy, project, 'package.json'))), `Each new project is in its runtime's folder and carries the app's name: ${made2.join(', ')}`);
 
   say('Generators never overwrite');
-  const before = changes();
+  const generated = changes();
   for (const [generator, ...args] of [
     ['port', '--name=key-store'],
     ['feature', '--name=widget'],
@@ -295,9 +335,9 @@ function verify(): void {
     ['adapter', '--port=blob-store', '--name=cloud'],
     ['adapter', '--port=sql-driver', '--name=cloud'],
   ] as const) {
-    expect(!run('bun', ['x', 'nx', 'g', `${plugin}:${generator}`, ...args, '--no-interactive'], { mayFail: true }), `${generator} ${args.join(' ')} is refused`);
+    expect(refused(generator, ...args), `${generator} ${args.join(' ')} is refused`);
   }
-  expect(changes() === before, 'The refused generators changed nothing');
+  expect(changes() === generated, 'The refused generators changed nothing');
 
   say('Add the tests that create a record and find it after a restart, and the two-device sync');
   write(`apps/browser/${APP_FOLDER}/test/widgets.test.ts`, browserTest);
@@ -305,33 +345,58 @@ function verify(): void {
   write(`apps/electron/${APP_FOLDER}/test/widgets-sync.test.ts`, syncTest);
   write(`apps/cli/${APP_FOLDER}/test/widgets.test.ts`, cliTest);
   write(`apps/vscode/${APP_FOLDER}/test/widgets.test.ts`, vscodeTest);
-  // The sync test calls the engine itself, which the desktop app does not do yet, so the app gains that dependency.
+  // The sync test calls the engine itself, which the desktop app does not do yet, so the app gains that dependency, as it has the other shared packages.
   const manifestPath = join(copy, `apps/electron/${APP_FOLDER}/package.json`);
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as { devDependencies: Record<string, string> };
-  manifest.devDependencies[`${scope}/sync`] = 'workspace:*';
+  const core = JSON.parse(readFileSync(join(copy, `libs/isomorphic/${APP_FOLDER}-core/package.json`), 'utf8')) as { dependencies: Record<string, string> };
+  manifest.devDependencies[`${shared}/sync`] = core.dependencies[`${shared}/sync`] ?? '';
   writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
   run('bun', ['install']);
 
   say('Run check: lint, typecheck, tests and build for everything that changed');
   run('bun', ['run', 'check']);
-  const projects = JSON.parse(output('bun', ['x', 'nx', 'show', 'projects', '--json'])) as string[];
+  const all = JSON.parse(output('bun', ['x', 'nx', 'show', 'projects', '--json'])) as string[];
   const affected = new Set(JSON.parse(output('bun', ['x', 'nx', 'show', 'projects', '--affected', '--json'])) as string[]);
-  expect(projects.length > 0 && projects.every((name) => affected.has(name)), `check covered all ${projects.length} projects, the generated ones included`);
+  expect(all.length === appFolders.length + made2.length && all.every((name) => affected.has(name)), `check covered all ${all.length} projects, the generated ones included`);
+}
+
+/**
+ * The same two generators, where the shared libraries are written: a copy of this repository.
+ * There a port and an adapter go into the shared libraries, and are every app's.
+ */
+function theSharedLibraries(): void {
+  say('Copy this repository, and add a shared port and two shared adapters');
+  workIn('verify-shared');
+  const files = filesOf(root).filter((path) => !NOT_TEMPLATE.has(path));
+  for (const path of files) cpSync(join(root, path), join(copy, path), { recursive: true });
+  run('git', ['init', '--quiet', '--initial-branch=main']);
+  commit('The repository as it is');
+  run('bun', ['install', '--frozen-lockfile']);
+  generate('port', '--name=key-store');
+  generate('adapter', '--port=key-store', '--name=keychain', '--runtime=server');
+  generate('adapter', '--port=blob-store', '--name=cloud');
+  const made = ['libs/isomorphic/core/src/ports/key-store.ts', 'libs/isomorphic/contracts/src/key-store.ts', 'libs/isomorphic/adapters-memory/src/key-store.ts', 'libs/server/adapters-keychain/package.json', 'libs/isomorphic/adapters-cloud/package.json'];
+  expect(made.every((path) => existsSync(join(copy, path))), `They are in the shared libraries: ${made.join(', ')}`);
+  expect(refused('port', '--name=key-store'), 'port --name=key-store is refused the second time');
+
+  say('Check the libraries they touched');
+  run('bun', ['x', 'nx', 'run-many', '-t', 'lint', 'typecheck', 'test', '-p', ...['core', 'contracts', 'adapters-memory', 'adapters-keychain', 'adapters-cloud'].map((library) => `${shared}/${library}`)]);
 }
 
 let failure: unknown;
 let failedAt = 0;
 try {
-  verify();
+  anApp();
+  theSharedLibraries();
 } catch (error) {
   failure = error;
   failedAt = step;
 }
-if (copy !== '') {
-  if (keep) console.log(`\nKept: ${copy}`);
+if (folders.length > 0) {
+  if (keep) console.log(`\nKept: ${folders.join(', ')}`);
   else {
-    say('Delete the folder');
-    rmSync(copy, { recursive: true, force: true, maxRetries: 3 });
+    say('Delete the folders');
+    for (const made of folders) rmSync(made, { recursive: true, force: true, maxRetries: 3 });
   }
 }
 if (failure === undefined) console.log('\nverify-template passed.');

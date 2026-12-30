@@ -1,4 +1,4 @@
-import { defineModule, method } from '<%= scope %>/core';
+import { defineModule, method } from '<%= shared %>/core';
 import { z } from 'zod';
 
 /**

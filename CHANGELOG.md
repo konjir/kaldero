@@ -1,8 +1,8 @@
-# Template changelog
+# Changelog
 
-This file and `TEMPLATE_VERSION` record the version of the template this repository was made from. They are not the app's own changelog.
+What changed in the shared packages and in the app template, by the version they were released at. An app has that version in its `package.json` files, as the version of every `@konjir/*` package.
 
-To bring a later version of the template into an app: read the template's current copy of this file from the version in `TEMPLATE_VERSION` onward, copy over what you want, and then set `TEMPLATE_VERSION` to the version you copied from. Each entry names the files it touched, so that a change can be taken on its own.
+To bring a later version into an app: change that version, run `bun install` and `bun run check:all`, and read the entries here from the app's old version onward. What an app has from the template as files of its own (its shells, the settings of its runtime folders, `AGENTS.md`) does not change with the version: each entry names the files it touched, so that a change to those can be copied over.
 
 Entries marked **Data** change stored data or the sync format, and say what an existing app must do.
 
@@ -16,7 +16,8 @@ The first version.
 - **Modules.** Everything an app can do is a method, written once: its description, its input as a zod object, who may call it and what it does. `compose` wires modules to the ports they need, so a missing port is a type error, and checks every call. The UI's typed client and the command line are made from the modules. `method`, `defineModule` and `ApiOf` in `libs/isomorphic/core`; `compose` and `createClient` in `libs/isomorphic/client-api`; `libs/isomorphic/starter-core/src/app/modules.ts`.
 - **JSON-RPC.** A call crosses every boundary as a JSON-RPC 2.0 message: Electron IPC, a web view's messages, the socket between shells, a browser's tabs. `answer`, `sendOver` and `connect` in `libs/isomorphic/client-api`.
 - **A server.** `apps/server/starter` hosts the app's `serverModules` over HTTP, on Hono: one address that takes JSON-RPC (`httpHost` in `libs/isomorphic/http`), a typed client for it (`overHttp`), sign-in on every call behind the `SignIn` port (`jwtSignIn` in `libs/isomorphic/adapters-jwt`, with a contract suite), settings checked as it starts (`readConfig`), and a log line for each call (`logged`). Its `remote` module keeps files for each person who signs in, and `serverRemoteStore` makes a `RemoteStore` of it, so devices can sync through the app's own server.
-- **Published packages.** Every shared library is an `@konjir/*` package, released together at one version with provenance: `bun run pack`, `bun run verify-packages`, `.github/workflows/publish.yml`, and `docs/releasing.md`.
+- **Published packages.** Every shared library is an `@konjir/*` package, released together at one version with provenance: `bun run pack`, `.github/workflows/publish.yml`, and `docs/releasing.md`.
+- **An app is a repository of its own.** `bunx @konjir/workspace-plugin <folder>` makes one from the example app, depending on the shared packages by version. The plugin is published with them, and carries the generators, the lint presets, the compiler settings, the documents and the template. `port` and `adapter` write into the app's own libraries there. This replaces cloning the repository and running `init`.
 - **Tools for agents.** `apps/mcp/starter` is an MCP server with a tool for every method of the app's modules, over standard input and output, on the device's data. `libs/server/mcp` makes the tools, on `@modelcontextprotocol/server`, and serves them over HTTP too: the server has them at `/mcp`.
 - **Storage.** Migrations, change log and view tables over a `SqlDriver` port; SQLite WebAssembly on OPFS for browsers, `node:sqlite` for Node and Electron; blob stores. `libs/isomorphic/storage-sqlite`, `libs/browser/adapters-web`, `libs/server/adapters-node`.
 - **Sync.** Replicate, fold and the composed operations, with six variation points and an encryption codec. Remote format 1. `libs/isomorphic/sync`.

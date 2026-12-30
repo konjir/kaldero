@@ -1,8 +1,8 @@
-import { openMemorySqlDriver } from '<%= scope %>/adapters-memory';
+import { openMemorySqlDriver } from '<%= shared %>/adapters-memory';
 import { <%= camel %>Definition } from '<%= scope %>/<%= app %>-core';
 import { migrations } from '<%= scope %>/<%= app %>-storage';
-import { migrate } from '<%= scope %>/storage-sqlite';
-import { assertUpcasters, formatHlc, upcast, type Change } from '<%= scope %>/sync';
+import { migrate } from '<%= shared %>/storage-sqlite';
+import { assertUpcasters, formatHlc, upcast, type Change } from '<%= shared %>/sync';
 import { describe, expect, it } from 'bun:test';
 
 /** A change as schema version <%= from %> wrote it. This is history, so it never changes, whatever the fields become. */

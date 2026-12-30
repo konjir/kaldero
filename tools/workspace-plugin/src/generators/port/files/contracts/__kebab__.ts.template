@@ -1,5 +1,5 @@
-import type { <%= pascal %> } from '<%= scope %>/core';
-import type { Factory, TestApi } from './test-api.ts';
+import type { <%= pascal %> } from '<%= corePackage %>';
+import type { Factory, TestApi } from '<%= testApi %>';
 
 /** What every <%= pascal %> adapter must do. `make` gives a new adapter for each test. */
 export function <%= camel %>Contract(make: Factory<<%= pascal %>>, { describe, it, expect }: TestApi): void {

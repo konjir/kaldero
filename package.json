@@ -29,7 +29,6 @@
     "check:all": "nx run-many -t lint typecheck test build",
     "verify-template": "node tools/workspace-plugin/scripts/verify-template.ts",
     "pack": "node tools/workspace-plugin/scripts/pack.ts",
-    "verify-packages": "node tools/workspace-plugin/scripts/verify-packages.ts",
     "release:patch": "bash tools/publish/release.sh patch",
     "release:minor": "bash tools/publish/release.sh minor",
     "release:major": "bash tools/publish/release.sh major",

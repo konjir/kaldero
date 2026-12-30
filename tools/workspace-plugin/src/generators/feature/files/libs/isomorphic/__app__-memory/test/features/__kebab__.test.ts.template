@@ -1,5 +1,5 @@
 import { <%= camel %>Definition } from '<%= scope %>/<%= app %>-core';
-import { assertUpcasters } from '<%= scope %>/sync';
+import { assertUpcasters } from '<%= shared %>/sync';
 import { describe, expect, it } from 'bun:test';
 import { startMemoryApp } from '../../src/index.ts';
 

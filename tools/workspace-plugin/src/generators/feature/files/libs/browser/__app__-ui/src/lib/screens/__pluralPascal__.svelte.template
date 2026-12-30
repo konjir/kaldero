@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { <%= pascal %> } from '<%= scope %>/<%= app %>-core';
-  import { data, Heading, report } from '<%= scope %>/ui';
+  import { data, Heading, report } from '<%= shared %>/ui';
   import { Button } from '$ui/components/ui/button/index.ts';
   import { getApp } from '../app.ts';
 

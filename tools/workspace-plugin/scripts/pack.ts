@@ -1,5 +1,5 @@
-// Makes what npm gets: one packed file for every shared library, all at the version in the
-// root package.json, with their checksums. Nothing is published from a library's own folder,
+// Makes what npm gets: one packed file for every shared library and for the workspace plugin,
+// all at the version in the root package.json, with their checksums. Nothing is published from a library's own folder,
 // whose package.json stays private and points at TypeScript source. This script writes the
 // published form of each, and the release workflow publishes exactly the files it makes.
 //
@@ -8,13 +8,16 @@
 //   bun run pack --names      only print the names of the packages, in the order they are published
 //
 // A library in libs/isomorphic or libs/server is compiled to JavaScript and type definitions,
-// because Node runs it. A library in libs/browser ships its source, because only an app's
-// bundler ever reads it; a file it exports for Node, such as a Vite preset, is compiled.
+// because Node runs it, and brings its source as well, for people and agents to read. A library
+// in libs/browser ships only its source, because only an app's bundler ever reads it; a file it
+// exports for Node, such as a Vite preset, is compiled. The plugin is compiled too, and carries
+// what an app gets from it besides code: the template, the lint presets and the compiler settings.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
+import { writeTemplate } from './template.ts';
 
 const root = join(import.meta.dirname, '../../..');
 const out = join(root, 'dist/packages');
@@ -25,6 +28,8 @@ interface Manifest {
   readonly description?: string;
   readonly license?: string;
   readonly exports?: Readonly<Record<string, string>>;
+  readonly bin?: Readonly<Record<string, string>>;
+  readonly generators?: string;
   readonly dependencies?: Readonly<Record<string, string>>;
   readonly peerDependencies?: Readonly<Record<string, string>>;
   readonly engines?: { readonly node?: string };
@@ -47,17 +52,23 @@ const fail = (message: string): never => {
   throw new Error(message);
 };
 
+const PLUGIN = 'tools/workspace-plugin';
+
 const rootManifest = readManifest('.');
 const version = rootManifest.version ?? fail('The root package.json has no version.');
 const repository = rootManifest.repository ?? fail('The root package.json has no repository. npm refuses provenance without one.');
 
 /** Every shared library, each after the ones it needs, so that none is ever published before what it depends on. */
 function libraries(): Library[] {
-  const found = readdirSync(join(root, 'libs')).flatMap((runtime) =>
-    readdirSync(join(root, 'libs', runtime), { withFileTypes: true })
-      .filter((entry) => entry.isDirectory() && existsSync(join(root, 'libs', runtime, entry.name, 'package.json')))
-      .map((entry) => ({ runtime, folder: `libs/${runtime}/${entry.name}`, manifest: readManifest(`libs/${runtime}/${entry.name}`) })),
-  );
+  const found = [
+    ...readdirSync(join(root, 'libs')).flatMap((runtime) =>
+      readdirSync(join(root, 'libs', runtime), { withFileTypes: true })
+        .filter((entry) => entry.isDirectory() && existsSync(join(root, 'libs', runtime, entry.name, 'package.json')))
+        .map((entry) => ({ runtime, folder: `libs/${runtime}/${entry.name}`, manifest: readManifest(`libs/${runtime}/${entry.name}`) })),
+    ),
+    // The plugin runs on Node, as the server libraries do.
+    { runtime: 'server', folder: PLUGIN, manifest: readManifest(PLUGIN) },
+  ];
   const shared = found.filter(({ manifest }) => manifest.nx?.tags?.includes('scope:shared') === true);
   const names = new Set(shared.map(({ manifest }) => manifest.name));
   const waiting = shared.map((each) => ({ ...each, name: each.manifest.name, needs: Object.keys(each.manifest.dependencies ?? {}).filter((name) => names.has(name)) })).toSorted((a, b) => a.name.localeCompare(b.name));
@@ -91,7 +102,10 @@ function compile(library: Library, all: readonly Library[], settings: { extends:
 
 const filesIn = (folder: string): string[] => readdirSync(folder, { recursive: true, withFileTypes: true }).flatMap((entry) => (entry.isFile() ? [join(entry.parentPath, entry.name)] : []));
 
-const IMPORTS_TYPESCRIPT = /((?:from|import)\s*\(?\s*['"]\.{1,2}\/[^'"]+)(?<!\.d)\.ts(['"])/g;
+// An import of a TypeScript file beside this one: as a statement, which ends a line that has no
+// string before it, or as `import('./file.ts')`. Text that only looks like one, inside a string
+// that a generator writes into a file, is not one.
+const IMPORTS_TYPESCRIPT = [/^((?:[^'"`\n]*\bfrom|\s*import)\s*['"]\.{1,2}\/[^'"\n]+)(?<!\.d)\.ts(['"])/gm, /(\bimport\(\s*['"]\.{1,2}\/[^'"\n]+)(?<!\.d)\.ts(['"]\s*\))/g];
 
 /**
  * The compiler turns `./file.ts` into `./file.js` in the JavaScript it writes, and leaves the
@@ -100,12 +114,15 @@ const IMPORTS_TYPESCRIPT = /((?:from|import)\s*\(?\s*['"]\.{1,2}\/[^'"]+)(?<!\.d
  */
 function pointAtJavaScript(folder: string): void {
   for (const file of filesIn(folder)) {
-    if (file.endsWith('.d.ts')) writeFileSync(file, readFileSync(file, 'utf8').replaceAll(IMPORTS_TYPESCRIPT, '$1.js$2'));
-    if (/\.(js|d\.ts)$/.test(file) && readFileSync(file, 'utf8').search(IMPORTS_TYPESCRIPT) !== -1) fail(`${file} still imports a .ts file.`);
+    if (file.endsWith('.d.ts')) writeFileSync(file, IMPORTS_TYPESCRIPT.reduce((text, pattern) => text.replaceAll(pattern, '$1.js$2'), readFileSync(file, 'utf8')));
+    if (/\.(js|d\.ts)$/.test(file) && IMPORTS_TYPESCRIPT.some((pattern) => readFileSync(file, 'utf8').search(pattern) !== -1)) fail(`${file} still imports a .ts file.`);
   }
 }
 
 type Target = string | Readonly<Record<string, string>>;
+
+/** The file a command's source is compiled to. */
+const compiledFrom = (target: string): string => target.replace(/^\.\/src\/(.+)\.ts$/, './dist/$1.js');
 
 /** Builds one library into `dist/packages/<name>`, as npm will have it, and returns its exports. */
 function stage(library: Library, all: readonly Library[]): { folder: string; exports: Record<string, Target> } {
@@ -120,9 +137,10 @@ function stage(library: Library, all: readonly Library[]): { folder: string; exp
     compile(library, all, { extends: join(source, 'tsconfig.json'), include: [join(source, 'src')], rootDir: join(source, 'src'), outDir: join(source, 'dist') });
     pointAtJavaScript(join(source, 'dist'));
     cpSync(join(source, 'dist'), join(staged, 'dist'), { recursive: true });
-  } else {
-    cpSync(join(source, 'src'), join(staged, 'src'), { recursive: true });
+    // What the compiler does not write goes beside what it does: a generator's templates and the description of its options.
+    for (const file of filesIn(join(source, 'src')).filter((path) => !path.endsWith('.ts'))) cpSync(file, join(staged, 'dist', relative(join(source, 'src'), file)));
   }
+  cpSync(join(source, 'src'), join(staged, 'src'), { recursive: true });
   const hasSvelte = !compiled && filesIn(join(staged, 'src')).some((path) => path.endsWith('.svelte'));
   for (const [entry, target] of Object.entries(manifest.exports ?? fail(`${name} has no exports.`))) {
     const inSource = /^\.\/src\/(.+)\.ts$/.exec(target)?.[1];
@@ -135,8 +153,14 @@ function stage(library: Library, all: readonly Library[]): { folder: string; exp
       // A file for Node, beside the source: it is compiled to where it was, so that what it says of the files around it stays true.
       compile(library, all, { extends: join(source, 'tsconfig.tools.json'), include: [join(source, `${besideSource}.ts`)], rootDir: source, outDir: staged });
       exports[entry] = { types: `./${besideSource}.d.ts`, default: `./${besideSource}.js` };
+    } else if (/^\.\/[^/]+\.json$/.test(target)) {
+      // A file of settings, published as it is.
+      cpSync(join(source, target), join(staged, target));
+      exports[entry] = target;
     } else fail(`${name} exports ${target}, and this script does not know how to publish that.`);
   }
+  const extra = folder === PLUGIN ? stagePlugin(staged, all) : { exports: {}, files: [] };
+  Object.assign(exports, extra.exports);
   const targets = Object.values(exports).flatMap((target) => (typeof target === 'string' ? [target] : Object.values(target)));
   for (const target of targets) if (target !== './package.json' && !existsSync(join(staged, target))) fail(`${name} exports ${target}, which was not built.`);
 
@@ -149,7 +173,9 @@ function stage(library: Library, all: readonly Library[]): { folder: string; exp
     repository: { ...repository, directory: folder },
     ...(runtime === 'server' && rootManifest.engines?.node !== undefined ? { engines: { node: rootManifest.engines.node } } : {}),
     exports,
-    files: [...new Set(targets.filter((target) => target !== './package.json').map((target) => (target.split('/').length > 2 ? target.split('/')[1] : [target.slice(2), target.slice(2).replace(/\.js$/, '.d.ts')])).flat())].toSorted(),
+    ...(manifest.bin === undefined ? {} : { bin: Object.fromEntries(Object.entries(manifest.bin).map(([command, target]) => [command, compiledFrom(target)])) }),
+    ...(manifest.generators === undefined ? {} : { generators: manifest.generators }),
+    files: [...new Set(['src', ...extra.files, ...targets.filter((target) => target !== './package.json').flatMap((target) => (target.split('/').length > 2 ? [target.split('/')[1] ?? ''] : [target.slice(2), target.slice(2).replace(/\.js$/, '.d.ts')]))])].toSorted(),
     // The libraries here are released together, so each needs exactly the others of its own version.
     dependencies: Object.fromEntries(Object.entries(manifest.dependencies ?? {}).map(([dependency, range]) => [dependency, library.needs.includes(dependency) ? version : range])),
     ...(manifest.peerDependencies === undefined ? {} : { peerDependencies: manifest.peerDependencies }),
@@ -162,6 +188,25 @@ function stage(library: Library, all: readonly Library[]): { folder: string; exp
   if (existsSync(readme)) cpSync(readme, join(staged, 'README.md'));
   else writeFileSync(join(staged, 'README.md'), `# ${name}\n\n${published.description}\n\nOne of the packages of ${repository.url.replace(/^git\+/, '').replace(/\.git$/, '')}, which are released together at one version.\n`);
   return { folder: staged, exports };
+}
+
+/**
+ * What an app gets from the plugin besides its code. The generators are listed by the files
+ * they were compiled to. The lint presets and the compiler settings are the ones this
+ * repository uses. The template is this repository without what is published.
+ */
+function stagePlugin(staged: string, all: readonly Library[]): { exports: Record<string, Target>; files: string[] } {
+  const listed = readFileSync(join(staged, 'generators.json'), 'utf8').replaceAll(/"\.\/src\/([^"]+?)(\.ts)?"/g, (_whole, path: string, typescript: string | undefined) => `"./dist/${path}${typescript === undefined ? '' : '.js'}"`);
+  writeFileSync(join(staged, 'generators.json'), listed);
+  cpSync(join(root, 'tools/lint'), join(staged, 'lint'), { recursive: true });
+  cpSync(join(root, 'tsconfig.base.json'), join(staged, 'tsconfig.base.json'));
+  cpSync(join(root, 'docs'), join(staged, 'docs'), { recursive: true });
+  // The versions of the test tools that a new adapters package is given, from the libraries here that use them.
+  const tools = Object.assign({}, ...['libs/browser/adapters-web', 'libs/server/adapters-node'].map((folder) => (JSON.parse(readFileSync(join(root, folder, 'package.json'), 'utf8')) as { devDependencies?: Record<string, string> }).devDependencies)) as Record<string, string>;
+  writeFileSync(join(staged, 'versions.json'), `${JSON.stringify(Object.fromEntries(['@vitest/browser-playwright', 'playwright', 'vite', 'vitest'].map((name) => [name, tools[name] ?? fail(`No library lists ${name} any more.`)])), undefined, 2)}\n`);
+  const written = writeTemplate(root, join(staged, 'template'), version, all);
+  console.log(`The template has ${written.length} files.`);
+  return { exports: { './tsconfig.base.json': './tsconfig.base.json' }, files: ['docs', 'generators.json', 'lint', 'template', 'tsconfig.base.json', 'versions.json'] };
 }
 
 /** Installs the packed files in an empty project outside this repository, as an app would, and loads each. */
@@ -199,7 +244,11 @@ if (process.argv.includes('--names')) {
   mkdirSync(out, { recursive: true });
   const packed = all.map((library) => {
     const { folder, exports } = stage(library, all);
-    const [{ filename }] = JSON.parse(run('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', out], folder)) as [{ filename: string }];
+    const [{ filename, files }] = JSON.parse(run('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', out], folder)) as [{ filename: string; files: { path: string }[] }];
+    // npm leaves some files out of a package whatever it is told, a .gitignore among them. None of the template's may be one.
+    const kept = new Set(files.map(({ path }) => path));
+    const dropped = existsSync(join(folder, 'template')) ? filesIn(join(folder, 'template')).map((path) => relative(folder, path).replaceAll('\\', '/')).filter((path) => !kept.has(path)) : [];
+    if (dropped.length > 0) fail(`npm left these files of the template out of ${library.name}:\n${dropped.join('\n')}`);
     console.log(`${library.name}@${version}  ${filename}`);
     return { library, file: filename, exports };
   });

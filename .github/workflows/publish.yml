@@ -3,7 +3,7 @@
 # file in the npm-publish environment (tools/publish/npm-trust.sh). It runs when a v<version>
 # release tag is pushed (bun run release:push). docs/releasing.md has the whole procedure.
 #
-# The `init` generator removes this file, because an app made from the template publishes nothing.
+# An app made from the template does not get this file: it publishes nothing.
 #
 # Hardening:
 # - only repository admins can create v* tags (a tag ruleset), and the npm-publish environment

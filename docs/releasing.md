@@ -1,6 +1,6 @@
 # Releasing
 
-Every shared library is published to npm as an `@konjir/*` package: the projects in `libs/` tagged `scope:shared`. They are released together, at one version, which is written in one place: `version` in the root `package.json`. The example app's own libraries and the apps are not published.
+Every shared library is published to npm as an `@konjir/*` package: the projects in `libs/` tagged `scope:shared`, and the plugin, `tools/workspace-plugin`. They are released together, at one version, which is written in one place: `version` in the root `package.json`. The example app's own libraries and the apps are not published.
 
 Publishing happens in GitHub Actions (`.github/workflows/publish.yml`), through npm trusted publishing. Every package gets a provenance attestation, and no npm token is stored anywhere. The workflow runs when a `v<version>` tag is pushed. A push to `main` or to any other branch never publishes.
 
@@ -8,7 +8,8 @@ Publishing happens in GitHub Actions (`.github/workflows/publish.yml`), through 
 
 A library's own `package.json` is private and points at TypeScript source, which is how the repository uses it. Nothing is published from a library's folder. `bun run pack` writes the published form of each into `dist/packages`:
 
-- A library in `libs/isomorphic` or `libs/server` is compiled to JavaScript and type definitions, because Node runs it and Node does not run TypeScript from `node_modules`.
+- A library in `libs/isomorphic` or `libs/server` is compiled to JavaScript and type definitions, because Node runs it and Node does not run TypeScript from `node_modules`. It brings its source too, in `src`, for people and agents to read, and for the `adapter` generator to start an adapter from.
+- The plugin is compiled the same way, and carries what an app gets from it besides code: the generators' templates, the lint preset of each runtime, the compiler settings, the documents in `docs/`, and the template a new app is copied from. The template is this repository without what is published: the example app's libraries and shells and the settings of each runtime folder, depending on the packages by version. The pack fails if a file of it names a folder that an app does not have.
 - A library in `libs/browser` ships its source, because only an app's bundler ever reads it. A file it exports for Node, such as the UI's Vite preset, is compiled.
 - Each gets a `package.json` with the shared version, the license and the repository from the root, exports that point at what was built, and the exact version of every other `@konjir` package it needs.
 - Each is packed into one file. `PACKAGES` lists the files in the order to publish them, so that no package is ever published before what it needs, and `SHA256SUMS` has each file's checksum.
@@ -19,12 +20,10 @@ A library's own `package.json` is private and points at TypeScript source, which
 ## The proof that they work
 
 ```sh
-bun run verify-packages
+bun run verify-template
 ```
 
-It packs the packages, copies the repository to a temporary folder without the 14 published libraries, has the example app there depend on the packed files instead, and runs every check: lint, typecheck, tests and build, for the app's own libraries and all six shells. So the browser, desktop and editor tests run against pages built from `@konjir/ui` and `@konjir/adapters-web` as published, and the command line, MCP server and HTTP server against the compiled packages. Nothing is fetched from npm under the `@konjir` name while it runs. CI runs it on every pull request.
-
-What is left in that copy is also the shape of an app's own repository on these packages: its libraries, its shells, and the settings of each runtime folder.
+It packs the packages, installs the packed plugin as `bunx` would, and has its command make an app in a temporary folder, on the packed files. Nothing is fetched from npm under the `@konjir` name while it runs. In that app it runs every generator and then every check: lint, typecheck, tests and build, for the app's own libraries, its six shells and everything the generators made. So the browser, desktop and editor tests run against pages built from `@konjir/ui` and `@konjir/adapters-web` as published, the command line, MCP server and HTTP server against the compiled packages, and lint and the compiler against the presets in the plugin's package. CI runs it on every pull request.
 
 ## The workflow
 
@@ -74,4 +73,4 @@ It follows the same design: one version, a release tag, trusted publishing, a bu
 - A library's own `package.json` is private. `npm publish` in a library's folder is refused, so the source can't be published by mistake.
 - The files that are published are the files that were built and tried: packed once, checked against their checksums before they are uploaded, and published in dependency order.
 - A `verify` job reads every package back from npm, checks it is the file that was built and that it has provenance, and has npm verify the signatures.
-- CI checks the example app against the packed packages on each pull request (`bun run verify-packages`), so a package that can't be installed or used is found before a release.
+- CI makes an app from the packed packages on each pull request and checks it (`bun run verify-template`), so a package that can't be installed or used is found before a release.

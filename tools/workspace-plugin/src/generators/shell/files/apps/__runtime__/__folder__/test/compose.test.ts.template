@@ -1,5 +1,5 @@
-import { memoryStorage } from '<%= scope %>/adapters-memory';
-import { deviceOwner } from '<%= scope %>/core';
+import { memoryStorage } from '<%= shared %>/adapters-memory';
+import { deviceOwner } from '<%= shared %>/core';
 import { describe, expect, it } from 'bun:test';
 import { startApp, unwiredPorts } from '../src/compose.ts';
 

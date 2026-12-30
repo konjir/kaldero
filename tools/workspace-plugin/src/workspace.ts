@@ -1,8 +1,15 @@
-import { generateFiles, OverwriteStrategy, readJson, type Tree } from '@nx/devkit';
+import { generateFiles, OverwriteStrategy, readJson, writeJson, type Tree } from '@nx/devkit';
 import { execFileSync } from 'node:child_process';
 import { editSource, readSource, type Source } from './ast.ts';
 
-/** The npm scope of this workspace's packages, as the root package.json has it: "@acme". */
+/**
+ * The scope of the packages every app shares: the sync engine, the ports, the adapters, the UI
+ * shell and this plugin. They are written in one repository and released together. An app's own
+ * repository has them as installed packages, and holds only the app's own libraries and shells.
+ */
+export const SHARED = '@konjir';
+
+/** The npm scope of the app's own packages, as the root package.json has it: "@acme". */
 export function scopeOf(tree: Tree): string {
   const { name } = readJson<{ name: string }>(tree, 'package.json');
   const scope = name.split('/')[0];
@@ -47,9 +54,61 @@ export function readFromFile<T>(tree: Tree, path: string, read: (source: Source)
   return readSource(path, mustRead(tree, path), read);
 }
 
-/** Writes a generator's template files under the workspace root. A file that is already there stops the generator: nothing is ever overwritten. */
-export function writeTemplates(tree: Tree, folder: string, values: Record<string, unknown>): void {
-  generateFiles(tree, folder, '.', values, { overwriteStrategy: OverwriteStrategy.ThrowIfExisting });
+/** Writes a generator's template files under the workspace root, or under `target`. A file that is already there stops the generator: nothing is ever overwritten. */
+export function writeTemplates(tree: Tree, folder: string, values: Record<string, unknown>, target = '.'): void {
+  generateFiles(tree, folder, target, { shared: SHARED, ...values }, { overwriteStrategy: OverwriteStrategy.ThrowIfExisting });
+}
+
+/** Whether this is the repository the shared libraries are written in, and not an app's own. */
+export function hasSharedLibraries(tree: Tree): boolean {
+  return tree.exists('libs/isomorphic/core/package.json');
+}
+
+interface Manifest {
+  dependencies?: Record<string, string>;
+  devDependencies?: Record<string, string>;
+}
+
+/**
+ * How a project here depends on a shared package. Where the shared libraries are written, on
+ * the workspace's own. In an app's repository, on the version the app's core already uses: the
+ * shared packages are released together, so one version serves for all of them.
+ */
+export function sharedRange(tree: Tree, app: string): string {
+  const range = readJson<Manifest>(tree, `libs/isomorphic/${app}-core/package.json`).dependencies?.[`${SHARED}/core`];
+  if (range === undefined) throw new Error(`libs/isomorphic/${app}-core/package.json no longer depends on ${SHARED}/core, so the version of the shared packages can't be read from it.`);
+  return range;
+}
+
+const sorted = (dependencies: Record<string, string> = {}): Record<string, string> => Object.fromEntries(Object.entries(dependencies).toSorted(([a], [b]) => a.localeCompare(b)));
+
+/** What a new library needs besides its source: a package.json, the compiler settings of its runtime folder, and a test folder if it has tests. */
+export function createLibrary(
+  tree: Tree,
+  project: string,
+  library: { name: string; description: string; tags: readonly string[]; dependencies?: Record<string, string>; devDependencies?: Record<string, string>; test?: { types?: readonly string[]; include?: readonly string[] } },
+): void {
+  writeJson(tree, `${project}/package.json`, {
+    name: library.name,
+    version: '0.0.0',
+    private: true,
+    description: library.description,
+    license: readJson<{ license?: string }>(tree, 'package.json').license ?? 'UNLICENSED',
+    type: 'module',
+    exports: { '.': './src/index.ts', './package.json': './package.json' },
+    dependencies: sorted(library.dependencies),
+    ...(library.devDependencies === undefined ? {} : { devDependencies: sorted(library.devDependencies) }),
+    nx: { tags: library.tags },
+  });
+  writeJson(tree, `${project}/tsconfig.json`, { extends: '../tsconfig.json', include: ['src'] });
+  if (library.test !== undefined) {
+    writeJson(tree, `${project}/test/tsconfig.json`, {
+      extends: '../../tsconfig.json',
+      ...(library.test.types === undefined ? {} : { compilerOptions: { types: library.test.types } }),
+      include: library.test.include ?? ['.'],
+    });
+  }
+  tree.write(`${project}/src/index.ts`, `// ${library.description}\n`);
 }
 
 /** Stops the generator if a file is already there. */

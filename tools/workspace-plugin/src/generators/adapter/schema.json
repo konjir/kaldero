@@ -6,21 +6,32 @@
   "properties": {
     "port": {
       "type": "string",
-      "description": "The port to implement, by its file name in core/src/ports: \"remote-store\".",
-      "x-prompt": "Which port does it implement? (its file name in core/src/ports, without .ts)"
+      "description": "The port to implement, by its file name in its core's src/ports: \"remote-store\". One of the shared ports, or one of the app's own.",
+      "x-prompt": "Which port does it implement? (its file name in src/ports, without .ts)"
     },
     "name": {
       "type": "string",
-      "description": "What the adapter is built on: \"dropbox\". It goes in the package adapters-<name>, which is made if it isn't there.",
+      "description": "What the adapter is built on: \"dropbox\". It goes in the package adapters-<name>, which is made if it isn't there. In an app's own repository the package carries the app's name: <app>-adapters-<name>.",
       "x-prompt": "What is the adapter built on? (lower-case words joined by hyphens)"
     },
     "runtime": {
       "type": "string",
-      "enum": ["isomorphic", "browser", "server"],
+      "enum": [
+        "isomorphic",
+        "browser",
+        "server"
+      ],
       "default": "isomorphic",
       "description": "Where a new adapters package runs, which is the folder under libs/ it goes in: \"isomorphic\" for anywhere (no Node, no DOM), \"browser\" or \"server\" (Node). The folder decides the lint rules and the compiler settings, and this the test runner. Ignored when the package is already there."
+    },
+    "app": {
+      "type": "string",
+      "description": "The app the adapter is for: its folder name. Needed only when the workspace has more than one app."
     }
   },
-  "required": ["port", "name"],
+  "required": [
+    "port",
+    "name"
+  ],
   "additionalProperties": false
 }

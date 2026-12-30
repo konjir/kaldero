@@ -2,13 +2,16 @@
   "name": "@konjir/workspace-plugin",
   "version": "0.0.0",
   "private": true,
-  "description": "The local Nx plugin: inferred tasks and generators. Loaded from its path in nx.json; never published.",
+  "description": "The Nx plugin every app uses: inferred tasks, the generators, the lint presets and compiler settings of each runtime, and the template a new app is made from.",
   "license": "MIT",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
     "./package.json": "./package.json",
     "./generators.json": "./generators.json"
+  },
+  "bin": {
+    "create-app": "./src/create/main.ts"
   },
   "dependencies": {
     "@nx/devkit": "24.2.1",

@@ -1,4 +1,4 @@
-import { <%= camel %>Contract } from '<%= scope %>/contracts';
+import { <%= camel %>Contract } from '<%= contractsPackage %>';
 import { describe, expect, it } from 'bun:test';
 import { memory<%= pascal %> } from '../src/index.ts';
 

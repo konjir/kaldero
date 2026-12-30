@@ -1,5 +1,5 @@
 import type { <%= pascal %> } from '<%= scope %>/<%= app %>-core';
-import type { TableDefinition } from '<%= scope %>/storage-sqlite';
+import type { TableDefinition } from '<%= shared %>/storage-sqlite';
 
 /**
  * How <%= plural.words %> are laid out in their table. The sync engine writes the table through this,

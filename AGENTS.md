@@ -2,6 +2,8 @@
 
 A local-first app: it works offline, each device keeps its own SQLite database, and devices sync through plain files. `docs/architecture.md` gives the reasons; this page gives the rules.
 
+The **shared packages** are `@konjir/*`: the sync engine, the ports, the adapters, the UI shell, the hosts, and the plugin with the generators. They are written in one repository, where each is a folder under `libs/`, and released together at one version. An app's own repository has them installed, in `node_modules/@konjir`, each with its source in `src` beside what was compiled from it. This page names them by package, so it reads the same in both places.
+
 ## Before you say you are done
 
 ```sh
@@ -30,7 +32,7 @@ Every rule here is checked, and a check that fails is telling you where the code
 | `import is restricted from being used by a pattern`, `Do not import Node.js builtin module`, or `Unexpected use of 'process'` | The code is in a folder whose runtime doesn't have that | Put the platform code in an adapter behind a port (`port` and `adapter` generators), or move the file to the folder of the runtime it needs. Never add to an `allow` list. |
 | `Cannot find name 'process'` or `'node:…'`, with `Try npm i --save-dev @types/node` | The same, from the compiler | The same. Never add `types` to a `tsconfig`. |
 | `A project tagged with "layer:…" can only depend on libs tagged with …` | An import goes up the layers, or from shared code into the app's | See the layer table below. The usual fix is a port: the lower layer says what it needs, and a shell supplies it. |
-| `Cannot find module '@konjir/…'` | The project doesn't list that library in its `package.json` | First check the layer table says it may import it. If so, add it as `workspace:*` and run `bun install`. |
+| `Cannot find module '@konjir/…'` | The project doesn't list that package in its `package.json` | First check the layer table says it may import it. If so, add it as the other projects have it (`workspace:*` for a folder of this repository, the shared version otherwise) and run `bun install`. |
 | `Property '…' is missing in type …` at a `compose(…)` call | A method needs a port that this shell doesn't supply | Supply an adapter for it in that shell's `compose.ts`. |
 | `Unexpected any` | | Say the type, or use `unknown` and check it. |
 | A contract test fails | The adapter is wrong | Fix the adapter. The test's name says the rule it breaks. |
@@ -58,17 +60,17 @@ Each of these folders has a `tsconfig.json`, an `.oxlintrc.json` and an `AGENTS.
 
 ### Scope and layer: the tags
 
-Every project is either **shared**, which any app may use, or **the app's own**, named after it. Each also has a layer. Both are tags in its `package.json`. A shared project never imports an app's, and a layer imports only the layers listed for it.
+Every project is either **shared**, which any app may use and which is published as a package, or **the app's own**, named after it. Each also has a layer. Both are tags in its `package.json`. A shared project never imports an app's, and a layer imports only the layers listed for it.
 
 | Layer | Shared | The app's own | May import |
 | --- | --- | --- | --- |
-| sync | `libs/isomorphic/sync`: the sync engine. No entity names, no provider names. | | nothing |
-| core | `libs/isomorphic/core`: port interfaces (`src/ports`), the `Device` every shell starts, the shape of a module (`method`, `defineModule`), and the modules every app has (`storage` on the device; `session` and `remote` on the server). No I/O. | `libs/isomorphic/starter-core`: entities and modules (`src/features`), and the lists of modules (`src/app/modules.ts`): `deviceModules` and `serverModules` | sync, core |
-| contracts | `libs/isomorphic/contracts`: one behavior suite per port | | core, sync, storage |
-| storage | `libs/isomorphic/storage-sqlite`: migration runner, change log and queries, over the `SqlDriver` port | `libs/isomorphic/starter-storage`: the app's tables and migrations | core, sync, storage |
-| adapter | `libs/*/adapters-*`: implementations of ports, in the folder of the runtime they need | | core, sync, storage, contracts; never another adapter |
-| client-api | `libs/isomorphic/client-api`: `compose` wires modules to their ports and checks every call, `createClient` is the typed client, `share` shares one device's data | | core, client-api |
-| ui | `libs/browser/ui`: the shell, the theme and the components. `libs/server/cli`: every method as a command. `libs/isomorphic/http`: every method over HTTP. `libs/server/mcp`: every method as an MCP tool. | `libs/browser/starter-ui`: the screens. They reach data only through the typed client, `getApp().api`. | client-api, core, ui |
+| sync | `@konjir/sync`: the sync engine. No entity names, no provider names. | | nothing |
+| core | `@konjir/core`: port interfaces (`src/ports`), the `Device` every shell starts, the shape of a module (`method`, `defineModule`), and the modules every app has (`storage` on the device; `session` and `remote` on the server). No I/O. | `libs/isomorphic/starter-core`: entities and modules (`src/features`), and the lists of modules (`src/app/modules.ts`): `deviceModules` and `serverModules` | sync, core |
+| contracts | `@konjir/contracts`: one behavior suite per port | In an app's own repository, `libs/isomorphic/starter-contracts`: the same for the app's own ports. The `port` generator makes it. | core, sync, storage |
+| storage | `@konjir/storage-sqlite`: migration runner, change log and queries, over the `SqlDriver` port | `libs/isomorphic/starter-storage`: the app's tables and migrations | core, sync, storage |
+| adapter | `@konjir/adapters-*`: implementations of ports, each for the runtime it needs | In an app's own repository, `libs/*/starter-adapters-*`: the app's own adapters, in the folder of the runtime they need. The `adapter` generator makes them. | core, sync, storage, contracts; never another adapter |
+| client-api | `@konjir/client-api`: `compose` wires modules to their ports and checks every call, `createClient` is the typed client, `share` shares one device's data | | core, client-api |
+| ui | `@konjir/ui`: the shell, the theme and the components. `@konjir/cli`: every method as a command. `@konjir/http`: every method over HTTP. `@konjir/mcp`: every method as an MCP tool. | `libs/browser/starter-ui`: the screens. They reach data only through the typed client, `getApp().api`. | client-api, core, ui |
 | app | | `apps/*/starter`: composition roots, the only place that chooses adapters. `libs/isomorphic/starter-memory`: the app on in-memory adapters, where the tests of its features are. | anything |
 
 ### What the app can do: methods
@@ -99,7 +101,7 @@ A shell is a composition root and little else. It makes these choices, each in a
 | Device | Where the data is kept. `startDevice(schema, storage)` in `adapters-standard` | `nodeStorage(folder)`, `webStorage()`, `memoryStorage()` |
 | Sharing | How copies of the app on one device share its data. `share(start, sharing)` in `client-api`: one copy holds the data and serves the rest. | `socketSharing(folder)` for processes, `memorySharing()` |
 | Transport | How the front end's calls reach the handler that `compose` makes. Every one carries JSON-RPC 2.0 messages. | A direct call, Electron IPC (`sendOver`), a web view's messages (`connect`), HTTP (`overHttp`), or anything else that carries a message: `answer` is the host's side of all of them |
-| Front end | What people or programs use | The Svelte UI in `libs/browser`, the commands in `libs/server/cli`, the MCP tools in `libs/server/mcp`, or `httpHost` in `libs/isomorphic/http` |
+| Front end | What people or programs use | The Svelte UI in `@konjir/ui`, the commands in `@konjir/cli`, the MCP tools in `@konjir/mcp`, or `httpHost` in `@konjir/http` |
 | Host | What the UI asks of whatever shows its page: saving a file, the theme | `browserHost`, or the shell's own, as in `apps/vscode` |
 | Sign-in | On a server, who is calling. `SignIn` in `core`. | `jwtSignIn({ issuer, audience, keys })`, `memorySignIn()` |
 
@@ -108,6 +110,8 @@ Every shell of an app on one machine uses the same data folder, `appDataFolder(a
 ## Generators
 
 Run as `bunx nx g @konjir/workspace-plugin:<name> [options]`. `feature`, `module`, `migration` and `shell` work on one app. With one app in the workspace they find it; with more, name it: `--app=starter`.
+
+`port` and `adapter` write where the repository lets them. In the repository the shared packages are written in, a new port goes into `@konjir/core`, `@konjir/contracts` and `@konjir/adapters-memory`, and a new adapter into a shared `adapters-<name>`: they are then every app's. In an app's own repository they go into the app's own libraries of the same kinds, and an adapter can be for one of the app's ports or for a shared one.
 
 | When you need | Generator | Example options |
 | --- | --- | --- |
@@ -130,7 +134,7 @@ bun run server           # the HTTP server, from source; apps/server/AGENTS.md s
 bun run package:desktop  # an unsigned desktop package for this OS
 bun run package:vscode   # the VS Code extension, as a file to install
 bun run check:all        # every check for every project, not only the affected ones
-bunx nx test @konjir/core   # one task for one project
+bunx nx test @konjir/starter-memory   # one task for one project
 ```
 
 Browser tests need `bunx playwright install` once, run in `apps/browser/starter`. The VS Code tests fetch the editor once, into `.vscode-test` in your home folder.
