@@ -87,6 +87,8 @@ test('allows nothing from outside its own files', async ({ page, errors }) => {
       }),
   );
   expect(blocked).toBe(true);
-  // The browser also says so in the console, which is the one error this test expects.
-  expect(errors.splice(0).every((error) => error.includes('Content Security Policy'))).toBe(true);
+  // The browser also says so in the console, which is the one error this test expects. Firefox
+  // says it a moment later than the others, and writes the policy's name with hyphens.
+  await expect.poll(() => errors.length).toBeGreaterThan(0);
+  expect(errors.splice(0).every((error) => /Content[ -]Security[ -]Policy/.test(error))).toBe(true);
 });

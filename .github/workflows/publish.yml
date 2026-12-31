@@ -16,6 +16,7 @@
 # - `verify` then reads each package back from npm: it must be the file that was built, and
 #   carry a provenance attestation that npm can verify
 # - actions are pinned to commit SHAs
+# - only konjir/monorepo runs it. A fork has this file too, and a tag pushed there does nothing
 name: Publish
 
 on:
@@ -33,6 +34,8 @@ env:
 
 jobs:
   build:
+    # The other two jobs need this one, so they are skipped with it
+    if: github.repository == 'konjir/monorepo'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
