@@ -88,6 +88,7 @@ archive: method({
 - The UI can then call `api.notes.archive({ id })`, typed, the command line has `notes archive --id …`, and an agent has the tool `notes-archive`. The description is what the agent reads, so write it for a reader who has nothing else. Run `bun run cli help` to see every method, and use the command line to try a change without a browser.
 - A method needs a port by naming it in the type of its first parameter. Every shell's `compose.ts` then fails typecheck until it supplies one.
 - A method takes one object and gives plain data. Use `bytes` from `core` for a field that holds bytes, and `listQuery<T>()` for a list's input.
+- Take `z` from `@konjir/core`, never from `zod` itself. The one in `core` is set up not to evaluate text as code, which a page's Content Security Policy forbids.
 - Who may call it is `access`: `signedIn` when left out, `anyone`, or a rule of your own on the caller's `id` and `claims`. Shells on the person's own device call as `deviceOwner`. The server calls as whoever the `SignIn` port finds from the call's token.
 - Throw a `PortError` with a code for a failure the caller should understand. The caller gets its name, code and message, and nothing else.
 - A module is listed once, in `libs/isomorphic/starter-core/src/app/modules.ts`: in `deviceModules` if it runs on the person's device, in `serverModules` if it runs on the server.

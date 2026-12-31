@@ -1,4 +1,4 @@
-import type { z } from 'zod';
+import type { z } from './zod.ts';
 
 /**
  * Reads a program's settings, once, as it starts: from its environment, or from anything else

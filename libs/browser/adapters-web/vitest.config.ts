@@ -5,6 +5,10 @@ import { defineConfig } from 'vitest/config';
 // TEST_BROWSERS narrows the run, for a machine where one of the browsers can't start.
 const browsers = (process.env['TEST_BROWSERS'] ?? 'chromium,firefox,webkit').split(',') as ('chromium' | 'firefox' | 'webkit')[];
 
+// Firefox asks the person before it agrees to keep an origin's data, and nobody is there to
+// answer. These settings of Firefox's own answer yes for them.
+const firefoxUserPrefs = { 'dom.storageManager.prompt.testing': true, 'dom.storageManager.prompt.testing.allow': true };
+
 export default defineConfig({
   // SQLite's package loads its .wasm file by URL, which Vite's dependency pre-bundling would break.
   optimizeDeps: { exclude: ['@sqlite.org/sqlite-wasm'] },
@@ -19,7 +23,7 @@ export default defineConfig({
       screenshotFailures: false,
       instances: browsers.map((browser) => ({
         browser,
-        provider: playwright({ persistentContext: `./node_modules/.cache/browser-profiles/${browser}` }),
+        provider: playwright({ persistentContext: `./node_modules/.cache/browser-profiles/${browser}`, launchOptions: browser === 'firefox' ? { firefoxUserPrefs } : {} }),
       })),
     },
   },

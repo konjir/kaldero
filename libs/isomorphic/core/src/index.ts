@@ -24,3 +24,4 @@ export { storage, type ImportSummary, type StorageApi, type StoragePorts, type S
 export { createMutex, type Mutex } from './util/mutex.ts';
 export { createPending, type Pending } from './util/pending.ts';
 export { fromText, fromWire, toText, toWire } from './util/wire.ts';
+export { z } from './zod.ts';

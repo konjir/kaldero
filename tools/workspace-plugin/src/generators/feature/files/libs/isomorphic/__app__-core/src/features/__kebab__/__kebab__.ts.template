@@ -1,5 +1,5 @@
+import { z } from '<%= shared %>/core';
 import { defineEntity } from '<%= shared %>/sync';
-import { z } from 'zod';
 
 /** The fields of one <%= words %> that a person fills in. Whatever calls `create` is checked against this. */
 export const <%= camel %>Input = z.object({

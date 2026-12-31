@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.ts';
 import { bytes, defineModule, method, type ApiOf, type Caller } from './module.ts';
 import type { Hasher } from './ports/hasher.ts';
 import { assertRemotePath, assertRemotePrefix, type RemoteStore } from './ports/remote-store.ts';

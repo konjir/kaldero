@@ -34,10 +34,15 @@ const environment = (): Record<string, string> => Object.fromEntries(Object.entr
 /** Runs the command that opens the app, as a person would, and returns the app's page. */
 export async function openApp(window: Page): Promise<FrameLocator> {
   await window.locator('.monaco-workbench').waitFor();
-  await window.keyboard.press('F1');
   const palette = window.locator('.quick-input-widget');
-  await palette.locator('input').fill(`>${appInfo.name}: Open`);
-  await palette.getByRole('option', { name: `${appInfo.name}: Open` }).first().waitFor();
+  // The editor shows its window before it has read its extensions, and a palette opened by then
+  // never lists their commands. So the palette is opened again until the command is in it.
+  await expect(async () => {
+    await window.keyboard.press('Escape');
+    await window.keyboard.press('F1');
+    await palette.locator('input').fill(`>${appInfo.name}: Open`);
+    await palette.getByRole('option', { name: `${appInfo.name}: Open` }).first().waitFor({ timeout: 2000 });
+  }).toPass({ timeout: 60_000 });
   await window.keyboard.press('Enter');
   // VS Code shows a web view's page in a frame inside a frame.
   const ui = window.frameLocator('iframe.webview.ready').frameLocator('iframe#active-frame');

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.ts';
 import { anyone, defineModule, method } from './module.ts';
 
 /** Who a call is made as. A front end asks this to learn whether its person is signed in, and as whom. */

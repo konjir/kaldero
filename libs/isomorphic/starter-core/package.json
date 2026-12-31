@@ -12,8 +12,7 @@
   },
   "dependencies": {
     "@konjir/core": "workspace:*",
-    "@konjir/sync": "workspace:*",
-    "zod": "4.6.7"
+    "@konjir/sync": "workspace:*"
   },
   "nx": {
     "tags": [

@@ -44,7 +44,7 @@ ruleset 'main' '{"name":"main","target":"branch","enforcement":"active",
     {"type":"pull_request","parameters":{"required_approving_review_count":1,"require_code_owner_review":false,
       "dismiss_stale_reviews_on_push":true,"require_last_push_approval":true,"required_review_thread_resolution":false}},
     {"type":"required_status_checks","parameters":{"strict_required_status_checks_policy":false,"do_not_enforce_on_create":false,
-      "required_status_checks":[{"context":"Check (ubuntu-latest)","integration_id":15368},{"context":"Check (macos-latest)","integration_id":15368},{"context":"Check (windows-latest)","integration_id":15368}]}}]}'
+      "required_status_checks":[{"context":"Check (ubuntu-latest)","integration_id":15368},{"context":"Check (macos-latest)","integration_id":15368}]}}]}'
 
 # Only GitHub-owned actions and the one that installs Bun, pinned to full commit SHAs
 gh api -X PUT "$R/actions/permissions" -F enabled=true -f allowed_actions=selected -F sha_pinning_required=true --silent

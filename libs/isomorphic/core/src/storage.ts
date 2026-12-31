@@ -1,5 +1,5 @@
 import { exportedSpace, exportSpace, importSpace } from '@konjir/sync';
-import { z } from 'zod';
+import { z } from './zod.ts';
 import { bytes, defineModule, method, type ApiOf } from './module.ts';
 import type { StorageEstimate, StorageInfo } from './ports/storage-info.ts';
 import type { SpaceSessions } from './sessions.ts';

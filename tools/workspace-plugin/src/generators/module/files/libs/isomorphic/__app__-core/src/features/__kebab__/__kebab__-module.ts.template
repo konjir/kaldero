@@ -1,5 +1,4 @@
-import { defineModule, method } from '<%= shared %>/core';
-import { z } from 'zod';
+import { defineModule, method, z } from '<%= shared %>/core';
 
 /**
  * What can be done with <%= words %>. Each method is written once, here: the UI's typed client, the

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@konjir/core';
 
 /**
  * What the server is told as it starts, each from the environment variable of the same name.

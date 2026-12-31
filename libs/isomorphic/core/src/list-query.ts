@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.ts';
 
 /** A value a record can be filtered and sorted by. */
 export type Scalar = string | number | boolean | null;
