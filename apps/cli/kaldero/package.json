@@ -1,0 +1,29 @@
+{
+  "name": "@konjir/kaldero-cli",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Command-line composition root: the app's client API as commands.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "kaldero": "./dist/cli.mjs"
+  },
+  "devDependencies": {
+    "@konjir/adapters-node": "workspace:*",
+    "@konjir/adapters-standard": "workspace:*",
+    "@konjir/cli": "workspace:*",
+    "@konjir/client-api": "workspace:*",
+    "@konjir/core": "workspace:*",
+    "@konjir/kaldero-core": "workspace:*",
+    "@konjir/kaldero-storage": "workspace:*",
+    "@types/node": "24.19.5",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  },
+  "nx": {
+    "tags": [
+      "layer:app",
+      "scope:kaldero"
+    ]
+  }
+}

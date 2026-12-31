@@ -1,6 +1,6 @@
 # Server apps
 
-Each folder here is an app as a program that Node starts and keeps running. `starter` is the app's server: its server modules over HTTP.
+Each folder here is an app as a program that Node starts and keeps running. `kaldero` is the app's server: its server modules over HTTP.
 
 - An app is a composition root. `src/compose.ts` is the one place that chooses adapters. Every method of `serverModules` is served by `httpHost` in `@konjir/http`, at one address that takes JSON-RPC. So a new method needs nothing here: no route, no controller. The same methods are MCP tools for agents at `/mcp`, from `@konjir/mcp`.
 - Who is calling is found by the `SignIn` port, from the token in each call's `Authorization` header, and a method's `access` rule decides whether they may. Never read a header or check a token anywhere else.

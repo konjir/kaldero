@@ -27,7 +27,7 @@ Code that touches the outside world lives in an adapter, behind a port that `cor
 
 4. Replace the adapter's body with the real implementation. Read the installed type definitions of any library or platform API first. An adapter may import `core`, `sync`, `storage-sqlite` and `contracts`, and never another adapter.
 
-5. Wire it up in each shell that should use it: `apps/*/*/src/compose.ts` (Electron: `apps/electron/starter/src/main/compose.ts`), beside the device it starts: `compose(deviceModules, { ...device, keyStore })`. A method asks for it by naming it in the type of its first parameter, `({ keyStore }: Pick<AppPorts, 'keyStore'>, input)`, after it is added to `AppPorts` in `libs/isomorphic/starter-core/src/app/ports.ts`; every shell then fails typecheck until it supplies one.
+5. Wire it up in each shell that should use it: `apps/*/*/src/compose.ts` (Electron: `apps/electron/kaldero/src/main/compose.ts`), beside the device it starts: `compose(deviceModules, { ...device, keyStore })`. A method asks for it by naming it in the type of its first parameter, `({ keyStore }: Pick<AppPorts, 'keyStore'>, input)`, after it is added to `AppPorts` in `libs/isomorphic/kaldero-core/src/app/ports.ts`; every shell then fails typecheck until it supplies one.
 
 6. Run `bun run check` again. If the contract fails, fix the adapter. Never change the contract to fit one adapter, and never skip a test in it.
 

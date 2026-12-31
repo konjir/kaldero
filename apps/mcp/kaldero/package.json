@@ -1,0 +1,30 @@
+{
+  "name": "@konjir/kaldero-mcp",
+  "version": "0.0.0",
+  "private": true,
+  "description": "MCP composition root: the app's modules as tools for an agent on this machine.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "kaldero-mcp": "./dist/mcp.mjs"
+  },
+  "devDependencies": {
+    "@konjir/adapters-node": "workspace:*",
+    "@konjir/adapters-standard": "workspace:*",
+    "@konjir/client-api": "workspace:*",
+    "@konjir/core": "workspace:*",
+    "@konjir/mcp": "workspace:*",
+    "@konjir/kaldero-core": "workspace:*",
+    "@konjir/kaldero-storage": "workspace:*",
+    "@modelcontextprotocol/client": "2.6.0",
+    "@types/node": "24.19.5",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  },
+  "nx": {
+    "tags": [
+      "layer:app",
+      "scope:kaldero"
+    ]
+  }
+}

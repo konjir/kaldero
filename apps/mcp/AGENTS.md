@@ -9,10 +9,10 @@ Each folder here is an app as an MCP server: a Node program that an agent's host
 - The code runs on Node, so it may use what `libs/server` may: Node's own modules, and no Bun, Electron or DOM.
 - Tests are in `test` and run with Vitest, on Node, against the built server, with a real MCP client.
 
-An agent's host is told of it like this, after `bunx nx build @konjir/starter-mcp`:
+An agent's host is told of it like this, after `bunx nx build @konjir/kaldero-mcp`:
 
 ```json
-{ "mcpServers": { "starter": { "command": "node", "args": ["<this repository>/apps/mcp/starter/dist/mcp.mjs"] } } }
+{ "mcpServers": { "kaldero": { "command": "node", "args": ["<this repository>/apps/mcp/kaldero/dist/mcp.mjs"] } } }
 ```
 
 The app's server gives its own modules to agents over HTTP, at `/mcp`: see `apps/server/AGENTS.md`.

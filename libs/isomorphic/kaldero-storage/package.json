@@ -1,0 +1,22 @@
+{
+  "name": "@konjir/kaldero-storage",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The app's tables and migrations.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@konjir/kaldero-core": "workspace:*",
+    "@konjir/storage-sqlite": "workspace:*"
+  },
+  "nx": {
+    "tags": [
+      "layer:storage",
+      "scope:kaldero"
+    ]
+  }
+}

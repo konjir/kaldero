@@ -19,12 +19,12 @@
     "tools/*"
   ],
   "scripts": {
-    "dev": "nx dev @konjir/starter-browser",
-    "dev:desktop": "nx dev @konjir/starter-electron",
-    "cli": "node apps/cli/starter/src/main.ts",
-    "server": "node apps/server/starter/src/main.ts",
-    "package:desktop": "nx package @konjir/starter-electron",
-    "package:vscode": "nx package @konjir/starter-vscode",
+    "dev": "nx dev @konjir/kaldero-browser",
+    "dev:desktop": "nx dev @konjir/kaldero-electron",
+    "cli": "node apps/cli/kaldero/src/main.ts",
+    "server": "node apps/server/kaldero/src/main.ts",
+    "package:desktop": "nx package @konjir/kaldero-electron",
+    "package:vscode": "nx package @konjir/kaldero-vscode",
     "check": "nx affected -t lint typecheck test build",
     "check:all": "nx run-many -t lint typecheck test build",
     "verify-template": "node tools/workspace-plugin/scripts/verify-template.ts",

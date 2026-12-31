@@ -101,9 +101,9 @@
             ]
           },
           {
-            "sourceTag": "scope:starter",
+            "sourceTag": "scope:kaldero",
             "onlyDependOnLibsWithTags": [
-              "scope:starter",
+              "scope:kaldero",
               "scope:shared"
             ]
           },

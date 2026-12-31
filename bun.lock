@@ -15,17 +15,17 @@
         "typescript": "7.1.2",
       },
     },
-    "apps/browser/starter": {
-      "name": "@konjir/starter-browser",
+    "apps/browser/kaldero": {
+      "name": "@konjir/kaldero-browser",
       "version": "0.0.0",
       "dependencies": {
         "@konjir/adapters-standard": "workspace:*",
         "@konjir/adapters-web": "workspace:*",
         "@konjir/client-api": "workspace:*",
         "@konjir/core": "workspace:*",
-        "@konjir/starter-core": "workspace:*",
-        "@konjir/starter-storage": "workspace:*",
-        "@konjir/starter-ui": "workspace:*",
+        "@konjir/kaldero-core": "workspace:*",
+        "@konjir/kaldero-storage": "workspace:*",
+        "@konjir/kaldero-ui": "workspace:*",
         "@konjir/ui": "workspace:*",
         "svelte": "5.63.0",
       },
@@ -38,11 +38,11 @@
         "vite-plugin-pwa": "2.0.0",
       },
     },
-    "apps/cli/starter": {
-      "name": "@konjir/starter-cli",
+    "apps/cli/kaldero": {
+      "name": "@konjir/kaldero-cli",
       "version": "0.0.0",
       "bin": {
-        "starter": "./dist/cli.mjs",
+        "kaldero": "./dist/cli.mjs",
       },
       "devDependencies": {
         "@konjir/adapters-node": "workspace:*",
@@ -50,24 +50,24 @@
         "@konjir/cli": "workspace:*",
         "@konjir/client-api": "workspace:*",
         "@konjir/core": "workspace:*",
-        "@konjir/starter-core": "workspace:*",
-        "@konjir/starter-storage": "workspace:*",
+        "@konjir/kaldero-core": "workspace:*",
+        "@konjir/kaldero-storage": "workspace:*",
         "@types/node": "24.19.5",
         "vite": "8.4.6",
         "vitest": "5.1.2",
       },
     },
-    "apps/electron/starter": {
-      "name": "@konjir/starter-electron",
+    "apps/electron/kaldero": {
+      "name": "@konjir/kaldero-electron",
       "version": "0.0.0",
       "devDependencies": {
         "@konjir/adapters-node": "workspace:*",
         "@konjir/adapters-standard": "workspace:*",
         "@konjir/client-api": "workspace:*",
         "@konjir/core": "workspace:*",
-        "@konjir/starter-core": "workspace:*",
-        "@konjir/starter-storage": "workspace:*",
-        "@konjir/starter-ui": "workspace:*",
+        "@konjir/kaldero-core": "workspace:*",
+        "@konjir/kaldero-storage": "workspace:*",
+        "@konjir/kaldero-ui": "workspace:*",
         "@konjir/ui": "workspace:*",
         "@playwright/test": "1.66.1",
         "@sveltejs/ts-content-mapper": "0.2.2",
@@ -80,28 +80,28 @@
         "vite": "8.4.6",
       },
     },
-    "apps/mcp/starter": {
-      "name": "@konjir/starter-mcp",
+    "apps/mcp/kaldero": {
+      "name": "@konjir/kaldero-mcp",
       "version": "0.0.0",
       "bin": {
-        "starter-mcp": "./dist/mcp.mjs",
+        "kaldero-mcp": "./dist/mcp.mjs",
       },
       "devDependencies": {
         "@konjir/adapters-node": "workspace:*",
         "@konjir/adapters-standard": "workspace:*",
         "@konjir/client-api": "workspace:*",
         "@konjir/core": "workspace:*",
+        "@konjir/kaldero-core": "workspace:*",
+        "@konjir/kaldero-storage": "workspace:*",
         "@konjir/mcp": "workspace:*",
-        "@konjir/starter-core": "workspace:*",
-        "@konjir/starter-storage": "workspace:*",
         "@modelcontextprotocol/client": "2.6.0",
         "@types/node": "24.19.5",
         "vite": "8.4.6",
         "vitest": "5.1.2",
       },
     },
-    "apps/server/starter": {
-      "name": "@konjir/starter-server",
+    "apps/server/kaldero": {
+      "name": "@konjir/kaldero-server",
       "version": "0.0.0",
       "devDependencies": {
         "@hono/node-server": "2.2.0",
@@ -112,8 +112,8 @@
         "@konjir/contracts": "workspace:*",
         "@konjir/core": "workspace:*",
         "@konjir/http": "workspace:*",
+        "@konjir/kaldero-core": "workspace:*",
         "@konjir/mcp": "workspace:*",
-        "@konjir/starter-core": "workspace:*",
         "@modelcontextprotocol/client": "2.6.0",
         "@types/node": "24.19.5",
         "jose": "6.3.1",
@@ -121,17 +121,17 @@
         "vitest": "5.1.2",
       },
     },
-    "apps/vscode/starter": {
-      "name": "@konjir/starter-vscode",
+    "apps/vscode/kaldero": {
+      "name": "@konjir/kaldero-vscode",
       "version": "0.0.0",
       "devDependencies": {
         "@konjir/adapters-node": "workspace:*",
         "@konjir/adapters-standard": "workspace:*",
         "@konjir/client-api": "workspace:*",
         "@konjir/core": "workspace:*",
-        "@konjir/starter-core": "workspace:*",
-        "@konjir/starter-storage": "workspace:*",
-        "@konjir/starter-ui": "workspace:*",
+        "@konjir/kaldero-core": "workspace:*",
+        "@konjir/kaldero-storage": "workspace:*",
+        "@konjir/kaldero-ui": "workspace:*",
         "@konjir/ui": "workspace:*",
         "@playwright/test": "1.66.1",
         "@sveltejs/ts-content-mapper": "0.2.2",
@@ -161,11 +161,11 @@
         "vitest": "5.1.2",
       },
     },
-    "libs/browser/starter-ui": {
-      "name": "@konjir/starter-ui",
+    "libs/browser/kaldero-ui": {
+      "name": "@konjir/kaldero-ui",
       "version": "0.0.0",
       "dependencies": {
-        "@konjir/starter-core": "workspace:*",
+        "@konjir/kaldero-core": "workspace:*",
         "@konjir/ui": "workspace:*",
         "@lucide/svelte": "1.96.0",
         "svelte": "5.63.0",
@@ -275,32 +275,32 @@
         "zod": "4.6.7",
       },
     },
-    "libs/isomorphic/starter-core": {
-      "name": "@konjir/starter-core",
+    "libs/isomorphic/kaldero-core": {
+      "name": "@konjir/kaldero-core",
       "version": "0.0.0",
       "dependencies": {
         "@konjir/core": "workspace:*",
         "@konjir/sync": "workspace:*",
       },
     },
-    "libs/isomorphic/starter-memory": {
-      "name": "@konjir/starter-memory",
+    "libs/isomorphic/kaldero-memory": {
+      "name": "@konjir/kaldero-memory",
       "version": "0.0.0",
       "dependencies": {
         "@konjir/adapters-memory": "workspace:*",
         "@konjir/client-api": "workspace:*",
         "@konjir/core": "workspace:*",
-        "@konjir/starter-core": "workspace:*",
-        "@konjir/starter-storage": "workspace:*",
+        "@konjir/kaldero-core": "workspace:*",
+        "@konjir/kaldero-storage": "workspace:*",
         "@konjir/storage-sqlite": "workspace:*",
         "@konjir/sync": "workspace:*",
       },
     },
-    "libs/isomorphic/starter-storage": {
-      "name": "@konjir/starter-storage",
+    "libs/isomorphic/kaldero-storage": {
+      "name": "@konjir/kaldero-storage",
       "version": "0.0.0",
       "dependencies": {
-        "@konjir/starter-core": "workspace:*",
+        "@konjir/kaldero-core": "workspace:*",
         "@konjir/storage-sqlite": "workspace:*",
       },
     },
@@ -708,27 +708,27 @@
 
     "@konjir/http": ["@konjir/http@workspace:libs/isomorphic/http"],
 
+    "@konjir/kaldero-browser": ["@konjir/kaldero-browser@workspace:apps/browser/kaldero"],
+
+    "@konjir/kaldero-cli": ["@konjir/kaldero-cli@workspace:apps/cli/kaldero"],
+
+    "@konjir/kaldero-core": ["@konjir/kaldero-core@workspace:libs/isomorphic/kaldero-core"],
+
+    "@konjir/kaldero-electron": ["@konjir/kaldero-electron@workspace:apps/electron/kaldero"],
+
+    "@konjir/kaldero-mcp": ["@konjir/kaldero-mcp@workspace:apps/mcp/kaldero"],
+
+    "@konjir/kaldero-memory": ["@konjir/kaldero-memory@workspace:libs/isomorphic/kaldero-memory"],
+
+    "@konjir/kaldero-server": ["@konjir/kaldero-server@workspace:apps/server/kaldero"],
+
+    "@konjir/kaldero-storage": ["@konjir/kaldero-storage@workspace:libs/isomorphic/kaldero-storage"],
+
+    "@konjir/kaldero-ui": ["@konjir/kaldero-ui@workspace:libs/browser/kaldero-ui"],
+
+    "@konjir/kaldero-vscode": ["@konjir/kaldero-vscode@workspace:apps/vscode/kaldero"],
+
     "@konjir/mcp": ["@konjir/mcp@workspace:libs/server/mcp"],
-
-    "@konjir/starter-browser": ["@konjir/starter-browser@workspace:apps/browser/starter"],
-
-    "@konjir/starter-cli": ["@konjir/starter-cli@workspace:apps/cli/starter"],
-
-    "@konjir/starter-core": ["@konjir/starter-core@workspace:libs/isomorphic/starter-core"],
-
-    "@konjir/starter-electron": ["@konjir/starter-electron@workspace:apps/electron/starter"],
-
-    "@konjir/starter-mcp": ["@konjir/starter-mcp@workspace:apps/mcp/starter"],
-
-    "@konjir/starter-memory": ["@konjir/starter-memory@workspace:libs/isomorphic/starter-memory"],
-
-    "@konjir/starter-server": ["@konjir/starter-server@workspace:apps/server/starter"],
-
-    "@konjir/starter-storage": ["@konjir/starter-storage@workspace:libs/isomorphic/starter-storage"],
-
-    "@konjir/starter-ui": ["@konjir/starter-ui@workspace:libs/browser/starter-ui"],
-
-    "@konjir/starter-vscode": ["@konjir/starter-vscode@workspace:apps/vscode/starter"],
 
     "@konjir/storage-sqlite": ["@konjir/storage-sqlite@workspace:libs/isomorphic/storage-sqlite"],
 

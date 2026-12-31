@@ -22,12 +22,12 @@ description: Add a new kind of record to the app, with its storage, sync, API an
 
    | To change | Edit |
    | --- | --- |
-   | Field rules (lengths, optional fields, defaults) | `libs/isomorphic/starter-core/src/features/<name>/<name>.ts` |
+   | Field rules (lengths, optional fields, defaults) | `libs/isomorphic/kaldero-core/src/features/<name>/<name>.ts` |
    | How two devices' edits to one field combine | `merge` in the same file; test it with `mergePolicyContract` from contracts |
-   | What the feature can do | `libs/isomorphic/starter-core/src/features/<name>/<name>-module.ts`. A method is one `method({ description, input, run })` there, and nothing else needs to change for it to be callable from the UI and the command line. |
-   | Columns and indexes | `libs/isomorphic/starter-storage/src/tables/<name>.ts` and its migration, only while it has not shipped |
-   | The screen | `libs/browser/starter-ui/src/lib/screens/<Plural>.svelte` |
-   | The tests | `libs/isomorphic/starter-memory/test/features/<name>.test.ts` |
+   | What the feature can do | `libs/isomorphic/kaldero-core/src/features/<name>/<name>-module.ts`. A method is one `method({ description, input, run })` there, and nothing else needs to change for it to be callable from the UI and the command line. |
+   | Columns and indexes | `libs/isomorphic/kaldero-storage/src/tables/<name>.ts` and its migration, only while it has not shipped |
+   | The screen | `libs/browser/kaldero-ui/src/lib/screens/<Plural>.svelte` |
+   | The tests | `libs/isomorphic/kaldero-memory/test/features/<name>.test.ts` |
 
    Nothing needs writing for sync: the entity definition is all the engine uses.
 

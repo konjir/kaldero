@@ -65,17 +65,17 @@ Every project is either **shared**, which any app may use and which is published
 | Layer | Shared | The app's own | May import |
 | --- | --- | --- | --- |
 | sync | `@konjir/sync`: the sync engine. No entity names, no provider names. | | nothing |
-| core | `@konjir/core`: port interfaces (`src/ports`), the `Device` every shell starts, the shape of a module (`method`, `defineModule`), and the modules every app has (`storage` on the device; `session` and `remote` on the server). No I/O. | `libs/isomorphic/starter-core`: entities and modules (`src/features`), and the lists of modules (`src/app/modules.ts`): `deviceModules` and `serverModules` | sync, core |
-| contracts | `@konjir/contracts`: one behavior suite per port | In an app's own repository, `libs/isomorphic/starter-contracts`: the same for the app's own ports. The `port` generator makes it. | core, sync, storage |
-| storage | `@konjir/storage-sqlite`: migration runner, change log and queries, over the `SqlDriver` port | `libs/isomorphic/starter-storage`: the app's tables and migrations | core, sync, storage |
-| adapter | `@konjir/adapters-*`: implementations of ports, each for the runtime it needs | In an app's own repository, `libs/*/starter-adapters-*`: the app's own adapters, in the folder of the runtime they need. The `adapter` generator makes them. | core, sync, storage, contracts; never another adapter |
+| core | `@konjir/core`: port interfaces (`src/ports`), the `Device` every shell starts, the shape of a module (`method`, `defineModule`), and the modules every app has (`storage` on the device; `session` and `remote` on the server). No I/O. | `libs/isomorphic/kaldero-core`: entities and modules (`src/features`), and the lists of modules (`src/app/modules.ts`): `deviceModules` and `serverModules` | sync, core |
+| contracts | `@konjir/contracts`: one behavior suite per port | In an app's own repository, `libs/isomorphic/kaldero-contracts`: the same for the app's own ports. The `port` generator makes it. | core, sync, storage |
+| storage | `@konjir/storage-sqlite`: migration runner, change log and queries, over the `SqlDriver` port | `libs/isomorphic/kaldero-storage`: the app's tables and migrations | core, sync, storage |
+| adapter | `@konjir/adapters-*`: implementations of ports, each for the runtime it needs | In an app's own repository, `libs/*/kaldero-adapters-*`: the app's own adapters, in the folder of the runtime they need. The `adapter` generator makes them. | core, sync, storage, contracts; never another adapter |
 | client-api | `@konjir/client-api`: `compose` wires modules to their ports and checks every call, `createClient` is the typed client, `share` shares one device's data | | core, client-api |
-| ui | `@konjir/ui`: the shell, the theme and the components. `@konjir/cli`: every method as a command. `@konjir/http`: every method over HTTP. `@konjir/mcp`: every method as an MCP tool. | `libs/browser/starter-ui`: the screens. They reach data only through the typed client, `getApp().api`. | client-api, core, ui |
-| app | | `apps/*/starter`: composition roots, the only place that chooses adapters. `libs/isomorphic/starter-memory`: the app on in-memory adapters, where the tests of its features are. | anything |
+| ui | `@konjir/ui`: the shell, the theme and the components. `@konjir/cli`: every method as a command. `@konjir/http`: every method over HTTP. `@konjir/mcp`: every method as an MCP tool. | `libs/browser/kaldero-ui`: the screens. They reach data only through the typed client, `getApp().api`. | client-api, core, ui |
+| app | | `apps/*/kaldero`: composition roots, the only place that chooses adapters. `libs/isomorphic/kaldero-memory`: the app on in-memory adapters, where the tests of its features are. | anything |
 
 ### What the app can do: methods
 
-Everything the app can be asked to do is a **method** in a **module**, in `libs/isomorphic/starter-core/src/features/<name>/<name>-module.ts`. The `feature` generator makes a module. To add a method to one, add one entry there and nothing anywhere else:
+Everything the app can be asked to do is a **method** in a **module**, in `libs/isomorphic/kaldero-core/src/features/<name>/<name>-module.ts`. The `feature` generator makes a module. To add a method to one, add one entry there and nothing anywhere else:
 
 ```ts
 archive: method({
@@ -91,7 +91,7 @@ archive: method({
 - Take `z` from `@konjir/core`, never from `zod` itself. The one in `core` is set up not to evaluate text as code, which a page's Content Security Policy forbids.
 - Who may call it is `access`: `signedIn` when left out, `anyone`, or a rule of your own on the caller's `id` and `claims`. Shells on the person's own device call as `deviceOwner`. The server calls as whoever the `SignIn` port finds from the call's token.
 - Throw a `PortError` with a code for a failure the caller should understand. The caller gets its name, code and message, and nothing else.
-- A module is listed once, in `libs/isomorphic/starter-core/src/app/modules.ts`: in `deviceModules` if it runs on the person's device, in `serverModules` if it runs on the server.
+- A module is listed once, in `libs/isomorphic/kaldero-core/src/app/modules.ts`: in `deviceModules` if it runs on the person's device, in `serverModules` if it runs on the server.
 
 ### What a shell chooses
 
@@ -110,7 +110,7 @@ Every shell of an app on one machine uses the same data folder, `appDataFolder(a
 
 ## Generators
 
-Run as `bunx nx g @konjir/workspace-plugin:<name> [options]`. `feature`, `module`, `migration` and `shell` work on one app. With one app in the workspace they find it; with more, name it: `--app=starter`.
+Run as `bunx nx g @konjir/workspace-plugin:<name> [options]`. `feature`, `module`, `migration` and `shell` work on one app. With one app in the workspace they find it; with more, name it: `--app=kaldero`.
 
 `port` and `adapter` write where the repository lets them. In the repository the shared packages are written in, a new port goes into `@konjir/core`, `@konjir/contracts` and `@konjir/adapters-memory`, and a new adapter into a shared `adapters-<name>`: they are then every app's. In an app's own repository they go into the app's own libraries of the same kinds, and an adapter can be for one of the app's ports or for a shared one.
 
@@ -135,10 +135,10 @@ bun run server           # the HTTP server, from source; apps/server/AGENTS.md s
 bun run package:desktop  # an unsigned desktop package for this OS
 bun run package:vscode   # the VS Code extension, as a file to install
 bun run check:all        # every check for every project, not only the affected ones
-bunx nx test @konjir/starter-memory   # one task for one project
+bunx nx test @konjir/kaldero-memory   # one task for one project
 ```
 
-Browser tests need `bunx playwright install` once, run in `apps/browser/starter`. The VS Code tests fetch the editor once, into `.vscode-test` in your home folder.
+Browser tests need `bunx playwright install` once, run in `apps/browser/kaldero`. The VS Code tests fetch the editor once, into `.vscode-test` in your home folder.
 
 ## Skills
 

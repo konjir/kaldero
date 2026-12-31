@@ -1,0 +1,27 @@
+{
+  "name": "@konjir/kaldero-memory",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The whole app on in-memory adapters, and the tests of its features.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@konjir/adapters-memory": "workspace:*",
+    "@konjir/client-api": "workspace:*",
+    "@konjir/core": "workspace:*",
+    "@konjir/kaldero-core": "workspace:*",
+    "@konjir/kaldero-storage": "workspace:*",
+    "@konjir/storage-sqlite": "workspace:*",
+    "@konjir/sync": "workspace:*"
+  },
+  "nx": {
+    "tags": [
+      "layer:app",
+      "scope:kaldero"
+    ]
+  }
+}
