@@ -1,4 +1,6 @@
 import { remote, session, storage, type ApiOf } from '@konjir/core';
+import { sessions } from '../features/sessions/sessions-module.ts';
+import { setup } from '../features/setup-item/setup-module.ts';
 
 /**
  * The app's modules that keep their data on the device, each under the name it is called by.
@@ -6,6 +8,8 @@ import { remote, session, storage, type ApiOf } from '@konjir/core';
  */
 export const deviceModules = {
   storage,
+  sessions,
+  setup,
 };
 
 /**

@@ -1,0 +1,14 @@
+create table session (id text primary key, project_id text not null, parent_id text, directory text not null, title text not null, version text not null, time_created integer not null, time_updated integer not null, time_archived integer);
+create table message (id text primary key, session_id text not null, time_created integer not null, time_updated integer not null, data text not null);
+create table part (id text primary key, message_id text not null, session_id text not null, time_created integer not null, time_updated integer not null, data text not null);
+insert into session values ('ses_d2b56128cffed5mgN4M1hHmI60', 'global', null, '/work/project', 'All done: made.txt is there.', '1.19.6', 1798864235900, 1798864237950, null);
+insert into session values ('ses_child', 'global', 'ses_d2b56128cffed5mgN4M1hHmI60', '/work/project', 'An agent of its own', '1.19.6', 1798864235900, 1798864239950, null);
+insert into session values ('ses_archived', 'global', null, '/work/project', 'Put away', '1.19.6', 1798864235900, 1798864239950, 1798864239950);
+insert into message values ('msg_2d4a9ed91001w1o8nHaynN2rCK', 'ses_d2b56128cffed5mgN4M1hHmI60', 1798864235921, 1798864237807, '{"role":"user","time":{"created":1798864235921},"agent":"build"}');
+insert into message values ('msg_2d4a9f08f001dOxph59KEACWAQ', 'ses_d2b56128cffed5mgN4M1hHmI60', 1798864236687, 1798864237647, '{"role":"assistant","mode":"build","path":{"cwd":"/work/project","root":"/work/project"},"finish":"tool-calls"}');
+insert into message values ('msg_2d4a9f452001VwRwXTJ2U6eQBK', 'ses_d2b56128cffed5mgN4M1hHmI60', 1798864237650, 1798864237947, '{"role":"assistant","mode":"build","finish":"stop"}');
+insert into part values ('prt_1', 'msg_2d4a9ed91001w1o8nHaynN2rCK', 'ses_d2b56128cffed5mgN4M1hHmI60', 1798864235930, 1798864235931, '{"type":"text","text":"Make a file called made.txt"}');
+insert into part values ('prt_1b', 'msg_2d4a9ed91001w1o8nHaynN2rCK', 'ses_d2b56128cffed5mgN4M1hHmI60', 1798864235930, 1798864235931, '{"type":"text","synthetic":true,"text":"Added by OpenCode itself"}');
+insert into part values ('prt_2', 'msg_2d4a9f08f001dOxph59KEACWAQ', 'ses_d2b56128cffed5mgN4M1hHmI60', 1798864237355, 1798864237356, '{"snapshot":"a364e323c2594f69d60d4cf016b1117a2d95e040","type":"step-start"}');
+insert into part values ('prt_3', 'msg_2d4a9f08f001dOxph59KEACWAQ', 'ses_d2b56128cffed5mgN4M1hHmI60', 1798864237357, 1798864237374, '{"type":"tool","tool":"write","callID":"call_1","state":{"status":"completed","input":{"filePath":"/work/project/made.txt","content":"hi\n"},"output":"Wrote file successfully."}}');
+insert into part values ('prt_4', 'msg_2d4a9f452001VwRwXTJ2U6eQBK', 'ses_d2b56128cffed5mgN4M1hHmI60', 1798864237731, 1798864237734, '{"type":"text","text":"All done: made.txt is there.","time":{"start":1798864237731,"end":1798864237733}}');
