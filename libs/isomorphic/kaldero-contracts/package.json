@@ -1,0 +1,22 @@
+{
+  "name": "@konjir/kaldero-contracts",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Behavior suites for the app's own ports. Any adapter must pass its suite.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@konjir/core": "workspace:*",
+    "@konjir/kaldero-core": "workspace:*"
+  },
+  "nx": {
+    "tags": [
+      "layer:contracts",
+      "scope:kaldero"
+    ]
+  }
+}

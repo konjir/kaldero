@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 import { appDataFolder, socketSharing } from '@konjir/adapters-node';
 import { methodsOf, share, type Started } from '@konjir/client-api';
-import { deviceOwner } from '@konjir/core';
 import { mcpOverStdio } from '@konjir/mcp';
-import { deviceModules } from '@konjir/kaldero-core';
+import { deviceModules, ownersAgent } from '@konjir/kaldero-core';
 import { appInfo } from '@konjir/kaldero-core/app-info';
 import { join } from 'node:path';
 import manifest from '../package.json' with { type: 'json' };
@@ -26,8 +25,9 @@ const serving = mcpOverStdio({
     running ??= share(() => startApp(folder), socketSharing(folder));
     return running.handle(method, input, caller);
   },
-  // The agent was started by the person whose device this is, and acts for them.
-  caller: deviceOwner,
+  // The agent was started by the person whose device this is, and acts for them. It isn't offered
+  // what only the person may do.
+  caller: ownersAgent,
 });
 
 /** The agent's host ends the server by closing its input, or with a signal. Either way the data is let go of. */

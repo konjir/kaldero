@@ -1,9 +1,10 @@
 // The composition root: the one place in this shell that chooses adapters and wires them to
 // ports. To swap one, change it here and nowhere else.
-import { startDevice } from '@konjir/adapters-standard';
+import { randomIdGenerator, startDevice, systemClock } from '@konjir/adapters-standard';
 import { webStorage } from '@konjir/adapters-web';
 import { compose, type Started } from '@konjir/client-api';
 import { logEvent } from '@konjir/core';
+import { memoryMachine } from '@konjir/kaldero-adapters-memory';
 import { deviceModules } from '@konjir/kaldero-core';
 import { schema } from '@konjir/kaldero-storage';
 
@@ -16,5 +17,7 @@ export async function startApp(): Promise<Started> {
     .persist()
     .catch(() => false)
     .then((granted) => logEvent('storage.persist', { granted }));
-  return { handle: compose(deviceModules, device), close: () => device.close() };
+  // A page can't reach the machine it is shown on, so it has no harnesses. It still has the shared setup.
+  const machine = memoryMachine({ clock: systemClock, ids: randomIdGenerator() });
+  return { handle: compose(deviceModules, { ...device, ...machine }), close: () => device.close() };
 }

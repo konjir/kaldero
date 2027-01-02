@@ -9,8 +9,8 @@ import { expect, storageIds, test } from './fixtures.ts';
 
 test('shows the same UI as the web app, and keeps its data when it is closed and opened again', async ({ launch }) => {
   const first = await launch();
-  await expect(first.page).toHaveTitle(`Home · ${appInfo.name}`);
-  await expect(first.page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
+  await expect(first.page).toHaveTitle(`Sessions · ${appInfo.name}`);
+  await expect(first.page.getByRole('heading', { level: 1, name: 'Sessions' })).toBeVisible();
   const ids = await storageIds(first.page);
   // On a desktop the data is in the app's own folder, which nothing clears.
   await expect(first.page.getByTestId('persistent')).toHaveText('Yes');
@@ -70,7 +70,7 @@ test('carries bytes both ways, and a failure with its code', async ({ launch }) 
 
 test('stays on its own page: nothing from outside, no new windows, no navigation away', async ({ launch, errors }) => {
   const { app, page } = await launch();
-  await expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Sessions' })).toBeVisible();
 
   // The scheme serves the app's own folder, and nothing above it or beside it.
   const statusOf = (url: string): Promise<number> => page.evaluate(async (target) => (await fetch(target)).status, url);
@@ -102,19 +102,19 @@ test('stays on its own page: nothing from outside, no new windows, no navigation
   });
   await page.waitForTimeout(500);
   expect(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.webContents.getURL())).toBe('app://bundle/index.html');
-  expect(await page.evaluate(() => document.querySelector('h1')?.textContent?.trim())).toBe('Home');
+  expect(await page.evaluate(() => document.querySelector('h1')?.textContent?.trim())).toBe('Sessions');
 });
 
 test('a second copy of the app hands over to the first', async ({ launch }) => {
   const first = await launch();
-  await expect(first.page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
+  await expect(first.page.getByRole('heading', { level: 1, name: 'Sessions' })).toBeVisible();
   // The second copy finds the first one running, and quits.
   const second = await launch().then(
     () => 'ran',
     () => 'quit',
   );
   expect(second).toBe('quit');
-  await expect(first.page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
+  await expect(first.page.getByRole('heading', { level: 1, name: 'Sessions' })).toBeVisible();
 });
 
 test('shares its data with another process on the machine, which takes over when the app quits', async ({ launch }, testInfo) => {

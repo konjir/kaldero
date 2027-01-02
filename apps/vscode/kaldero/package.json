@@ -10,6 +10,7 @@
     "@konjir/adapters-standard": "workspace:*",
     "@konjir/client-api": "workspace:*",
     "@konjir/core": "workspace:*",
+    "@konjir/kaldero-adapters-machine": "workspace:*",
     "@konjir/kaldero-core": "workspace:*",
     "@konjir/kaldero-storage": "workspace:*",
     "@konjir/kaldero-ui": "workspace:*",

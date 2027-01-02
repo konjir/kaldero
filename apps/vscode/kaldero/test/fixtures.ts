@@ -46,7 +46,7 @@ export async function openApp(window: Page): Promise<FrameLocator> {
   await window.keyboard.press('Enter');
   // VS Code shows a web view's page in a frame inside a frame.
   const ui = window.frameLocator('iframe.webview.ready').frameLocator('iframe#active-frame');
-  await expect(ui.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
+  await expect(ui.getByRole('heading', { level: 1, name: 'Sessions' })).toBeVisible();
   return ui;
 }
 
@@ -78,6 +78,7 @@ export const test = base.extend<{ editor: Editor }>({
       await mkdir(join(root, 'user/User'), { recursive: true });
       await writeFile(join(root, 'user/User/settings.json'), JSON.stringify(current));
     };
+    await mkdir(join(root, 'home'));
     await settings({});
     await use({
       data,
@@ -87,7 +88,7 @@ export const test = base.extend<{ editor: Editor }>({
         const app = await electron.launch({
           executablePath: process.env[EDITOR_PATH]!,
           args: [`--extensionDevelopmentPath=${extension}`, `--user-data-dir=${join(root, 'user')}`, `--extensions-dir=${join(root, 'extensions')}`, '--disable-workspace-trust', '--skip-welcome', '--skip-release-notes', '--disable-updates', '--disable-telemetry', '--no-sandbox'],
-          env: { ...environment(), [DATA_VARIABLE]: data },
+          env: { ...environment(), HOME: join(root, 'home'), SHLVL: '1', [DATA_VARIABLE]: data },
         });
         apps.push(app);
         const window = await app.firstWindow();

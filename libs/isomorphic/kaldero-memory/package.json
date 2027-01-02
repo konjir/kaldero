@@ -13,6 +13,7 @@
     "@konjir/adapters-memory": "workspace:*",
     "@konjir/client-api": "workspace:*",
     "@konjir/core": "workspace:*",
+    "@konjir/kaldero-adapters-memory": "workspace:*",
     "@konjir/kaldero-core": "workspace:*",
     "@konjir/kaldero-storage": "workspace:*",
     "@konjir/storage-sqlite": "workspace:*",

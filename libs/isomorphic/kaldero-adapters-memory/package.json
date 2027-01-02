@@ -1,0 +1,25 @@
+{
+  "name": "@konjir/kaldero-adapters-memory",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The app's own ports in memory: a harness that answers by itself, and programs that are only remembered.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@konjir/core": "workspace:*",
+    "@konjir/kaldero-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@konjir/kaldero-contracts": "workspace:*"
+  },
+  "nx": {
+    "tags": [
+      "layer:adapter",
+      "scope:kaldero"
+    ]
+  }
+}

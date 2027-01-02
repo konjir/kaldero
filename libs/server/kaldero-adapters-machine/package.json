@@ -1,0 +1,30 @@
+{
+  "name": "@konjir/kaldero-adapters-machine",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The app's own ports on this machine: Claude Code, Codex, Copilot and OpenCode, and the programs they are.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@konjir/core": "workspace:*",
+    "@konjir/kaldero-core": "workspace:*",
+    "jsonc-parser": "3.3.1",
+    "smol-toml": "1.9.1",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@konjir/kaldero-contracts": "workspace:*",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  },
+  "nx": {
+    "tags": [
+      "layer:adapter",
+      "scope:kaldero"
+    ]
+  }
+}

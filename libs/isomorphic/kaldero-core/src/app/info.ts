@@ -7,7 +7,7 @@ export const appInfo = {
   /** As people see it. */
   name: 'Kaldero',
   /** One line, for the places an installed app is described. */
-  description: 'A local-first app.',
+  description: 'Every agent session on your machine, and one setup for every harness.',
   /** Reverse-DNS. Identifies the desktop app to the operating system, and must never change once released. */
   id: 'com.konjir.kaldero',
 } as const;

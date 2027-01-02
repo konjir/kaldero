@@ -2,7 +2,7 @@ import { socketSharing } from '@konjir/adapters-node';
 import { share } from '@konjir/client-api';
 import { deviceOwner } from '@konjir/core';
 import { execFile } from 'node:child_process';
-import { access, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { access, chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,13 +15,14 @@ const built = fileURLToPath(new URL('../dist/cli.mjs', import.meta.url));
 const folders: string[] = [];
 afterAll(() => Promise.all(folders.map((folder) => rm(folder, { recursive: true, force: true }))));
 
-/** A data folder that belongs to one test, and the built command run on it as a person would. */
+/** A data folder and a home that belong to one test, and the built command run on them as a person would. */
 async function device() {
   const root = await mkdtemp(join(tmpdir(), 'cli-'));
   folders.push(root);
   const folder = join(root, 'data');
-  const run = async (...argv: string[]): Promise<string> => (await promisify(execFile)(process.execPath, [built, ...argv], { env: { ...process.env, [DATA_VARIABLE]: folder } })).stdout;
-  return { root, folder, run };
+  const run = async (...argv: string[]): Promise<string> => (await promisify(execFile)(process.execPath, [built, ...argv], { env: { PATH: `${join(root, 'bin')}:${process.env['PATH'] ?? ''}`, SHLVL: '1', HOME: join(root, 'home'), [DATA_VARIABLE]: folder } })).stdout;
+  const json = async <T>(...argv: string[]): Promise<T> => JSON.parse(await run(...argv)) as T;
+  return { root, folder, run, json };
 }
 
 it('lists a command for every method of the API, and opens nothing to do so', async () => {
@@ -82,4 +83,40 @@ it('uses the data through another shell of the app that is running, and opens no
   } finally {
     await desktop.close();
   }
+});
+
+/** Stands in for Claude Code: it keeps what it was asked as a session, where Claude Code would. */
+const STAND_IN = `#!/bin/sh
+for last; do :; done
+read -r prompt
+mkdir -p "$HOME/.claude/projects/p"
+printf '{"type":"user","cwd":"%s","message":{"content":"%s"}}\\n' "$PWD" "$prompt" > "$HOME/.claude/projects/p/$last.jsonl"
+echo "$@"
+exit 7
+`;
+
+it('starts an agent that goes on after the command has ended, and finds its session', async () => {
+  const { root, run, json } = await device();
+  await mkdir(join(root, 'bin'));
+  await writeFile(join(root, 'bin/claude'), STAND_IN);
+  await chmod(join(root, 'bin/claude'), 0o755);
+  const started = await json<{ id: string; sessionId: string }>('sessions', 'start', '--harness', 'claude-code', '--folder', root, '--prompt', 'Say hello', '--permission', 'edit');
+  await expect.poll(() => json('sessions', 'runs'), { timeout: 10_000 }).toMatchObject([{ id: started.id, running: false, exitCode: 7 }]);
+  expect(await json('sessions', 'list')).toMatchObject({ sessions: [{ harness: 'claude-code', id: started.sessionId, title: 'Say hello' }], problems: [] });
+  expect(await run('sessions', 'output', '--run', started.id)).toContain('--permission-mode acceptEdits');
+});
+
+it('writes one setup into every harness, and takes it back', async () => {
+  const { root, run, json } = await device();
+  const home = join(root, 'home');
+  const item = { kind: 'mcp-server', name: 'docs', server: { type: 'stdio', command: 'docs', args: ['serve'], env: { DOCS_TOKEN: '${DOCS_TOKEN}' } } };
+  await run('setup', 'save', '--item', JSON.stringify(item));
+  const { steps, problems } = await json<{ steps: { harness: string; standing: string }[]; problems: unknown[] }>('setup', 'apply');
+  expect([steps.map((step) => step.standing), problems]).toEqual([['same', 'same', 'same', 'same'], []]);
+  const files = ['.claude.json', '.codex/config.toml', '.copilot/mcp-config.json', '.config/opencode/opencode.json'];
+  const read = () => Promise.all(files.map((file) => readFile(join(home, file), 'utf8')));
+  expect((await read()).every((text) => text.includes('docs') && text.includes('DOCS_TOKEN'))).toBe(true);
+  await run('setup', 'remove', '--kind', 'mcp-server', '--name', 'docs');
+  await run('setup', 'apply');
+  expect((await read()).some((text) => text.includes('docs'))).toBe(false);
 });

@@ -6,8 +6,8 @@ test('shows the shell, and moves between screens by keyboard alone', async ({ pa
   // highlight each item" setting is on.
   const back = browserName === 'webkit' ? 'Alt+Shift+Tab' : 'Shift+Tab';
   await page.goto('./');
-  await expect(page).toHaveTitle(`Home · ${appInfo.name}`);
-  await expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeFocused();
+  await expect(page).toHaveTitle(`Sessions · ${appInfo.name}`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Sessions' })).toBeFocused();
 
   // Shift+Tab from the heading walks back through the header: theme, then the navigation.
   await page.keyboard.press(back);
@@ -19,10 +19,10 @@ test('shows the shell, and moves between screens by keyboard alone', async ({ pa
   await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeFocused();
   await expect(page).toHaveURL(/#\/settings$/);
   await expect(page.getByRole('link', { name: 'Settings' })).toHaveAttribute('aria-current', 'page');
-  await expect(page.getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current');
+  await expect(page.getByRole('link', { name: 'Sessions' })).not.toHaveAttribute('aria-current');
 
   await page.goBack();
-  await expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Sessions' })).toBeVisible();
 });
 
 test('offers a way past the navigation, and explains an address with no screen', async ({ page }) => {
@@ -34,7 +34,7 @@ test('offers a way past the navigation, and explains an address with no screen',
   await page.keyboard.press('Enter');
   await expect(page.getByRole('main')).toBeFocused();
   await page.getByRole('link', { name: 'Go to the home screen' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Sessions' })).toBeVisible();
 });
 
 test('switches between light and dark, and remembers the choice', async ({ page }) => {

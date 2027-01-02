@@ -1,4 +1,6 @@
-# Starter
+# Kaldero
+
+Every agent session on your machine, and one setup for every harness: Claude Code, Codex, GitHub Copilot and OpenCode. `docs/kaldero.md` says what is built. Kaldero is made on the packages in this repository, which the rest of this page is about.
 
 The aim of this project is one architecture for many products, so that two repositories built on it differ only in their business logic. Everything else is shared and written once: where data is kept, how it syncs, how a call crosses a process or a network, the UI shell, the generators, and the lint rules that hold the structure in place. The same logic should run wherever a product needs it (a browser, a desktop app, an editor, a command line, an MCP server, an HTTP server), and each of those should be a few lines that choose parts, so a part can be swapped without touching the logic. The scope is wider than local-first apps: an app that starts on one device should be able to grow a server beside it without changing shape, and a large server should come out as modular and consistent as a small app. The shared parts are meant to become published packages that every product depends on, not code copied into each. What is built so far is the local-first half, described below, an MCP server that gives an agent the app's methods as tools, and the start of the server: the app's server modules over HTTP, with sign-in, and a place there for each person's devices to sync through. The shared libraries are packed as `@konjir/*` packages, released together with provenance (`docs/releasing.md`). An app is a repository of its own that depends on them: one command makes it from the example app here (see "Start a new app"). Records kept on the server are planned.
 
@@ -74,6 +76,7 @@ node dist/packages/workspace-plugin/dist/create/main.js ../my-app --name="Field 
 
 ## Read next
 
+- `docs/kaldero.md`: the app, what it does to a machine, and what is not built yet
 - `AGENTS.md`: the rules of the codebase, on one page
 - `docs/architecture.md`: the layers and the reasons for them, and what was left out on purpose
 - `docs/sync.md`: how the engine works, what an app passes in, and what is not built yet
