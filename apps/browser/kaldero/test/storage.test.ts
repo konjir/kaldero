@@ -55,7 +55,7 @@ test('a second tab shares the first tab’s data, and takes over when the first 
 
   // The first tab held the storage. Closing it hands the storage to the second.
   await page.close();
-  await second.getByRole('link', { name: 'Home' }).click();
+  await second.getByRole('link', { name: 'Sessions' }).click();
   await expect(async () => expect(await storageIds(second)).toEqual(first)).toPass();
 
   const third = await context.newPage();
@@ -76,8 +76,8 @@ test('starts and works with no network, once it has been loaded', async ({ conte
   await page.reload();
   await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
   await expect(page.getByTestId('space-id')).toHaveText(first.space);
-  await page.getByRole('link', { name: 'Home' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
+  await page.getByRole('link', { name: 'Sessions' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Sessions' })).toBeVisible();
 });
 
 test('can be installed: it has a manifest with a name and icons, and a service worker', async ({ page }) => {

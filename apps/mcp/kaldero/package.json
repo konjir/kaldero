@@ -14,6 +14,7 @@
     "@konjir/client-api": "workspace:*",
     "@konjir/core": "workspace:*",
     "@konjir/mcp": "workspace:*",
+    "@konjir/kaldero-adapters-machine": "workspace:*",
     "@konjir/kaldero-core": "workspace:*",
     "@konjir/kaldero-storage": "workspace:*",
     "@modelcontextprotocol/client": "2.6.0",

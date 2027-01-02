@@ -1,12 +1,20 @@
-import { test as base, _electron as electron, expect, type ElectronApplication, type Page } from '@playwright/test';
+import { test as base, _electron as electron, expect, type ElectronApplication, type Page, type TestInfo } from '@playwright/test';
+import { mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const main = fileURLToPath(new URL('../out/main/index.js', import.meta.url));
+
+/** This process's environment, without the variables that are named and not set. */
+const environment = (): Record<string, string> => Object.fromEntries(Object.entries(process.env).flatMap(([name, value]) => (value === undefined ? [] : [[name, value]])));
 
 export interface Running {
   readonly app: ElectronApplication;
   readonly page: Page;
 }
+
+/** The person's home, which belongs to the test. */
+export const homeOf = (testInfo: TestInfo): string => testInfo.outputPath('home');
 
 /**
  * `launch` starts the built app on a data folder that belongs to the test, and starts it on the
@@ -21,9 +29,11 @@ export const test = base.extend<{ launch: () => Promise<Running>; errors: string
     expect(errors).toEqual([]);
   },
   launch: async ({ errors }, use, testInfo) => {
+    const home = homeOf(testInfo);
+    await mkdir(home, { recursive: true });
     const apps: ElectronApplication[] = [];
     await use(async () => {
-      const app = await electron.launch({ args: [main, `--user-data-dir=${testInfo.outputPath('user-data')}`] });
+      const app = await electron.launch({ args: [main, `--user-data-dir=${testInfo.outputPath('user-data')}`], env: { ...environment(), HOME: home, SHLVL: '1', PATH: `${join(home, 'bin')}:${process.env['PATH'] ?? ''}` } });
       apps.push(app);
       const page = await app.firstWindow();
       page.on('pageerror', (error) => errors.push(`uncaught: ${error.message}`));
